@@ -2526,7 +2526,7 @@ body:has(.jg-pausa) .fl-btn,body:has(.jg-pausa) .fl-painel,body:has(.jg-pausa) .
 .jg-rush .rs-pill{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.07));border:1.5px solid rgba(255,255,255,.45);backdrop-filter:blur(6px);box-shadow:0 2px 8px rgba(0,0,0,.3)}
 .jg-rush .rs-pill b{text-shadow:0 2px 0 rgba(0,0,0,.45);color:#fff8e0}
 .jg-rush .rs-banner{background:linear-gradient(180deg,#fffdf6,#fff1c9);border:3px solid #ffd23f;box-shadow:0 4px 0 #b8860b,0 8px 18px rgba(0,0,0,.4);letter-spacing:.01em}
-.jg-rush .rs-banner::before{content:"♪ ";color:#d62839}
+.jg-rush .rs-bq::before{content:"♪ ";color:#d62839}
 .jg-rush .rs-poder{box-shadow:0 2px 8px rgba(0,0,0,.4);border:1.5px solid rgba(255,255,255,.7)}
 .jg-rush .rs-aviso{background:rgba(8,10,40,.6);backdrop-filter:blur(3px);pointer-events:auto}
 .jg-rush .rs-pausa-card{display:flex;flex-direction:column;gap:10px;min-width:210px;padding:16px 18px;border-radius:18px;background:#fffdf6;color:#1b1818;border:3px solid #1b1818;box-shadow:5px 5px 0 #ffd23f}
@@ -2550,3 +2550,5 @@ body:has(.jg-pausa) .fl-btn,body:has(.jg-pausa) .fl-painel,body:has(.jg-pausa) .
 .jg-rush .rs-r{background:linear-gradient(180deg,#fffaf0,#f3efe2)}
 @media (max-height:640px){.jg-rush .rs-jogar{min-height:56px}.jg-rush .rs-heroi h2{font-size:30px}}
 @media (prefers-reduced-motion:reduce){.jg-rush .rs-jogar,.jg-rush .rs-fase.alvo,.jg-rush .rs-confete i{animation:none}}
+
+.jg-rush .rs-banner{display:flex;flex-direction:column;gap:2px}.jg-rush .rs-bd{font:600 clamp(10px,2.8vw,12px)/1.2 "Hanken Grotesk",sans-serif;color:#5a4a1a;letter-spacing:0}

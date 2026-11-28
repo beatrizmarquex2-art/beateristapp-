@@ -30,25 +30,26 @@ export function fase(n) {
   n = clampFase(n);
   const vel = 9 + (n - 1) * 0.85; // m/s
   const dist = Math.round((62 + (n - 1) * 0.9) * vel); // ≈ 62–72 s de corrida
-  return { n, mundo: mundoDe(n), sub: subDe(n), vel, dist, desafios: 4 + Math.floor((n - 1) / 2), espacoObst: Math.max(15, 30 - n) };
+  return { n, mundo: mundoDe(n), sub: subDe(n), vel, dist, desafios: 4 + Math.floor((n - 1) / 2), espacoObst: Math.max(28, Math.round(46 - n * 1.3)) };
 }
 
 /* ---------- desafios musicais ---------- */
 const POOL = [['semibreve', 'minima', 'seminima', 'colcheia'], ['semibreve', 'minima', 'seminima', 'colcheia', 'semicolcheia'], ['semibreve', 'minima', 'seminima', 'colcheia', 'semicolcheia', 'fusa']];
 const PAUSAS = [['semibreve', 'minima', 'seminima', 'colcheia'], ['semibreve', 'minima', 'seminima', 'colcheia', 'semicolcheia'], ['semibreve', 'minima', 'seminima', 'colcheia', 'semicolcheia', 'fusa']];
-const SIMBOLOS = [['formula', 'compasso'], ['final', 'barra final'], ['acento', 'acento']];
+const SIMBOLOS = [['formula', 'a fórmula de compasso'], ['final', 'a barra final'], ['acento', 'o acento']];
 const pick = (arr, rnd) => arr[Math.floor(rnd() * arr.length)];
 const embaralha = (arr, rnd) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const sorteia = (arr, k, rnd) => embaralha(arr, rnd).slice(0, k);
 const nomeFig = (id) => FIG_BY[id].name;
 const tempoTxt = (b) => beatsLabel(b);
 /** monta a pergunta: opts já embaralhadas, `certa` = pista (0..2) da resposta certa */
-function monta(texto, correta, erradas, rnd, tipo) {
+function monta(texto, correta, erradas, rnd, tipo, dica) {
   const lista = embaralha([{ ...correta, ok: true }, ...erradas.map((e) => ({ ...e, ok: false }))], rnd);
-  return { tipo, texto, opts: lista, certa: lista.findIndex((o) => o.ok) };
+  return { tipo, texto, dica: dica || '', opts: lista, certa: lista.findIndex((o) => o.ok) };
 }
 const valoresDistintos = (ids) => { const seen = new Set(); return ids.filter((id) => { const b = FIG_BY[id].beats; if (seen.has(b)) return false; seen.add(b); return true; }); };
 
+const DICA_TEMPO = (sub) => `dica: semínima = 1 tempo · mínima = 2 · semibreve = 4 · colcheia = meio${sub >= 1 ? ' · semicolcheia = ¼' : ''}`;
 const GERADORES = {
   /** “Encontre a semínima” */
   figNome(sub, rnd) {
@@ -58,7 +59,7 @@ const GERADORES = {
   /** “Qual figura vale 2 tempos?” */
   figTempos(sub, rnd) {
     const ids = sorteia(valoresDistintos(POOL[sub]), 3, rnd); const alvo = pick(ids, rnd);
-    return monta(`Qual figura vale ${tempoTxt(FIG_BY[alvo].beats)}?`, { k: 'fig', id: alvo }, ids.filter((i) => i !== alvo).map((id) => ({ k: 'fig', id })), rnd, 'figTempos');
+    return monta(`Qual figura vale ${tempoTxt(FIG_BY[alvo].beats)}?`, { k: 'fig', id: alvo }, ids.filter((i) => i !== alvo).map((id) => ({ k: 'fig', id })), rnd, 'figTempos', DICA_TEMPO(sub));
   },
   /** “Encontre a pausa correta” */
   pausaNome(sub, rnd) {
@@ -67,31 +68,31 @@ const GERADORES = {
   },
   pausaTempos(sub, rnd) {
     const ids = sorteia(valoresDistintos(PAUSAS[sub]), 3, rnd); const alvo = pick(ids, rnd);
-    return monta(`Qual pausa vale ${tempoTxt(FIG_BY[alvo].beats)}?`, { k: 'pausa', id: alvo }, ids.filter((i) => i !== alvo).map((id) => ({ k: 'pausa', id })), rnd, 'pausaTempos');
+    return monta(`Qual pausa vale ${tempoTxt(FIG_BY[alvo].beats)}?`, { k: 'pausa', id: alvo }, ids.filter((i) => i !== alvo).map((id) => ({ k: 'pausa', id })), rnd, 'pausaTempos', DICA_TEMPO(sub));
   },
   /** “Qual símbolo está certo?” */
   simbolo(sub, rnd) {
     const alvo = pick(SIMBOLOS, rnd);
-    return monta(`Qual símbolo é o ${alvo[1]}?`, { k: 'simbolo', id: alvo[0] }, SIMBOLOS.filter((s) => s !== alvo).map((s) => ({ k: 'simbolo', id: s[0] })), rnd, 'simbolo');
+    return monta(`Qual símbolo é ${alvo[1]}?`, { k: 'simbolo', id: alvo[0] }, SIMBOLOS.filter((s) => s !== alvo).map((s) => ({ k: 'simbolo', id: s[0] })), rnd, 'simbolo');
   },
   /** “Quantas colcheias cabem numa semínima?” */
   razao(sub, rnd) {
-    const ids = POOL[sub]; const pares = [];
-    for (const a of ids) for (const b of ids) { const r = FIG_BY[a].beats / FIG_BY[b].beats; if (r >= 2 && r <= 8 && Number.isInteger(r)) pares.push([a, b, r]); }
-    const [a, b, r] = pick(pares, rnd); const outros = sorteia([1, 2, 3, 4, 6, 8, 16].filter((x) => x !== r), 2, rnd);
-    return monta(`Quantas ${nomeFig(b)}s cabem em uma ${nomeFig(a)}?`, { k: 'txt', t: String(r) }, outros.map((t) => ({ k: 'txt', t: String(t) })), rnd, 'razao');
+    const ids = ['semibreve', 'minima', 'seminima', 'colcheia']; const pares = [];
+    for (const a of ids) for (const b of ids) { const r = FIG_BY[a].beats / FIG_BY[b].beats; if (r === 2 || r === 4) pares.push([a, b, r]); }
+    const [a, b, r] = pick(pares, rnd); const outros = sorteia([2, 3, 4, 8].filter((x) => x !== r), 2, rnd);
+    return monta(`Quantas ${nomeFig(b)}s cabem em uma ${nomeFig(a)}?`, { k: 'txt', t: String(r) }, outros.map((t) => ({ k: 'txt', t: String(t) })), rnd, 'razao', 'dica: cada figura vale a metade da anterior (semibreve → mínima → semínima → colcheia)');
   },
   /** “Escolha pelo ritmo”: qual sequência dura N tempos? */
   seq(sub, rnd) {
-    const val = sub === 0 ? ['minima', 'seminima'] : ['minima', 'seminima', 'colcheia'];
-    const total = pick([3, 4], rnd);
-    const faz = (alvo) => { for (let t = 0; t < 60; t++) { const s = []; let soma = 0; while (soma < alvo) { const f = pick(val, rnd); if (soma + FIG_BY[f].beats <= alvo) { s.push(f); soma += FIG_BY[f].beats; } } if (s.length >= 2 && s.length <= 5) return s; } return null; };
-    const certa = faz(total); const e1 = faz(total === 4 ? 3 : 4); const e2 = faz(total === 4 ? 5 : 2);
+    const val = sub < 2 ? ['minima', 'seminima'] : ['minima', 'seminima', 'colcheia']; const maxFig = sub < 2 ? 3 : 4;
+    const total = pick(sub === 0 ? [3, 4] : [2, 3, 4], rnd);
+    const faz = (alvo) => { for (let t = 0; t < 80; t++) { const s = []; let soma = 0; while (soma < alvo) { const f = pick(val, rnd); if (soma + FIG_BY[f].beats <= alvo) { s.push(f); soma += FIG_BY[f].beats; } } if (s.length >= 2 && s.length <= maxFig) return s; } return null; };
+    const outros = sorteia([2, 3, 4, 5].filter((x) => x !== total), 2, rnd); const certa = faz(total); const e1 = faz(outros[0]); const e2 = faz(outros[1]);
     if (!certa || !e1 || !e2) return GERADORES.figTempos(sub, rnd);
-    return monta(`Qual ritmo dura ${total} tempos?`, { k: 'seq', ids: certa }, [{ k: 'seq', ids: e1 }, { k: 'seq', ids: e2 }], rnd, 'seq');
+    return monta(`Qual ritmo dura ${total} tempos?`, { k: 'seq', ids: certa }, [{ k: 'seq', ids: e1 }, { k: 'seq', ids: e2 }], rnd, 'seq', DICA_TEMPO(sub));
   },
 };
-export const TIPOS_DO_MUNDO = [['figNome', 'figTempos'], ['pausaNome', 'pausaTempos', 'figNome'], ['razao', 'figTempos', 'seq'], ['simbolo', 'pausaTempos', 'seq', 'razao']];
+export const TIPOS_DO_MUNDO = [['figNome', 'figTempos'], ['pausaNome', 'pausaTempos', 'figNome'], ['figNome', 'razao', 'figTempos', 'seq'], ['simbolo', 'pausaNome', 'pausaTempos', 'seq', 'figNome']];
 /** Pergunta nova do mundo/fase. `ultimo` = tipo anterior (evita repetir duas seguidas). */
 export function desafio(n, rnd = Math.random, ultimo) {
   n = clampFase(n); const w = Math.floor((n - 1) / 3); const sub = subDe(n);
@@ -111,13 +112,13 @@ export function percurso(n, rnd = Math.random) {
   const linhas = [];
   for (let d = 26; d < D - 20; d += f.espacoObst + Math.floor(rnd() * 8)) {
     if (!livre(d)) continue;
-    const tipos = ['baixo', 'alto', 'bloco']; const lanes = [null, null, null]; const k = rnd() < 0.35 + f.n * 0.03 ? 2 : 1;
+    const tipos = ['baixo', 'alto', 'bloco']; const lanes = [null, null, null]; const k = rnd() < 0.12 + f.n * 0.015 ? 2 : 1;
     for (const p of sorteia([0, 1, 2], k, rnd)) lanes[p] = pick(tipos, rnd);
     if (lanes.every((x) => x === 'bloco')) lanes[0] = null;
     ev.push({ d, k: 'obst', lanes }); linhas.push(d);
   }
-  // espaços livres entre as fileiras de obstáculos (1/3, meio e 2/3), longe das perguntas
-  const cand = []; for (let i = 0; i + 1 < linhas.length; i++) for (const f of [0.33, 0.5, 0.67]) { const d = Math.round(linhas[i] + (linhas[i + 1] - linhas[i]) * f); if (livre(d, 40, 16)) cand.push(d); }
+  // espaços livres ao longo da pista: longe das perguntas (40 m antes, 16 depois) e a 6 m ou mais de qualquer fileira de obstáculos
+  const cand = []; for (let d = 30; d < D - 25; d += 5) if (livre(d, 40, 16) && linhas.every((l) => Math.abs(l - d) >= 6)) cand.push(d);
   const usados = []; const pega = () => { for (const d of embaralha(cand, rnd)) if (usados.every((u) => Math.abs(u - d) >= 7)) { usados.push(d); return d; } return null; };
   const esp = (tipo) => { const d = pega(); if (d != null) ev.push({ d, k: 'esp', tipo, pista: Math.floor(rnd() * 3) }); };
   esp('arco'); if (f.n >= 2) esp('bonus'); for (let i = 0; i < 1 + Math.floor((f.n - 1) / 4); i++) esp('rampa');

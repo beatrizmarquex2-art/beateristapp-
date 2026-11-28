@@ -214,8 +214,9 @@ export function mount(host, opcoes = {}) {
   }
   function atualizaBanner() {
     if (!S) return; const g = S.ev.slice(S.idx).find((e) => e.k === 'gate');
-    const txt = S.dica ? S.dica.txt : g && g.d - S.z < 130 ? g.q.texto : '';
-    if (banner.textContent !== txt) banner.textContent = txt; banner.classList.toggle('on', !!txt); banner.classList.toggle('dica', !!S.dica);
+    const txt = S.dica ? S.dica.txt : g && g.d - S.z < 130 ? g.q.texto : ''; const dica = !S.dica && g && g.d - S.z < 130 ? g.q.dica || '' : '';
+    const chave = `${txt}|${dica}`; if (banner.dataset.k !== chave) { banner.dataset.k = chave; banner.replaceChildren(h('span', { class: 'rs-bq' }, txt), dica ? h('small', { class: 'rs-bd' }, dica) : null); }
+    banner.classList.toggle('on', !!txt); banner.classList.toggle('dica', !!S.dica);
   }
 
   /* ---------- controles ---------- */
