@@ -1334,3 +1334,12 @@ No ar em jogos.beaterista.com.br: aba Estudos, Tocar com 4 instrumentos, figuras
 - **Estudos (feito)**: Ritmos só o 1º ritmo; Acordes só a 1ª aba (violão; teclado com cadeado); Aulas só a 1ª fase (já era); Curiosidades livre; Dicionário 3 termos e o resto trancado (já era).
 - **Prévias** do Álbum e do Ranking na tela de cadeado e na vitrine `#/premium` (`assets/previa/album-*.webp`, `ranking-*.webp`).
 
+
+## Ranking: SQL contra trapaça (`supabase/024_ranking_limites.sql`, 28/nov/2026) — NÃO APLICADO, a Bea roda no SQL Editor quando quiser
+- Só nos quadros novos (`rk|...`): teto por quadro, teto de quem entra e limite de SUBIDA POR DIA (horário de Brasília); passou do limite o servidor guarda o máximo (sem erro). Quadros antigos (kids|estrelas, xp, Beat Hero) iguais. Idempotente; bloco "DESFAZER" no fim. Testado num Postgres 16 local descartável (limites, virada de dia, rodar 2×); não testado no Supabase real.
+- Limites: mundos 36 (+2/dia), longe 600 (+40), estrelas 5000 (+150), figurinhas 400 (+40), estudos 3000 (+80), eco 200 (entra com até 60, +15), dias 400 (entra até 60, +1).
+
+## Artes novas da Bea (28/nov/2026)
+- **Ranking** (já no código, NÃO publicado): `assets/ranking/` medalha-ouro/prata/bronze, coroa (sobre o 1º), taça (quadro vazio), selo-top10 (lista do 4º ao 10º). Os SVGs antigos `podio-*.svg` foram removidos.
+- **Folha de 16 ícones (Beat Hero / Detetive)**, fatiada em `assets/hero/*.webp` (256 px, sem fundo, ainda NÃO usados no app): paul-detetive, lupa, quadro-pistas, carta, nota-semibreve, nota-minima, nota-seminima, nota-colcheia, paul-danca, seta-cima/esq/dir/baixo, combo, caixa-som, pegadas. Ideias: setas e combo no Beat Hero; detetive, lupa, quadro e carta no Detetive Note; notinhas no Figurix/Uno.
+- **Eco do Paul bateria**: ao tocar cada peça aparece um aro dourado + o nome da peça (`.gn-halo`).

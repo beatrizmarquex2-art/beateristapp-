@@ -2463,6 +2463,14 @@ html.jg-fit .jg-game > .jg-top > .jg-link { grid-area: voltar; } html.jg-fit .jg
 a.card.pm-atalho { background: linear-gradient(135deg, #142036, #24406b); color: #fff7e6; }
 a.card.pm-atalho b { color: #ffe08a; } a.card.pm-atalho small { color: #dbe6ff; opacity: 1; }
 
+.rk-lugar { position: relative; } .rk-coroa { width: 52px; height: auto; margin-bottom: -10px; position: relative; z-index: 2; filter: drop-shadow(0 3px 0 rgb(0 0 0 / .35)); } .rk-lugar.l1 .rk-coroa { width: 64px; }
+.rk-vazio { display: grid; justify-items: center; gap: 6px; } .rk-vazio p { margin: 0; } .rk-taca { width: 84px; height: auto; filter: drop-shadow(0 4px 0 rgb(0 0 0 / .35)); }
+.rk-top10 { display: flex; align-items: center; gap: 8px; margin-top: 4px; } .rk-top10 b { font: 400 16px/1 var(--rk-t); color: var(--rk-ac); letter-spacing: .05em; text-transform: uppercase; } .rk-selo { width: 30px; height: auto; }
+
+.jg-genius .gn-halo ellipse { fill: rgb(255 226 120 / .35); stroke: #ffd23f; stroke-width: 5; filter: drop-shadow(0 0 8px #ffd23f); animation: gn-pulso .38s ease-out; transform-box: fill-box; transform-origin: center; }
+.jg-genius .gn-halo text { font: 800 15px var(--body, system-ui); fill: #142036; stroke: #ffd23f; stroke-width: 5px; paint-order: stroke; }
+@keyframes gn-pulso { from { transform: scale(.85); opacity: .4; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .jg-genius .gn-halo ellipse { animation: none; } }
 /* reações na sala (js/jogos/falas-sala.js): botão redondo no canto + coluna que abre na borda direita */
 .fl-caixa{display:contents}
 .fl-btn{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;box-sizing:border-box;width:58px;height:58px;border:2.5px solid #162146;border-radius:99px!important;background:#fff;padding:3px;box-shadow:0 3px 0 #162146;cursor:pointer;transition:transform .15s}
@@ -2552,3 +2560,9 @@ body:has(.jg-pausa) .fl-btn,body:has(.jg-pausa) .fl-painel,body:has(.jg-pausa) .
 @media (prefers-reduced-motion:reduce){.jg-rush .rs-jogar,.jg-rush .rs-fase.alvo,.jg-rush .rs-confete i{animation:none}}
 
 .jg-rush .rs-banner{display:flex;flex-direction:column;gap:2px}.jg-rush .rs-bd{font:600 clamp(10px,2.8vw,12px)/1.2 "Hanken Grotesk",sans-serif;color:#5a4a1a;letter-spacing:0}
+/* Detetive Note com as artes novas da Bea (assets/hero) */
+.jg-detetive .dn-casohead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.jg-detetive .dn-casohead .dn-caso { margin: 0; } .jg-detetive .dn-paul { height: 74px; width: auto; margin: -6px 0 -10px; filter: drop-shadow(0 3px 0 rgb(0 0 0 / .2)); }
+.jg-detetive .dn-lab-pistas { display: flex; align-items: center; gap: 6px; } .jg-detetive .dn-qp { height: 26px; width: auto; }
+.jg-detetive .dn-conferir { display: inline-flex; align-items: center; justify-content: center; gap: 8px; } .jg-detetive .dn-lupa { height: 24px; width: auto; }
+.jg-detetive .dn-fim { display: block; height: 120px; width: auto; margin: 6px auto 0; filter: drop-shadow(0 4px 0 rgb(0 0 0 / .2)); }
