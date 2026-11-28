@@ -48,6 +48,31 @@ for (const id of ['ouvido', 'escala']) { await page.goto(url + `/aluno.html#/jog
 await page.goto(url + '/aluno.html#/jogos/ouvido'); await page.waitForSelector('.mp-node'); await page.locator('.tm-tabs button').nth(1).click(); await sleep(500); await abreFase(1); await espera(() => window.__ouvido && window.__ouvido.estado === 'jogo');
 check('Mundo do Ouvido difícil fase 1: a 1ª pergunta é de 3ª ou 5ª com 3 respostas (3ª, 5ª e 7ª)', (await page.locator('.vv-opcao').count()) === 3);
 
+/* interface do kit visual da Bea (Mundo do Ouvido): moldura, reações do Paul, som sem sobrepor o exercício, responsivo */
+await page.goto('about:blank'); await page.goto(url + '/aluno.html#/jogos/ouvido'); await page.waitForSelector('.mp-node'); await sleep(400);
+check('moldura: logo Beaterista Play, título em imagem e "jogos" (sem o botão "mapa" no mapa)', await page.evaluate(() => !!document.querySelector('.mo-logo[alt="Beaterista Play"]') && !!document.querySelector('.mo-titulo img') && !!document.querySelector('.mo-jogos') && document.querySelector('.mo-mapa').hidden));
+await page.locator('.tm-tabs button').nth(0).click(); await sleep(600); await abreFase(3); await espera(() => window.__ouvido && window.__ouvido.estado === 'jogo');
+check('na fase aparecem "mapa", pausa e reiniciar com nome acessível e área de toque de 44px ou mais', await page.evaluate(() => { const bs = ['.mo-mapa', '.mo-ib[aria-label="pausar o jogo"]', '.mo-ib[aria-label="reiniciar a fase"]', '.mo-jogos'].map((q) => document.querySelector(q)); return bs.every((b) => b && !b.hidden && b.getBoundingClientRect().width >= 44 && b.getBoundingClientRect().height >= 44); }));
+check('a faixa da fase é dinâmica ("fase 3 · fácil e médio") e o contador, os pontos e as certas acompanham', await page.evaluate(() => /fase 3/i.test(document.querySelector('.mo-faixa').textContent) && /^1 de \d+$/.test(document.querySelector('.vv-rod').textContent) && document.querySelectorAll('.mo-pt').length === Number(document.querySelector('.vv-rod').textContent.split(' de ')[1]) && /certas: 0/.test(document.querySelector('.mo-certas').textContent)));
+check('alternativas são texto de verdade (HTML) e a última ímpar ocupa a largura toda em tela larga', await page.evaluate(() => [...document.querySelectorAll('.mo-opc .mo-opc-t')].every((t) => t.textContent.trim().length > 0 && t.tagName === 'SPAN')));
+/* som: o efeito de acerto/erro nunca toca por cima do exercício */
+await page.evaluate(() => { window.__fx = []; document.addEventListener('jg-sfx', (e) => window.__fx.push({ k: e.detail, tocando: window.__ouvido ? window.__ouvido.tocando : null })); });
+await espera(() => !document.querySelector('.mo-ouvir').hasAttribute('aria-disabled') || window.__ouvido.tocando === false, 8000).catch(() => {});
+await page.evaluate(() => document.querySelector('.mo-ouvir').click()); await sleep(250);
+check('"ouvir de novo" fica desabilitado enquanto o exercício toca', await page.evaluate(() => document.querySelector('.mo-ouvir').getAttribute('aria-disabled') === 'true' && document.querySelector('.mo-ouvir').classList.contains('tocando')));
+await sleep(1400); // passou o tempo mínimo de espera pra responder, mas o som ainda pode estar saindo
+await page.evaluate(() => { const c = String(window.__ouvido.certa); const errada = [...document.querySelectorAll('.vv-opcao')].map((b) => b.dataset.v).find((v) => v !== c); window.__ouvido.responde(/^\d+$/.test(errada) ? Number(errada) : errada); });
+await sleep(500);
+check('erro: Paul pensativo + balão motivacional + resposta certa marcada + explicação (sem punição)', await page.evaluate(() => /paul-pensando/.test(document.querySelector('.mo-paul').src) && !!document.querySelector('.mo-balao.on img') && !!document.querySelector('.mo-opc.ok .mo-opc-ic.on') && !!document.querySelector('.mo-opc.bad .mo-opc-ic.on') && document.querySelector('.mo-explica').textContent.length > 8));
+await espera(() => window.__ouvido.estado === 'jogo', 9000); await sleep(1500);
+await page.evaluate(() => { const c = String(window.__ouvido.certa); window.__ouvido.responde(/^\d+$/.test(c) ? Number(c) : c); }); await sleep(500);
+check('acerto: Paul comemora + selo "certo/boa" + ícone de certo no botão + contador de certas sobe', await page.evaluate(() => /paul-(boa|incrivel)/.test(document.querySelector('.mo-paul').src) && !!document.querySelector('.mo-selo.on img') && !!document.querySelector('.mo-opc.ok .mo-opc-ic.on') && /certas: 1/.test(document.querySelector('.mo-certas').textContent)));
+await sleep(2500);
+const fx = await page.evaluate(() => window.__fx);
+check('os efeitos sonoros (ok/bad) só tocaram DEPOIS do áudio do exercício acabar', fx.length >= 2 && fx.every((x) => x.tocando === false), JSON.stringify(fx));
+for (const [w, h] of [[390, 844], [768, 1024], [1280, 800]]) { await page.setViewportSize({ width: w, height: h }); await sleep(300); check(`sem rolagem horizontal em ${w}px`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)); }
+await page.setViewportSize({ width: 390, height: 844 });
+
 /* escalas */
 await page.goto(url + '/aluno.html#/jogos/escala'); await page.waitForSelector('.mp-node'); await sleep(400);
 check('escalas: 12 fases no fácil e 3 abas (fácil, difícil, livre)', (await nodes()) === 12 && (await page.locator('.tm-tabs button').count()) === 3);

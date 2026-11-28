@@ -12,6 +12,7 @@ import { silence } from '../audio.js';
 import { salaAtual, esquecerSala, PAUSA_TIPOS, PAUSA_RESP } from '../jogos/online.js';
 import { abrirPerfil } from '../jogos/perfil-sala.js';
 import { montarFalas } from '../jogos/falas-sala.js';
+import { peca, LOGO, TEXTURA } from '../jogos/ouvido-skin.js';
 import * as CODE from '../codigo.js';
 import { listaCurta } from '../lista-curta.js';
 import * as cartas from '../jogos/cartas.js';
@@ -305,14 +306,28 @@ function game(host, entry) {
   document.addEventListener('bt-perfis-sala', desenhaFaixa); document.addEventListener('bt-pausa-sala', desenhaFaixa);
   const falas = montarFalas(); // botão redondo do Paul + coluna de reações e avisos que chegam (só aparece dentro de sala por código)
   const btnPausa = h('button', { class: 'btn small ghost jg-pausa-btn', type: 'button', 'aria-label': 'pausar o jogo', onclick: pausar }, h('span', { 'aria-hidden': 'true' }, '⏸'), h('span', { class: 'jg-lbl' }, ' pausa'));
-  const wrap = h('div', { class: `jg jg-wrap jg-game${darkOn(entry[0]) ? ' jg-dark' : ''}` },
-    h('div', { class: 'jg-top' }, h('a', { class: 'jg-link', href: '#/jogos', onclick: async (e) => { if (ctl.inProgress && ctl.inProgress()) { e.preventDefault(); if (await confirmSheet('sair da partida?', 'a partida atual será perdida.', 'sair')) { deVez = true; location.hash = '#/jogos'; } } } }, '‹ jogos'), h('b', { class: 'hand jg-title' }, title),
+  /* Mundo do Ouvido: moldura própria do kit visual da Bea (logo, "jogos"/"mapa", pausa e reiniciar em peças do kit, título). Os outros jogos seguem a moldura de sempre. */
+  const MO = entry[0] === 'ouvido'; let offMO = () => {};
+  const topoMO = () => {
+    const sai = async (e) => { if (ctl.inProgress && ctl.inProgress()) { e.preventDefault(); if (await confirmSheet('sair da partida?', 'a partida atual será perdida.', 'sair')) { deVez = true; location.hash = '#/jogos'; } } };
+    const mapaB = h('button', { type: 'button', class: 'mo-pill mo-mapa', hidden: true, 'aria-label': 'voltar ao mapa das fases', onclick: () => ctl.irMapa && ctl.irMapa() }, h('span', { 'aria-hidden': 'true' }, '⌖'), ' mapa');
+    const aoTela = (e) => { mapaB.hidden = !(e.detail && e.detail.naFase); }; document.addEventListener('bt-mo-tela', aoTela); offMO = () => document.removeEventListener('bt-mo-tela', aoTela);
+    const pausaB = h('button', { type: 'button', class: 'mo-ib jg-pausa-btn', 'aria-label': 'pausar o jogo', onclick: pausar }, peca('pausa', '', ''));
+    const refazB = h('button', { type: 'button', class: 'mo-ib', 'aria-label': 'reiniciar a fase', onclick: () => (ctl.refaz ? ctl.refaz() : ctl.restart()) }, peca('reiniciar', '', ''));
+    return h('div', { class: 'mo-cab' },
+      h('header', { class: 'mo-topo' }, h('div', { class: 'mo-esq' }, h('a', { class: 'mo-pill mo-jogos', href: '#/jogos', 'aria-label': 'voltar pra lista de jogos', onclick: sai }, h('span', { 'aria-hidden': 'true' }, '←'), ' jogos'), mapaB),
+        h('img', { class: 'mo-logo', src: LOGO, alt: 'Beaterista Play', width: 1030, height: 309, decoding: 'async', fetchpriority: 'high', draggable: 'false' }),
+        h('div', { class: 'mo-dir' }, h('div', { class: 'mo-ibs' }, pausaB, refazB), h('div', { class: 'mo-som' }, snd, musicButton('icon-btn jg-mus')))),
+      h('h1', { class: 'mo-titulo' }, peca('titulo-mundo-ouvido', '', 'Mundo do Ouvido')));
+  };
+  const wrap = h('div', { class: `jg jg-wrap jg-game${darkOn(entry[0]) ? ' jg-dark' : ''}${MO ? ' jg-ouvido' : ''}`, style: MO ? `--mo-tex:url(${TEXTURA})` : undefined },
+    MO ? topoMO() : h('div', { class: 'jg-top' }, h('a', { class: 'jg-link', href: '#/jogos', onclick: async (e) => { if (ctl.inProgress && ctl.inProgress()) { e.preventDefault(); if (await confirmSheet('sair da partida?', 'a partida atual será perdida.', 'sair')) { deVez = true; location.hash = '#/jogos'; } } } }, '‹ jogos'), h('b', { class: 'hand jg-title' }, title),
       btnPausa, h('button', { class: 'btn small ghost jg-nova-btn', type: 'button', 'aria-label': 'nova partida', onclick: () => ctl.restart() }, h('span', { 'aria-hidden': 'true' }, '↻'), h('span', { class: 'jg-lbl' }, ' nova partida')), snd, musicButton('icon-btn jg-mus')),
     faixa, body);
   host.replaceChildren(wrap); document.body.append(falas.el); desenhaFaixa(); // o botão e a coluna vão no body: dentro da moldura o 'fixed' acompanha a página e some do pé da tela
-  const offCabe = cabeNaTela(wrap, body); // o jogo cabe inteiro na tela (sem rolagem da página): reduz na proporção certa se precisar
-  const offFesta = attachFesta(wrap);
-  return () => { falas.off(); falas.el.remove(); offCabe(); document.removeEventListener('bt-perfis-sala', desenhaFaixa); document.removeEventListener('bt-pausa-sala', desenhaFaixa); document.removeEventListener('bt-pausa-sala', aoPausaSala); document.removeEventListener('bt-pausa-abrir', aoPedir); musicaVolta(); const andava = !!(ctl.inProgress && ctl.inProgress()); if (andava && !deVez) lembrarJogo(entry[0], entry[1]); else esquecerJogo(entry[0]); offFesta(); ctl.destroy(); };
+  const offCabe = MO ? () => {} : cabeNaTela(wrap, body); // o jogo cabe inteiro na tela (sem rolagem da página): reduz na proporção certa se precisar
+  const offFesta = MO ? () => {} : attachFesta(wrap); // o Mundo do Ouvido tem as próprias reações do Paul (kit visual)
+  return () => { offMO(); falas.off(); falas.el.remove(); offCabe(); document.removeEventListener('bt-perfis-sala', desenhaFaixa); document.removeEventListener('bt-pausa-sala', desenhaFaixa); document.removeEventListener('bt-pausa-sala', aoPausaSala); document.removeEventListener('bt-pausa-abrir', aoPedir); musicaVolta(); const andava = !!(ctl.inProgress && ctl.inProgress()); if (andava && !deVez) lembrarJogo(entry[0], entry[1]); else esquecerJogo(entry[0]); offFesta(); ctl.destroy(); };
 }
 
 /** Jogo com Modo Aventura: #/jogos/<id> escolhe o modo, /livre = como sempre, /aventura = mapa, /aventura/<n> = missão. Sem módulo de aventura (ou se falhar), cai direto no Modo Livre. */

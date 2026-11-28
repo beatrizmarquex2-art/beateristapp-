@@ -13,5 +13,5 @@ const def = {
   pergunta: (x, f) => SUB[x.tipo].pergunta(x.r, f.cfg[x.tipo]), ouvir: (x, f) => SUB[x.tipo].ouvir(x.r, f.cfg[x.tipo]),
   opcoes: (x, f) => SUB[x.tipo].opcoes(x.r, f.cfg[x.tipo]), certa: (x) => SUB[x.tipo].certa(x.r), explica: (x, f) => SUB[x.tipo].explica(x.r, f.cfg[x.tipo]),
 };
-export const mundo = { id: 'ouvido', nome: 'Mundo do Ouvido', sub: 'grau, acorde, maior ou menor: as perguntas se revezam', tema: 'noite', regioes: [['clareira', 'Clareira do ouvido', 'um som de cada vez'], ['palco', 'Palco do ouvido', 'agora tudo misturado']], jogar: (host, f, fim) => jogaQuiz(host, def, f, fim) };
+export const mundo = { id: 'ouvido', skin: 'mo', nome: 'Mundo do Ouvido', sub: 'grau, acorde, maior ou menor: as perguntas se revezam', tema: 'noite', regioes: [['clareira', 'Clareira do ouvido', 'um som de cada vez'], ['palco', 'Palco do ouvido', 'agora tudo misturado']], jogar: (host, f, fim) => jogaQuiz(host, def, f, fim) };
 export const mount = (host) => montaMundo(host, mundo);

@@ -6,10 +6,14 @@ import { mountProgressionMap } from '../kids/mapa.js';
 import { temaDoMundo } from './mundos-tema.js';
 import { toast } from '../ui.js';
 import { premiar, quadro } from './vivo-ui.js';
+import { sfx } from './base.js';
+import { peca } from './ouvido-skin.js';
 import { NIVEIS, fasesDe, FASES_POR_NIVEL } from './ouvido-logic.js';
 
 export function montaMundo(host, J) {
   const root = h('div', { class: 'jg vv-mundo' }); host.replaceChildren(root);
+  let atual = null; // a fase aberta agora: { nv, f } (pro botão de reiniciar a fase)
+  const avisaTela = (naFase) => { if (J.skin) { try { document.dispatchEvent(new CustomEvent('bt-mo-tela', { detail: { naFase } })); } catch { /* fora do navegador */ } } }; // a moldura do jogo mostra/esconde o botão "mapa"
   let gone = false; let off = null; let ativo = null; let jogando = false; let nivel = NIVEIS.some((n) => n.id === getGame(J.id).nivel) ? getGame(J.id).nivel : 'facil'; let aba = null;
   const REGRA = document.documentElement.classList.contains('aluno-on'); // alunos: o difícil só abre com o fácil concluído; no app da Bea fica tudo aberto
   const est = () => getGame(J.id).est || {};
@@ -21,7 +25,7 @@ export function montaMundo(host, J) {
 
   /* ---------- mapa ---------- */
   const mapa = () => {
-    limpa(); jogando = false; aba = null;
+    limpa(); jogando = false; aba = null; atual = null; avisaTela(false);
     if (J.extra && nivel === J.extra.id) { extra(); return; }
     const box = h('div', { class: 'tm-map' }); const fases = fasesDe(J.id, nivel);
     const levels = fases.map((f, i) => ({ id: `${nivel}:${f.num}`, index: i + 1, label: String(f.num), tag: '', boss: i === fases.length - 1 }));
@@ -45,8 +49,8 @@ export function montaMundo(host, J) {
 
   /* ---------- uma fase ---------- */
   function joga(nv, f) {
-    limpa(); jogando = true; const box = h('div', {}); const nomeNivel = NIVEIS.find((n) => n.id === nv).nome;
-    root.replaceChildren(h('div', { class: 'tr-fasehead' }, h('button', { class: 'btn small ghost', type: 'button', onclick: mapa }, '‹ mapa'), h('b', { class: 'vv-fasetit' }, `fase ${f.num} · ${nomeNivel}`)), box);
+    limpa(); jogando = true; atual = { nv, f }; avisaTela(true); const box = h('div', {}); const nomeNivel = NIVEIS.find((n) => n.id === nv).nome;
+    root.replaceChildren(J.skin ? h('div', { class: 'mo-faixa' }, h('b', {}, `fase ${f.num} · ${nomeNivel}`)) : h('div', { class: 'tr-fasehead' }, h('button', { class: 'btn small ghost', type: 'button', onclick: mapa }, '‹ mapa'), h('b', { class: 'vv-fasetit' }, `fase ${f.num} · ${nomeNivel}`)), box);
     ativo = J.jogar(box, f, (r) => resultado(nv, f, r));
   }
   function resultado(nv, f, r) {
@@ -57,7 +61,10 @@ export function montaMundo(host, J) {
     const grande = r.total != null ? `${r.certas} de ${r.total}` : (r.erros ? `${r.erros} ${r.erros === 1 ? 'erro' : 'erros'}` : 'sem erros!');
     const frase = r.est === 3 ? 'perfeito! 🤘' : r.est >= 1 ? 'passou! boa.' : (r.total != null ? 'ainda não passou: acerte 60% pra abrir a próxima.' : 'tenta de novo: dá pra errar menos.');
     const prox = f.num < FASES_POR_NIVEL && r.est >= 1; const todas = fasesDe(J.id, nv);
-    root.replaceChildren(h('div', { class: 'tr-fasehead' }, h('button', { class: 'btn small ghost', type: 'button', onclick: mapa }, '‹ mapa'), h('b', { class: 'vv-fasetit' }, `fase ${f.num}`)),
+    if (J.skin) { sfx(r.est >= 1 ? 'win' : 'lose'); atual = null; } // som do resultado (o exercício já acabou de tocar)
+    const paulFim = r.est === 3 ? 'paul-incrivel' : r.est >= 1 ? 'paul-boa' : 'paul-pensando';
+    root.replaceChildren(J.skin ? h('div', { class: 'mo-faixa' }, h('b', {}, `fase ${f.num} · ${NIVEIS.find((n) => n.id === nv).nome}`)) : h('div', { class: 'tr-fasehead' }, h('button', { class: 'btn small ghost', type: 'button', onclick: mapa }, '‹ mapa'), h('b', { class: 'vv-fasetit' }, `fase ${f.num}`)),
+      J.skin ? h('div', { class: 'mo-fim-paul' }, peca(paulFim, 'mo-paul-fim', '')) : null,
       quadro(grande, r.est, frase, h('small', {}, r.total != null ? 'todas certas = 3 ★ · 80% = 2 ★ · 60% = 1 ★ (abre a próxima)' : 'sem erros = 3 ★ · até 2 erros = 2 ★ · concluir = 1 ★')),
       h('div', { class: 'jg-actions' }, prox ? h('button', { class: 'btn primary', type: 'button', onclick: () => joga(nv, todas[f.num]) }, 'próxima fase ▶') : null,
         h('button', { class: `btn${prox ? '' : ' primary'}`, type: 'button', onclick: () => joga(nv, f) }, 'tentar de novo'), h('button', { class: 'btn ghost', type: 'button', onclick: mapa }, 'ver o mapa')));
@@ -66,6 +73,7 @@ export function montaMundo(host, J) {
   mapa(); // abre direto no mapa
   return {
     inProgress: () => jogando, restart: () => { if (!gone) mapa(); },
+    irMapa: () => { if (!gone) mapa(); }, refaz: () => { if (gone) return; if (atual) joga(atual.nv, atual.f); else mapa(); }, // pros botões "mapa" e "reiniciar" da moldura do Mundo do Ouvido
     pause: () => { if (jogando) mapa(); },
     destroy() { gone = true; limpa(); },
   };

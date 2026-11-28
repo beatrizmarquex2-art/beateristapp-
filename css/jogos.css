@@ -2486,3 +2486,77 @@ a.card.pm-atalho b { color: #ffe08a; } a.card.pm-atalho small { color: #dbe6ff; 
 @keyframes fl-pula{from{transform:translateX(-50%) scale(.85);opacity:0}to{transform:translateX(-50%);opacity:1}}
 @media (prefers-reduced-motion:reduce){.fl-aviso,.fl-painel{animation:none}.fl-btn{transition:none}}
 body:has(.jg-pausa) .fl-btn,body:has(.jg-pausa) .fl-painel,body:has(.jg-pausa) .fl-aviso{display:none}
+
+/* ====== Mundo do Ouvido: kit visual da Bea (assets/jogos/ouvido/). Tudo escopado em .jg-ouvido / .mo-: nenhum outro jogo é afetado. ====== */
+.jg-wrap.jg-game.jg-ouvido{--pw:clamp(84px,24vw,128px);--mo-navy:#142036;--mo-cream:#fff4d6;--mo-red:#951d34;--mo-gold:#f7b733;width:calc(100% - 16px);max-width:720px;margin:10px auto 24px;padding:clamp(10px,3vw,22px) clamp(10px,3vw,22px) clamp(16px,4vw,28px);background:var(--mo-navy) var(--mo-tex) center/180px!important;border:3px solid #0b1424!important;border-radius:20px!important;box-shadow:0 10px 0 rgb(8 14 25 / .45);color:var(--mo-cream);overflow:hidden!important}
+.jg-ouvido::before,.jg-ouvido::after{display:none!important}
+.jg-ouvido,.jg-ouvido *{box-sizing:border-box}
+.mo-topo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);align-items:start;gap:8px}
+.mo-esq{display:grid;gap:8px;justify-items:start}
+.mo-dir{display:grid;gap:6px;justify-items:end}.mo-ibs{display:flex;gap:6px}.mo-som{display:flex;gap:6px}
+.mo-logo{width:100%;max-width:230px;height:auto;justify-self:center;margin-top:2px}
+.mo-pill{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 16px 8px;border:0!important;border-radius:0!important;background:url(../assets/jogos/ouvido/botao-resposta-vazio.webp) center/100% 100% no-repeat!important;box-shadow:none!important;color:var(--mo-navy)!important;font:400 clamp(15px,4.2vw,19px)/1 'Anton',Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em;text-decoration:none;cursor:pointer;transition:transform .15s ease,filter .15s ease}
+.mo-pill[hidden]{display:none}
+.mo-ib{display:block;width:clamp(44px,12vw,56px);height:clamp(44px,12vw,56px);padding:0!important;border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;cursor:pointer;transition:transform .15s ease,filter .15s ease}
+.mo-ib img{display:block;width:100%;height:100%;object-fit:contain}
+.mo-pill:hover,.mo-ib:hover{transform:translateY(-2px);filter:brightness(1.05)}.mo-pill:active,.mo-ib:active{transform:translateY(2px) scale(.96);filter:none}
+.jg-ouvido :is(.mo-pill,.mo-ib,.mo-ouvir,.mo-opc):focus-visible{outline:3px solid #3b8cff;outline-offset:3px}
+.jg-ouvido .jg-snd,.jg-ouvido .jg-mus{min-width:44px;min-height:44px;width:44px;height:44px;padding:0}
+.mo-titulo{margin:6px auto 0;width:min(100%,430px);line-height:0}.mo-titulo img{width:100%;height:auto;display:block}
+.mo-faixa{display:flex;justify-content:center;margin:6px auto 0;width:min(100%,330px);padding:9px 22px 11px;background:url(../assets/jogos/ouvido/faixa-vermelha.webp) center/100% 100% no-repeat;color:var(--mo-cream);text-align:center;font:400 clamp(15px,4.2vw,19px)/1 'Anton',Impact,sans-serif;text-transform:uppercase;letter-spacing:.03em;font-style:italic}
+.mo-faixa b{font-weight:400}
+.mo-quiz{padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+.mo-cena{position:relative;padding-top:calc(var(--pw)*.78);margin-top:2px}
+.mo-paul{position:absolute;left:-6px;top:0;width:var(--pw);height:auto;z-index:3;transform-origin:50% 100%;pointer-events:none}
+.mo-paul.mo-pula{animation:mo-pula .6s cubic-bezier(.3,1.5,.5,1)}
+.mo-painel{position:relative;background:var(--mo-cream) radial-gradient(rgb(20 32 54 / .13) 1px,transparent 1.4px) 0 0/14px 14px;color:var(--mo-navy);border:3px solid var(--mo-navy);box-shadow:0 0 0 4px var(--mo-gold),6px 9px 0 #080e19;border-radius:18px;padding:18px clamp(12px,3.5vw,24px) 0;margin:0 5px 12px}
+.mo-fita{position:absolute;top:-17px;left:50%;width:112px;height:30px;transform:translateX(-50%) rotate(-1.5deg);background:linear-gradient(180deg,#f9c649,#e6a627);opacity:.94;box-shadow:0 2px 0 rgb(20 32 54 / .25);clip-path:polygon(0 8%,4% 0,8% 10%,100% 0,96% 22%,100% 40%,96% 62%,100% 100%,0 92%,4% 70%,0 50%,4% 30%)}
+.mo-pergunta{margin:calc(var(--pw)*.3) 0 6px;text-align:center;font:400 clamp(21px,5.4vw,32px)/1.18 'Permanent Marker','Gochi Hand',cursive;color:var(--mo-navy);text-wrap:balance}
+.mo-ouvir{display:block;margin:10px auto 14px;padding:0;border:0;background:none;border-radius:0;cursor:pointer;transition:transform .15s ease,filter .15s ease}
+.mo-ouvir img{display:block;width:min(270px,72vw);height:auto}
+.mo-ouvir:hover{transform:translateY(-2px)}.mo-ouvir:active{transform:translateY(2px) scale(.97)}
+.mo-ouvir.tocando{cursor:default;animation:mo-ondas .9s ease-in-out infinite}.mo-ouvir[aria-disabled="true"]:hover{transform:none}
+.mo-opcoes{display:grid;grid-template-columns:1fr;gap:12px}
+.mo-opc{position:relative;display:flex;align-items:center;justify-content:center;min-height:66px;padding:10px 46px 14px 18px;border:0!important;border-radius:0!important;background:url(../assets/jogos/ouvido/botao-resposta-vazio.webp) center/100% 100% no-repeat!important;box-shadow:none!important;color:var(--mo-navy)!important;font:400 clamp(24px,6vw,32px)/1 'Anton',Impact,sans-serif;font-style:italic;text-transform:uppercase;letter-spacing:.01em;text-align:center;cursor:pointer;transition:transform .15s ease,filter .15s ease,opacity .15s ease}
+.mo-opc:hover:not(:disabled){transform:translateY(-2px) rotate(-.5deg);filter:brightness(1.04)}.mo-opc:active:not(:disabled){transform:translateY(3px) scale(.98);filter:none}
+.mo-opc:disabled{cursor:default;opacity:.72}.mo-opc.ok,.mo-opc.bad{opacity:1}
+.mo-opc.ok::before,.mo-opc.bad::before{content:"";position:absolute;inset:7px 9px 12px 7px;border-radius:10px;z-index:0}
+.mo-opc.ok::before{background:rgb(104 188 52 / .42);box-shadow:inset 0 0 0 3px #367b24}.mo-opc.bad::before{background:rgb(228 74 82 / .38);box-shadow:inset 0 0 0 3px #aa283b}
+.mo-opc-t{position:relative;z-index:1}
+.mo-opc-ic{display:none;position:absolute;z-index:2;right:12px;top:50%;width:28px;height:28px;margin-top:-17px;object-fit:contain}.mo-opc-ic.on{display:block;animation:mo-pop .4s cubic-bezier(.3,1.6,.5,1)}
+.mo-opc.ok{animation:mo-ok .5s ease}.mo-opc.bad{animation:mo-treme .42s ease}
+.mo-explica{min-height:2.7em;margin:10px 4px 0;text-align:center;font:700 clamp(14px,3.6vw,16px)/1.3 'Hanken Grotesk',system-ui,sans-serif;color:var(--mo-navy)}
+.mo-rodape{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin:6px calc(-1 * clamp(12px,3.5vw,24px)) 0;padding:26px clamp(12px,3.5vw,22px) 12px;background:var(--mo-red);color:var(--mo-cream);border-radius:0 0 14px 14px;clip-path:polygon(0 12px,0.0% 14px,7.14% 5px,14.29% 14px,21.43% 5px,28.57% 14px,35.71% 5px,42.86% 14px,50.0% 5px,57.14% 14px,64.29% 5px,71.43% 14px,78.57% 5px,85.71% 14px,92.86% 5px,100.0% 14px,100% 100%,0 100%);font:400 clamp(16px,4.2vw,20px)/1 'Anton',Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.mo-nivel,.mo-ok{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}.mo-nivel img,.mo-ok img{width:26px;height:auto;display:block}
+.mo-pontos{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
+.mo-pt{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;border:2px solid var(--mo-cream);background:transparent;font:700 10px/1 'Hanken Grotesk',sans-serif;font-style:normal;transition:background .2s,transform .2s}
+.mo-pt.atual{background:var(--mo-gold);border-color:var(--mo-gold);transform:scale(1.15)}
+.mo-pt.certa{background:#6cc040;border-color:#6cc040;color:#142036}.mo-pt.certa::after{content:"✓"}
+.mo-pt.erro{background:var(--mo-cream);border-color:var(--mo-cream);color:var(--mo-red)}.mo-pt.erro::after{content:"✕"}
+.mo-selo{position:absolute;top:calc(var(--pw)*.78 + 4px);right:10px;z-index:4;width:clamp(86px,24vw,128px);pointer-events:none;opacity:0;transform-origin:50% 50%}
+.mo-selo img,.mo-balao img{display:block;width:100%;height:auto}.mo-selo.on{opacity:1;animation:mo-pop .55s cubic-bezier(.3,1.6,.5,1) both}
+.mo-balao{position:absolute;left:calc(var(--pw)*.92);top:0;z-index:5;width:clamp(104px,30vw,150px);pointer-events:none;opacity:0;transform-origin:0% 100%}.mo-balao.on{opacity:1;animation:mo-pop .5s cubic-bezier(.3,1.6,.5,1) both}
+.mo-entra{animation:mo-entra .18s ease-out}.mo-entra .mo-opc{animation:mo-sobe .18s ease-out both;animation-delay:calc(var(--k,0) * 35ms)}
+.mo-fim-paul{display:flex;justify-content:center;margin:12px 0 -8px}.mo-paul-fim{width:clamp(84px,22vw,116px);height:auto;animation:mo-pula .6s cubic-bezier(.3,1.5,.5,1)}
+.jg-ouvido .vv-res{background:var(--mo-cream);color:var(--mo-navy);border:3px solid var(--mo-navy);border-radius:18px;box-shadow:0 0 0 4px var(--mo-gold),6px 9px 0 #080e19;margin:12px 5px;padding:16px 14px}
+.jg-ouvido .vv-res *{color:var(--mo-navy)}.jg-ouvido .vv-res-est{color:var(--mo-red)!important}
+.jg-ouvido .tm-dica,.jg-ouvido .tm-tabs button{color:var(--mo-cream)}.jg-ouvido .tm-tabs button.on{color:var(--mo-navy)}
+@keyframes mo-entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes mo-sobe{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes mo-pop{0%{opacity:0;transform:scale(.4) rotate(-10deg)}60%{opacity:1;transform:scale(1.12) rotate(3deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes mo-pula{0%{transform:translateY(0)}35%{transform:translateY(-14px) rotate(-3deg)}65%{transform:translateY(2px) rotate(2deg)}100%{transform:none}}
+@keyframes mo-ok{0%{transform:scale(1)}40%{transform:scale(1.05)}100%{transform:scale(1)}}
+@keyframes mo-treme{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}45%{transform:translateX(5px)}70%{transform:translateX(-3px)}}
+@keyframes mo-ondas{0%,100%{filter:drop-shadow(0 0 0 rgb(247 183 51 / 0))}50%{filter:drop-shadow(0 0 9px rgb(247 183 51 / .95))}}
+@media (min-width:480px){.mo-opcoes{grid-template-columns:repeat(2,minmax(0,1fr))}.mo-opc:last-child:nth-child(odd){grid-column:1/-1}}
+@media (min-width:760px){.jg-wrap.jg-game.jg-ouvido{--pw:132px;max-width:760px}.mo-opc{min-height:74px}}
+@media (prefers-reduced-motion:reduce){.jg-ouvido *,.mo-selo,.mo-balao{animation:none!important;transition:none!important}.mo-selo.on,.mo-balao.on{opacity:1}}
+html:has(.jg-ouvido) .voltar-jogos{display:none!important} /* o Mundo do Ouvido tem o próprio "← jogos" no topo */
+.jg-ouvido .jg-snd,.jg-ouvido .jg-mus{border:2.5px solid var(--mo-navy)!important;border-radius:50%!important;background:var(--mo-cream)!important;color:var(--mo-navy)!important;box-shadow:0 3px 0 var(--mo-red)!important;font-size:18px;display:grid;place-items:center;transition:transform .15s ease}
+.jg-ouvido .jg-snd:active,.jg-ouvido .jg-mus:active{transform:translateY(2px)}
+.mo-som{gap:8px}.mo-som .jg-snd,.mo-som .jg-mus{width:40px;height:40px;min-width:40px;min-height:40px}
+.mo-topo{grid-template-columns:auto minmax(0,1fr) auto}
+.mo-logo{max-width:250px}
+.mo-pontos{flex-wrap:nowrap;gap:5px}.mo-pt{width:15px!important;height:15px!important;min-width:15px;border-radius:50%!important;flex:0 0 15px}
+.mo-rodape{grid-template-areas:"nivel pontos ok"}.mo-nivel{grid-area:nivel}.mo-pontos{grid-area:pontos}.mo-ok{grid-area:ok}
+@media (max-width:560px){.mo-rodape{grid-template-columns:1fr auto;grid-template-areas:"nivel ok" "pontos pontos";row-gap:9px;padding-top:24px}.mo-pt{width:17px!important;height:17px!important;flex-basis:17px}.mo-pontos{justify-content:center}}
