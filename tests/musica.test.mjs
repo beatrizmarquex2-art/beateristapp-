@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TRACKS, trackDe } from '../js/jogos/musica-dados.js';
 
-test('músicas escolhidas: 10 faixas, 16 passos em cada linha, bpm e notas válidos', () => {
-  assert.deepEqual(Object.keys(TRACKS).sort(), ['beat', 'bingo', 'cara', 'figuras', 'memoria', 'paulta', 'quebra', 'toca', 'uno', 'velha']);
+test('músicas escolhidas: 10 faixas + 4 do Paul Rush (uma por mundo), 16 passos em cada linha, bpm e notas válidos', () => {
+  assert.deepEqual(Object.keys(TRACKS).sort(), ['beat', 'bingo', 'cara', 'figuras', 'memoria', 'paulta', 'quebra', 'rush-castelo', 'rush-cidade', 'rush-floresta', 'rush-galaxia', 'toca', 'uno', 'velha']);
   for (const [id, p] of Object.entries(TRACKS)) {
     assert.ok(!p.duck || p.duck === true); assert.ok(p.bpm >= 60 && p.bpm <= 160, id); assert.equal(p.lead[2].length, 16, `${id} lead`); assert.equal(p.bass[3].length, 16, `${id} baixo`);
     for (const k of ['k', 's', 'h']) assert.equal(p.dr[k].length, 16, `${id} bateria ${k}`);
