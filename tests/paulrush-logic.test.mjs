@@ -25,12 +25,9 @@ test('"qual figura/pausa vale N tempos" não tem duas opções com o mesmo valor
   }
 });
 
-test('"qual ritmo dura N tempos?": a certa soma N, as outras não', () => {
-  let vistas = 0;
-  for (let s = 1; s <= 300; s++) { const q = L.desafio(10, semente(s)); if (q.tipo !== 'seq') continue; vistas++; const N = Number(/dura (\d)/.exec(q.texto)[1]);
-    const soma = (o) => o.ids.reduce((a, id) => a + L.FIGS.find((f) => f.id === id).beats, 0);
-    q.opts.forEach((o) => assert.equal(soma(o) === N, o.ok, q.texto)); }
-  assert.ok(vistas > 5);
+test('NÃO existe pergunta de somar ("qual ritmo dura N tempos?") em nenhum nível', () => {
+  for (const mundo of L.TIPOS_DO_MUNDO) assert.ok(!mundo.includes('seq'));
+  for (let n = 1; n <= 12; n++) for (let s = 1; s <= 200; s++) { const q = L.desafio(n, semente(n * 5000 + s)); assert.notEqual(q.tipo, 'seq'); assert.ok(!/dura \d/.test(q.texto), q.texto); assert.ok(!q.opts.some((o) => o.k === 'seq')); }
 });
 
 test('percurso: sempre passável, 8 estrelas, desafios certos, nunca 3 blocos juntos', () => {
@@ -84,4 +81,28 @@ test('percurso traz os 3 especiais da tabela (rampa, arco musical, case bônus) 
   }
   assert.equal(semArco, 0); assert.equal(semRampa, 0);
   assert.equal(L.ESPECIAIS.rampa.pontos, 50); assert.equal(L.ESPECIAIS.arco.pontos, 100); assert.equal(L.ESPECIAIS.bonus.pontos, 150);
+});
+
+test('escudo dura pouco (5 s) e os outros poderes seguem iguais', () => {
+  assert.equal(L.DURACAO_PODER.escudo, 5); assert.equal(L.DURACAO_PODER.ima, 8); assert.equal(L.DURACAO_PODER.lenta, 6); assert.equal(L.DURACAO_PODER.dobro, 8);
+});
+
+test('maratona: estrelas pela pontuação crescem devagar, nunca passam de 60 e nunca diminuem', () => {
+  let ant = 0; for (let p = 0; p <= 400000; p += 250) { const e = L.estrelasMaratona(p); assert.ok(e >= ant && e <= 60, `${p}: ${e}`); ant = e; }
+  assert.equal(L.estrelasMaratona(0), 0); assert.equal(L.estrelasMaratona(-5), 0); assert.equal(L.estrelasMaratona(1000), 4); assert.equal(L.estrelasMaratona(180000), 60); assert.equal(L.estrelasMaratona(1e9), 60); assert.equal(L.estrelasMaratona('abc'), 0);
+});
+
+test('maratona: os 12 primeiros trechos são as fases 1 a 12 e depois sorteia as difíceis com velocidade subindo (máx. 26 m/s)', () => {
+  for (let s = 0; s < 12; s++) assert.equal(L.trecho(s).n, s + 1);
+  for (let s = 11; s < 80; s++) { const t = L.trecho(s); assert.ok(t.n >= 4 && t.n <= 12, `trecho ${s} fase ${t.n}`); assert.equal(t.f.vel, Math.min(26, L.fase(t.n).vel + 0.6 * (s - 11)), `vel ${s}`); assert.ok(t.f.vel <= 26); }
+  assert.equal(L.trecho(500).f.vel, 26);
+});
+
+test('maratona: trechos emendados sem buraco nem sobreposição, e cada um é passável como a fase normal', () => {
+  let ini = 0; for (let s = 0; s < 20; s++) {
+    const t = L.percursoTrecho(s, ini, semente(900 + s)); assert.equal(t.ini, ini); assert.ok(t.fim > t.ini);
+    assert.equal(t.eventos.filter((e) => e.k === 'gate').length, L.fase(t.n).desafios);
+    for (const e of t.eventos) { assert.ok(e.d >= ini && e.d < t.fim, `evento fora do trecho ${s}`); if (e.k === 'obst') assert.ok(!e.lanes.every((x) => x === 'bloco')); }
+    ini = t.fim;
+  }
 });
