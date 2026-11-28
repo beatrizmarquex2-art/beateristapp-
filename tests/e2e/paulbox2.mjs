@@ -64,7 +64,31 @@ check('apagar o loop volta ao normal', await page.evaluate(() => window.__paulbo
 // vídeo: endereço novo
 await page.evaluate(() => { window.__pbxSeg = 2; document.querySelector('.pbx-rec').click(); });
 await page.waitForSelector('.pbx-fim video', { timeout: 15000 });
-check('o vídeo cita play.beaterista.com.br e não o endereço antigo', await page.evaluate(() => { const t = document.querySelector('.pbx-fim').textContent; return t.includes('play.beaterista.com.br') && !t.includes('jogos.beaterista'); }));
+check('o vídeo cita jogos.beaterista.com.br', await page.evaluate(() => { const t = document.querySelector('.pbx-fim').textContent; return t.includes('jogos.beaterista.com.br') && !t.includes('play.beaterista'); }));
 await shot('3-video');
+await page.evaluate(() => [...document.querySelectorAll('.pbx-fim .pbx-act')].find((b) => b.textContent === 'fechar').click()); await sleep(400); // fecha o vídeo (ele pausa a banda)
+// criança liga TUDO junto: 10 Pauls no ritmo D, apertando todos quase ao mesmo tempo e várias vezes
+await page.evaluate(() => { const b = [...document.querySelectorAll('.pbx-act')].find((x) => x.textContent === 'Silêncio'); b.click(); }); await sleep(300);
+const t0 = Date.now();
+for (let r = 0; r < 4; r++) { await page.evaluate(() => document.querySelectorAll('.pbx-slot').forEach((b) => b.click())); }
+await sleep(2500);
+check('tudo ligado de uma vez: 10 Pauls no ritmo D', (await st()) === '4444444444', await st());
+check('todos viram trecho pronto (nada pesado ao vivo)', await page.evaluate(() => window.__paulbox.trechos === 10 && window.__paulbox.aoVivo === 0), await page.evaluate(() => `${window.__paulbox.trechos}/${window.__paulbox.aoVivo}`));
+const pico = await page.evaluate(() => window.__peak(2500));
+check('som com tudo junto não estoura (pico < 1) e não é mudo', pico > 0.05 && pico < 1, String(pico));
+// maratona de toques: 300 toques em Pauls aleatórios, rápido
+await page.evaluate(async () => { const b = [...document.querySelectorAll('.pbx-slot')]; for (let k = 0; k < 300; k++) { b[(k * 7) % 10].click(); if (k % 20 === 0) await new Promise((r) => setTimeout(r, 5)); } });
+await page.evaluate(() => { const b = [...document.querySelectorAll('.pbx-slot')]; b.forEach((x) => { while (x.dataset.s !== '4') x.click(); }); }); await sleep(2500);
+check('depois da maratona de toques volta a tudo ligado e sem travar', (await st()) === '4444444444' && (await page.evaluate(() => window.__paulbox.tocando)));
+check('ainda sai som depois da maratona', (await page.evaluate(() => window.__peak(1500))) > 0.05);
+// o relógio da página não ficou preso (celular fraco): um frame tem que vir rápido
+const frame = await page.evaluate(() => new Promise((ok) => { const t = performance.now(); requestAnimationFrame(() => requestAnimationFrame(() => ok(performance.now() - t))); }));
+check('a tela continua respondendo com os 10 tocando (2 frames < 250 ms)', frame < 250, `${Math.round(frame)} ms`);
+await shot('4-tudo-junto');
+// gravar o vídeo com os 10 ligados
+await page.evaluate(() => { window.__pbxSeg = 3; document.querySelector('.pbx-rec').click(); });
+await page.waitForSelector('.pbx-fim video', { timeout: 20000 });
+const vb = await page.evaluate(() => window.__paulbox.video.size);
+check('vídeo com os 10 Pauls ligados sai gravado', vb > 30000, String(vb));
 check('sem erro de página', errs.length === 0, errs.join(' | '));
 await browser.close(); srv.close(); done();
