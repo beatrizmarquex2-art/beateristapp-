@@ -12,7 +12,7 @@ const nodes = () => page.locator('.mp-node').count();
 const abreFase = async (n) => { await page.evaluate((p) => { const el = document.querySelector(`.mp-node[data-pos="${p}"]`); el.scrollIntoView({ block: 'center' }); el.click(); }, n - 1); await sleep(400); };
 const mapa = () => page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.textContent.includes('mapa')).click());
 
-check('os jogos novos ficam escondidos dos alunos (só no app da Bea por enquanto)', await (async () => { await page.goto(url + '/aluno.html#/jogos'); await sleep(1500); return page.evaluate(() => ['terca', 'acorde-ouvido', 'maior-menor', 'escala', 'aula-ouvido'].every((id) => !document.querySelector(`a.jg-card[href="#/jogos/${id}"]`))); })());
+check('os jogos novos ficam escondidos dos alunos (só no app da Bea por enquanto)', await (async () => { await page.goto(url + '/aluno.html#/jogos'); await sleep(1500); return page.evaluate(() => ['mundo-ouvido', 'terca', 'acorde-ouvido', 'maior-menor', 'escala', 'aula-ouvido'].every((id) => !document.querySelector(`a.jg-card[href="#/jogos/${id}"]`))); })());
 
 /* o jogo abre direto no mapa; a aulinha é opcional (botão) */
 await page.goto(url + '/aluno.html#/jogos/terca'); await sleep(1500);
