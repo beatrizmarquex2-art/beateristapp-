@@ -3,6 +3,10 @@
 import { getGame, setGame } from './jogos/base.js';
 export const MOLDURAS = [
   { id: 'lab', nome: 'Estúdio do Paul', img: 'assets/aluno/molduras/lab.webp', como: 'abra a porta bônus (a SAÍDA) do mapa Estúdio do Paul, na Fuga do Estúdio' },
+  // do Ranking (kit de molduras da Bea, nov/2026): ganhas ao aparecer no pódio; ver js/ranking-conquistas.js
+  { id: 'fone', nome: 'Top 10', img: 'assets/aluno/molduras/fone.webp', como: 'apareça entre os 10 primeiros de qualquer quadro do Ranking' },
+  { id: 'coroa', nome: 'Coroa de campeão', img: 'assets/aluno/molduras/coroa.webp', como: 'fique em 1º lugar em qualquer quadro do Ranking' },
+  { id: 'louros', nome: 'Lenda', img: 'assets/aluno/molduras/louros.webp', como: 'seja 1º lugar em 3 quadros diferentes do Ranking' },
 ];
 const KEY = 'beaterista-moldura';
 const avisa = () => { try { window.dispatchEvent(new CustomEvent('moldura-mudou')); } catch { /* sem janela */ } };

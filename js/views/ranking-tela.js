@@ -5,6 +5,8 @@ import { banner } from '../ui.js';
 import * as RK from '../ranking.js';
 import { CATEGORIAS, anda, podio, quadro, textoUnidade, MEDALHAS } from '../ranking-dados.js';
 import * as EV from '../ranking-envio.js';
+import { registrar, nomeDe } from '../ranking-conquistas.js';
+import { toast } from '../ui.js';
 import { icone } from '../ranking-icones.js';
 // medalhas, coroa, taça e selo Top 10: artes da Bea (assets/ranking/*.webp)
 const MEDALHA_IMG = { 1: 'assets/ranking/medalha-ouro.webp', 2: 'assets/ranking/medalha-prata.webp', 3: 'assets/ranking/medalha-bronze.webp' };
@@ -30,6 +32,10 @@ export function mount(view) {
   }
   function pinta(rows, c, eu) {
     const p = podio(rows); const meuNome = EV.nomeDoAluno().toLowerCase();
+    { // conquistas: aparecer no pódio dá moldura de perfil (só acrescenta a moldura; ver ranking-conquistas.js)
+      const lista = [...p.top3, ...p.resto]; const eu = lista.find((x) => x.nome.toLowerCase() === meuNome && meuNome);
+      try { const novas = registrar(quadro(c.id, per()), eu ? eu.pos : 0); if (novas.length) toast(`conquista! moldura “${nomeDe(novas[0])}” no seu perfil`, { ms: 5000 }); } catch { /* sem conquista agora */ }
+    }
     if (!p.top3.length) { corpo.replaceChildren(h('div', { class: 'rk-vazio' }, IMG('taca', 'rk-taca', 84, 84), h('p', {}, per() === 'mes' ? 'ninguém pontuou neste mês ainda. seja o primeiro!' : 'ninguém ainda. seja o primeiro!'))); return; }
     const ordem = [p.top3[1], p.top3[0], p.top3[2]]; // 2º à esquerda, 1º no meio, 3º à direita
     const pod = h('div', { class: 'rk-podio' }, ...ordem.map((x) => (x ? h('div', { class: `rk-lugar l${x.pos}${x.nome.toLowerCase() === meuNome ? ' eu' : ''}` }, x.pos === 1 ? IMG('coroa', 'rk-coroa', 64, 42) : null, h('span', { class: 'rk-med', 'aria-hidden': 'true' }, h('img', { class: 'rk-i rk-i-med', src: MEDALHA_IMG[x.pos], alt: '', width: 84, height: 84, decoding: 'async' })), h('b', { class: 'rk-nome' }, x.nome), h('small', {}, textoUnidade(c, x.pontos)), h('i', { class: 'rk-base' }, String(x.pos))) : h('div', { class: 'rk-lugar vazio' }))));

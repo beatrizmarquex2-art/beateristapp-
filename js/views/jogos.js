@@ -55,11 +55,11 @@ const IMG = 'assets/jogos/icones/';
 const ALUNO = () => document.documentElement.classList.contains('aluno-on');
 const GAMES = [
   ['toca', 'Toca Aqui', 'toca2.svg', toca, 'toque as figuras no tempo · microfone vale mais ★'],
-  ['detetive', 'Detetive Note', 'eco.svg', detetive, 'escute e monte o ritmo · comida, parque, corpo, animal'],
+  ['detetive', 'Detetive Note', 'detetive-note.webp', detetive, 'escute e monte o ritmo · comida, parque, corpo, animal'],
   ['figurix', 'Figurix', 'figuras.svg', figurix, 'figuras rítmicas em 12 fases'],
   ['rudimentos', 'Rudimentix', 'taiko.svg', rudimentos, 'toque os padrões das mãos: E e D · 11 fases'],
   ['paulrush', 'Paul Rush', 'paulrush.svg', paulrush, 'corra em 3 pistas, desvie e escolha a resposta musical certa · 12 fases'],
-  ['genius', 'Eco do Paul', 'genius.svg', genius, 'o Paul toca, você repete · cada rodada ganha 1 nota · xilofone, piano, bateria e violão'],
+  ['genius', 'Eco do Paul', 'eco-do-paul.webp', genius, 'o Paul toca, você repete · cada rodada ganha 1 nota · xilofone, piano, bateria e violão'],
   ['treino', 'Treino livre', 'treino.svg', treino, 'jogue à vontade os jogos da Fuga e do Figurix · sem trilha e sem estrela'],
   ['copia', 'Copia Aí', 'copia.svg', copia, 'o Paul toca, você copia · a melodia cresce'],
   ['paultavivo', 'pauLta ao Vivo', 'pauta-vivo.svg', paultavivo, 'leia a nota e toque de verdade'],
@@ -91,7 +91,7 @@ const SECTIONS = [
   ['Ritmo e bateria', [
     link('#/ritmo/drum', 'Hero Drum', 'hero-drum.webp', 'bateria: toque no tempo e ganhe estrelas'),
     link('#/ritmo/piano', 'Piano Hero', 'piano-hero.webp', 'toque a melodia no ritmo da música'),
-    link('#/ritmo/setas', 'Beat Hero', 'beat-hero.webp', 'siga as setas e dance com o Paul'),
+    link('#/ritmo/setas', 'Beat Hero', 'beat-hero-novo.webp', 'siga as setas e dance com o Paul'),
     inner('toca'),
     inner('detetive'),
     inner('figurix'),

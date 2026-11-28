@@ -229,3 +229,6 @@
 @keyframes pf-border{0%,100%{border-color:#7a5cff}33%{border-color:#b14dff}66%{border-color:#2d8cff}}
 @keyframes pf-flick{0%,92%{opacity:1}94%{opacity:.55}96%{opacity:1}98%{opacity:.7}}
 @media (prefers-reduced-motion:reduce){.pf-p,.pf-paul,.pf-box,.pf-box b,.pf-beam,.pf-ring,.pf-eq i{animation:none}}
+
+/* festa de conclusão com o fundo de vitória novo da Bea (assets/beathero/fundo-vitoria.webp) */
+.pf:has(.pf-box){background:linear-gradient(rgba(6,8,24,.18),rgba(6,8,24,.18)),url("../assets/beathero/fundo-vitoria.webp") center/cover no-repeat,#060818}

@@ -390,3 +390,6 @@ html.kb-open .rz-jogar{bottom:8px}
 .bmr .rz-ic svg{width:30px;height:30px}
 .bmr .rz-ic .ac{stroke:#bd1733}.bmr .rz-ic .fa{fill:#bd1733;stroke:none}
 .bmr .rz-ic.on{background:#17365B;color:#fff;box-shadow:none}.bmr .rz-ic.on .ac{stroke:#ffd23f}.bmr .rz-ic.on .fa{fill:#ffd23f}
+
+.pl-card.rz-end .pl-paul[src*="beathero"]{width:auto;max-height:150px;object-fit:contain}
+.pl-card.rz-end .rz-rec{height:64px;width:auto;display:block;margin:0 auto}
