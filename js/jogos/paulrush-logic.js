@@ -12,7 +12,7 @@ export const VIDAS = { vidas: 3, uma: 1 }; // modos: 3 vidas ou uma só
 export const PODERES = ['ima', 'escudo', 'lenta', 'dobro'];
 export const ESPECIAIS = { rampa: { nome: 'rampa', pontos: 50, rara: 'rara' }, arco: { nome: 'arco musical', pontos: 100, rara: 'exclusiva' }, bonus: { nome: 'case bônus', pontos: 150, rara: 'exclusiva' } };
 export const NOME_PODER = { ima: 'ímã de estrelas', escudo: 'escudo', lenta: 'câmera lenta', dobro: 'pontos em dobro' };
-export const DURACAO_PODER = { ima: 8, lenta: 6, dobro: 8 }; // segundos (o escudo dura até levar uma batida)
+export const DURACAO_PODER = { ima: 8, lenta: 6, dobro: 8, escudo: 5 }; // segundos (o escudo dura pouco: 5 s, ou até levar uma batida)
 
 export const MUNDOS = [
   { id: 'cidade', nome: 'Cidade do Ritmo', tema: 'figuras e quanto elas valem', ceu: ['#1b2a6b', '#e0527a'], chao: '#2b2f4a', faixa: '#ffd23f', det: '#0f1740', baixo: 'cone', alto: 'faixa', bloco: 'caixa' },
@@ -82,17 +82,9 @@ const GERADORES = {
     const [a, b, r] = pick(pares, rnd); const outros = sorteia([2, 3, 4, 8].filter((x) => x !== r), 2, rnd);
     return monta(`Quantas ${nomeFig(b)}s cabem em uma ${nomeFig(a)}?`, { k: 'txt', t: String(r) }, outros.map((t) => ({ k: 'txt', t: String(t) })), rnd, 'razao', 'dica: cada figura vale a metade da anterior (semibreve → mínima → semínima → colcheia)');
   },
-  /** “Escolha pelo ritmo”: qual sequência dura N tempos? */
-  seq(sub, rnd) {
-    const val = sub < 2 ? ['minima', 'seminima'] : ['minima', 'seminima', 'colcheia']; const maxFig = sub < 2 ? 3 : 4;
-    const total = pick(sub === 0 ? [3, 4] : [2, 3, 4], rnd);
-    const faz = (alvo) => { for (let t = 0; t < 80; t++) { const s = []; let soma = 0; while (soma < alvo) { const f = pick(val, rnd); if (soma + FIG_BY[f].beats <= alvo) { s.push(f); soma += FIG_BY[f].beats; } } if (s.length >= 2 && s.length <= maxFig) return s; } return null; };
-    const outros = sorteia([2, 3, 4, 5].filter((x) => x !== total), 2, rnd); const certa = faz(total); const e1 = faz(outros[0]); const e2 = faz(outros[1]);
-    if (!certa || !e1 || !e2) return GERADORES.figTempos(sub, rnd);
-    return monta(`Qual ritmo dura ${total} tempos?`, { k: 'seq', ids: certa }, [{ k: 'seq', ids: e1 }, { k: 'seq', ids: e2 }], rnd, 'seq', DICA_TEMPO(sub));
-  },
 };
-export const TIPOS_DO_MUNDO = [['figNome', 'figTempos'], ['pausaNome', 'pausaTempos', 'figNome'], ['figNome', 'razao', 'figTempos', 'seq'], ['simbolo', 'pausaNome', 'pausaTempos', 'seq', 'figNome']];
+// (as perguntas de SOMAR — "qual ritmo dura N tempos?" — saíram de todos os níveis a pedido da Bea, 28/nov)
+export const TIPOS_DO_MUNDO = [['figNome', 'figTempos'], ['pausaNome', 'pausaTempos', 'figNome'], ['figNome', 'razao', 'figTempos'], ['simbolo', 'pausaNome', 'pausaTempos', 'figNome']];
 /** Pergunta nova do mundo/fase. `ultimo` = tipo anterior (evita repetir duas seguidas). */
 export function desafio(n, rnd = Math.random, ultimo) {
   n = clampFase(n); const w = Math.floor((n - 1) / 3); const sub = subDe(n);
@@ -155,3 +147,18 @@ export function giroDoDia(estado, dia, progresso) {
   return { ganha: true, motivo: 'ok', estado: { giroDia: dia, giros: k }, id: `epico:rush${String(dia).replace(/-/g, '')}n${k}`, restam: GIROS_DIA - k };
 }
 export { FIGS };
+
+/* ---------- MARATONA (modo infinito): as 12 fases emendadas sem parar e, depois do 12, os mundos de novo com a velocidade subindo ---------- */
+export const MARATONA = { estrelasMax: 60, metrosGiro: 600, trechoBase: 4 };
+/** Estrelas pela pontuação: cresce devagar (raiz quadrada) e para em 60 por partida. 1000 pts = 4 ★ · 5000 = 10 ★ · 20000 = 20 ★ · 45000 = 30 ★ · 180000 = 60 ★. O limite de ★ por dia continua valendo. */
+export const estrelasMaratona = (pontos) => Math.min(MARATONA.estrelasMax, Math.floor(Math.sqrt(Math.max(0, Number(pontos) || 0) / 50)));
+/** Trecho s (0, 1, 2…): nos 12 primeiros é a fase s+1; depois sorteia entre as fases 4 a 12 e a velocidade continua subindo (até 26 m/s). */
+export function trecho(s) {
+  s = Math.max(0, Math.floor(s) || 0); const n = s < NFASES ? s + 1 : MARATONA.trechoBase + (s % (NFASES - MARATONA.trechoBase + 1)); const f = fase(n);
+  const extra = Math.max(0, s - (NFASES - 1)); return { s, n, f: { ...f, vel: Math.min(26, f.vel + extra * 0.6) } };
+}
+/** Eventos do trecho (distâncias já somadas a `ini`) e onde ele termina. */
+export function percursoTrecho(s, ini, rnd = Math.random) {
+  const t = trecho(s); const { fase: f, eventos } = percurso(t.n, rnd);
+  return { ...t, ini, fim: ini + f.dist, eventos: eventos.map((e) => ({ ...e, d: e.d + ini })) };
+}

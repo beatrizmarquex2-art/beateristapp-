@@ -2619,3 +2619,8 @@ body:has(.jg-pausa) .fl-btn,body:has(.jg-pausa) .fl-painel,body:has(.jg-pausa) .
 @media (prefers-reduced-motion: reduce) { .mo-item { transition: none; } .mo-item:active, .mo-item:hover { transform: none; } }
 .mo-item, .mo-item .mo-tx b, .mo-item .mo-tx small, .mo-item .mo-go { color: #1b1818; }
 .mo-hero p { color: #fff; }
+/* Paul Rush: botão da maratona (modo infinito) */
+.jg-rush .rs-inf{width:100%;min-height:58px;margin:0 0 8px;border-radius:16px;border:3px solid #1b1818;background:linear-gradient(180deg,#3aa0ff,#1f5fbf);color:#fff;box-shadow:0 4px 0 #123a78;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.jg-rush .rs-inf span{font:400 24px/1 Anton,Impact,sans-serif;letter-spacing:.03em}.jg-rush .rs-inf small{font:600 11px "Hanken Grotesk",sans-serif;opacity:.95}
+.jg-rush .rs-inf:active{transform:translateY(3px);box-shadow:0 1px 0 #123a78}
+.jg-rush .rs-p-dist{background:#fffdf6;color:#1b1818}

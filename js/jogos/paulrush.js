@@ -70,13 +70,22 @@ export function mount(host, opcoes = {}) {
   /* ---------- a partida ---------- */
   const limpaFx = () => { if (S && S.cont) { try { S.cont.cancelar(); } catch { /* ok */ } S.cont = null; } if (S && S.trans) { clearTimeout(S.trans); S.trans = 0; } palco.querySelectorAll('.bfx-fig').forEach((e) => e.remove()); };
   const liberar = () => { if (!S || gone || tela !== 'jogo') return; S.pronto = true; S.cont = null; trocarFaixa(`rush-${S.f.mundo.id}`); musicaVolta(); ultimoTs = 0; };
-  function comecar(n, rapido) {
-    limpaFx(); audio(); FX.carregar(); FX.preImagens(); const { fase: f, eventos } = L.percurso(n);
-    S = { f, ev: eventos, idx: 0, z: 0, lane: 1, laneX: 1, jumpT: 0, slideT: 0, y: 0, vidas: L.VIDAS[modo], score: 0, estCol: 0, estSeguidas: 0, combo: 0, comboMax: 0, certas: 0, erradas: 0, desvios: 0, escudo: false, ima: 0, lenta: 0, dobro: 0, stun: 0, tempo: 0, flash: 0, flashCor: '#fff', tremer: 0, dica: null, fimMotivo: null, popups: [], entrada: 0, parts: [], poeira: 0, rastro: [], pronto: false, cont: null, trans: 0 };
+  function comecar(n, rapido, infinito) {
+    limpaFx(); audio(); FX.carregar(); FX.preImagens(); const inf = !!infinito; let f; let eventos; let segs = null;
+    if (inf) { const t0 = L.percursoTrecho(0, 0); const t1 = L.percursoTrecho(1, t0.fim); f = t0.f; eventos = [...t0.eventos, ...t1.eventos]; segs = [t0, t1]; } else { ({ fase: f, eventos } = L.percurso(n)); }
+    S = { inf, segs, seg: 0, f, ev: eventos, idx: 0, z: 0, lane: 1, laneX: 1, jumpT: 0, slideT: 0, y: 0, vidas: L.VIDAS[modo], score: 0, estCol: 0, estSeguidas: 0, combo: 0, comboMax: 0, certas: 0, erradas: 0, desvios: 0, escudo: 0, ima: 0, lenta: 0, dobro: 0, stun: 0, tempo: 0, flash: 0, flashCor: '#fff', tremer: 0, dica: null, fimMotivo: null, popups: [], entrada: 0, parts: [], poeira: 0, rastro: [], pronto: false, cont: null, trans: 0 };
     tela = 'jogo'; pausado = false; overlay.replaceChildren(); overlay.classList.remove('on'); hud.classList.add('on'); palco.classList.add('jogando'); atualizaHud(); atualizaBanner(); ajusta(); ultimoTs = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(quadro);
     S.cont = FX.contagem(palco, { aoLiberar: liberar, fator: rapido || (typeof window !== 'undefined' && window.__rushRapido) ? 0 : 1 }); // fator 0 só nos testes
   }
-  const prog = () => (S ? clamp(S.z / S.f.dist, 0, 1) : 0);
+  const prog = () => { if (!S) return 0; if (S.inf) { const t = S.segs[S.seg]; return clamp((S.z - t.ini) / (t.fim - t.ini), 0, 1); } return clamp(S.z / S.f.dist, 0, 1); };
+  /** Maratona: passou do fim do trecho -> entra no próximo (vira a fase seguinte; se mudou de mundo, troca a música e avisa) e deixa sempre 3 trechos montados à frente. */
+  function avancaTrecho() {
+    while (S.z >= S.segs[S.seg].fim) {
+      const mundoAntes = S.f.mundo.id; S.seg++; const t = S.segs[S.seg]; S.f = t.f;
+      while (S.segs.length < S.seg + 3) { const u = L.percursoTrecho(S.segs.length, S.segs[S.segs.length - 1].fim); S.segs.push(u); S.ev.push(...u.eventos); }
+      if (t.f.mundo.id !== mundoAntes) { trocarFaixa(`rush-${t.f.mundo.id}`); FX.tocar('abrir'); FX.figura(palco, 'proxima-fase', { ms: 450, cls: 'bfx-grande' }); popup(t.f.mundo.nome, '#ffd23f'); }
+    }
+  }
   function popup(txt, cor) { S.popups.push({ t: 0, txt, cor: cor || '#fff' }); if (S.popups.length > 4) S.popups.shift(); }
   const mult = () => L.multCombo(S.combo);
   const avisaCombo = (antes) => { if (L.multCombo(S.combo) > L.multCombo(antes)) { FX.tocar('combo'); FX.figura(palco, 'combo', { ms: 800, texto: `x${mult()}` }); } };
@@ -92,7 +101,7 @@ export function mount(host, opcoes = {}) {
   }
   function pontua(base) { const g = L.ganha(base, S.combo, S.dobro > 0); S.score += g; return g; }
   function bateu() {
-    if (S.escudo) { S.escudo = false; S.flash = 0.5; S.flashCor = '#6ee7ff'; popup('escudo!', '#6ee7ff'); burst(18, '#6ee7ff'); somPoder(); return; }
+    if (S.escudo > 0) { S.escudo = 0; S.flash = 0.5; S.flashCor = '#6ee7ff'; popup('escudo!', '#6ee7ff'); burst(18, '#6ee7ff'); somPoder(); return; }
     S.vidas--; S.combo = 0; S.estSeguidas = 0; S.stun = 0.9; S.tremer = 0.4; S.flash = 0.4; S.flashCor = '#ff3b3b'; somBateu(); popup('ai!', '#ff6b6b'); burst(16, '#ff6b6b', { vel: 220 });
     if (S.vidas <= 0) acabar('bateu');
   }
@@ -106,12 +115,12 @@ export function mount(host, opcoes = {}) {
     } else if (e.k === 'star') {
       if (S.ima > 0 || l === e.pista) { S.estCol = Math.min(L.ESTRELAS_PERCURSO, S.estCol + 1); S.estSeguidas++; pontua(L.PONTOS.estrela); somEstrela(); popup('+★', '#ffd23f'); burst(10, '#ffd23f', { vel: 130, r: 2.6 }); e.pega = true; } else S.estSeguidas = 0;
     } else if (e.k === 'pu') {
-      if (l === e.pista || S.ima > 0) { if (e.poder === 'escudo') S.escudo = true; else S[e.poder] = L.DURACAO_PODER[e.poder]; somPoder(); popup(L.NOME_PODER[e.poder], '#c8a2ff'); burst(16, COR_PODER[e.poder]); }
+      if (l === e.pista || S.ima > 0) { S[e.poder] = L.DURACAO_PODER[e.poder]; somPoder(); popup(L.NOME_PODER[e.poder], '#c8a2ff'); burst(16, COR_PODER[e.poder]); }
     } else if (e.k === 'esp') {
       if (l !== e.pista) return; e.pega = true; const info = L.ESPECIAIS[e.tipo];
       if (e.tipo === 'rampa') { S.jumpT = 1.05; S.jumpDur = 1.05; S.altoEsc = 1.55; S.slideT = 0; pontua(info.pontos); somPulo(); popup(`rampa! +${info.pontos}`, '#ffd23f'); burst(14, '#ffd23f', { vel: 200 }); }
       else if (e.tipo === 'arco') { pontua(info.pontos); const b = ['estrela', 'combo', 'turbo'][Math.floor(Math.random() * 3)]; if (b === 'estrela') { S.estCol = Math.min(L.ESTRELAS_PERCURSO, S.estCol + 1); popup('arco: +★', '#6ee7ff'); } else if (b === 'combo') { const ca = S.combo; S.combo += 2; S.comboMax = Math.max(S.comboMax, S.combo); popup('arco: combo +2', '#6ee7ff'); avisaCombo(ca); } else { S.dobro = 6; popup('arco: turbo de pontos', '#6ee7ff'); } popup(`+${info.pontos}`, '#6ee7ff'); somPoder(); burst(22, '#6ee7ff', { vel: 220 }); }
-      else { pontua(info.pontos); const pw = L.PODERES[Math.floor(Math.random() * 4)]; if (pw === 'escudo') S.escudo = true; else S[pw] = L.DURACAO_PODER[pw]; popup(`case bônus +${info.pontos}`, '#ffd23f'); popup(L.NOME_PODER[pw], '#c8a2ff'); somPoder(); burst(22, '#ffd23f', { vel: 220, misto: true }); }
+      else { pontua(info.pontos); const pw = L.PODERES[Math.floor(Math.random() * 4)]; S[pw] = L.DURACAO_PODER[pw]; popup(`case bônus +${info.pontos}`, '#ffd23f'); popup(L.NOME_PODER[pw], '#c8a2ff'); somPoder(); burst(22, '#ffd23f', { vel: 220, misto: true }); }
     } else if (e.k === 'gate') {
       if (l === e.q.certa) { const comboAntes = S.combo; S.certas++; S.combo++; S.comboMax = Math.max(S.comboMax, S.combo); const g = pontua(L.PONTOS.certa); S.flash = 0.45; S.flashCor = '#5dff9a'; somCerta(); FX.reacao(palco, true); avisaCombo(comboAntes); burst(34, '#fff', { misto: true, vel: 260, r: 3.4, sobe: 140 }); popup(`+${g}`, '#5dff9a'); }
       else { S.erradas++; S.combo = 0; S.score = Math.max(0, S.score + L.PONTOS.erro); S.stun = 0.9; S.flash = 0.35; S.flashCor = '#ff9a3b'; somErro(); FX.reacao(palco, false); S.dica = { t: 2.6, txt: `era: ${textoOpcao(e.q.opts[e.q.certa])}` }; popup('quase! a certa tinha outra pista', '#ff9a3b'); }
@@ -120,7 +129,7 @@ export function mount(host, opcoes = {}) {
   }
   function atualiza(dt) {
     const f = S.f; S.tempo += dt; if (!S.pronto) { atualizaHud(); return; } S.entrada = Math.min(1, S.entrada + dt / 1.4);
-    ['ima', 'lenta', 'dobro', 'stun', 'flash', 'tremer'].forEach((k) => { if (S[k] > 0) S[k] = Math.max(0, S[k] - dt); });
+    ['ima', 'lenta', 'dobro', 'escudo', 'stun', 'flash', 'tremer'].forEach((k) => { if (S[k] > 0) S[k] = Math.max(0, S[k] - dt); });
     if (S.dica) { S.dica.t -= dt; if (S.dica.t <= 0) S.dica = null; }
     S.popups.forEach((p) => { p.t += dt; }); S.popups = S.popups.filter((p) => p.t < 1.2);
     S.parts.forEach((q) => { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 420 * dt; q.life -= dt; }); S.parts = S.parts.filter((q) => q.life > 0);
@@ -133,7 +142,7 @@ export function mount(host, opcoes = {}) {
     if (S.jumpT > 0) { S.jumpT = Math.max(0, S.jumpT - dt); S.y = Math.sin(Math.PI * (1 - S.jumpT / (S.jumpDur || 0.75))); } else { S.y = 0; S.jumpDur = 0.75; S.altoEsc = 1; }
     if (S.slideT > 0) S.slideT = Math.max(0, S.slideT - dt);
     while (S.idx < S.ev.length && S.ev[S.idx].d <= S.z) { resolve(S.ev[S.idx]); S.idx++; if (tela !== 'jogo') return; }
-    if (S.z >= f.dist) acabar('completo');
+    if (S.inf) avancaTrecho(); else if (S.z >= f.dist) acabar('completo');
     atualizaHud();
   }
   /* piloto automático (só pros testes: `host.__rush.bot(true)`): escolhe a pista certa, pula e desliza */
@@ -153,10 +162,10 @@ export function mount(host, opcoes = {}) {
   /* ---------- fim ---------- */
   async function acabar(motivo) {
     if (tela !== 'jogo') return; tela = 'fim'; S.fimMotivo = motivo; musicaPausa(); cancelAnimationFrame(raf); raf = 0; palco.classList.remove('jogando');
-    const completo = motivo === 'completo'; const p = completo ? 1 : prog();
-    const e = L.estrelasDaPartida(S.estCol, p); S.est = e;
+    const completo = motivo === 'completo'; const p = S.inf ? (S.z >= L.MARATONA.metrosGiro ? 1 : 0) : completo ? 1 : prog(); // maratona: o giro vale a partir de 600 m
+    const e = S.inf ? { coletadas: S.estCol, progresso: 0, total: L.estrelasMaratona(S.score) } : L.estrelasDaPartida(S.estCol, p); S.est = e;
     if (completo && !concluidas.includes(S.f.n)) concluidas = [...concluidas, S.f.n];
-    const rec = Math.round(S.score); const anterior = recordes[S.f.n] || 0; if (rec > anterior) { recordes = { ...recordes, [S.f.n]: rec }; S.novoRecorde = anterior > 0; } // recorde só se já existia uma pontuação anterior (não inventa recorde na 1ª vez)
+    const rec = Math.round(S.score); const chaveRec = S.inf ? 'inf' : S.f.n; const anterior = recordes[chaveRec] || 0; if (rec > anterior) { recordes = { ...recordes, [chaveRec]: rec }; S.novoRecorde = anterior > 0; } // recorde só se já existia uma pontuação anterior (não inventa recorde na 1ª vez)
     limpaFx(); if (!FX.tocar(completo ? 'vitoria' : 'fim_tempo')) { if (completo) somCerta(); else somErro(); } // sem o `sfx` genérico: ele faz o Paul da tela reagir em cima dos botões
     setGame(ID, { modo, concluidas, recordes, ultima: S.f.n });
     try { window.dispatchEvent(new Event('bt-rank-sujo')); } catch { /* sem ranking */ }
@@ -174,10 +183,22 @@ export function mount(host, opcoes = {}) {
     try { const R = await import('../figurinhas/rewards.js'); const n = await R.grantPacks([r.id]); if (!n) return { ganha: false, motivo: 'ja' }; setGame(ID, r.estado); return { ganha: true, restam: r.restam }; } catch { return { ganha: false, motivo: 'erro' }; }
   }
   const linhaGiro = (g) => (!g ? 'conferindo o giro…' : g.ganha ? `1 giro especial ${opcoes.giroTxt || 'no Caça 777'} · hoje ainda cabem ${g.restam}` : { limite: `limite de ${L.GIROS_DIA} giros por dia (volta amanhã)`, progresso: 'chegue até a metade da fase pra ganhar o giro', codigo: 'o giro vale com código de aluno', ja: 'giro já entregue', erro: 'não deu pra entregar o giro agora' }[g.motivo] || '');
-  const linhaEstrelas = (e, pago) => { const base = `${e.coletadas} na pista + ${e.progresso} de progresso`; if (!pago) return `${e.total} ★ (${base}) · conferindo…`; if (pago.motivo === 'codigo') return `${e.total} ★ (${base}) · valem com código de aluno`; if (pago.motivo === 'limite') return `${e.total} ★ (${base}) · o limite de ${L.LIMITE_ESTRELAS_DIA} ★ de hoje já foi: segue jogando, sem ★ novas até amanhã`; if (pago.motivo === 'parcial') return `${pago.ganhou} de ${e.total} ★ valeram (limite diário perto)`; return `${e.total} ★ (${base})`; };
+  const linhaEstrelas = (e, pago) => { const base = S && S.inf ? `pela pontuação · máx. ${L.MARATONA.estrelasMax} ★ por maratona` : `${e.coletadas} na pista + ${e.progresso} de progresso`; if (!pago) return `${e.total} ★ (${base}) · conferindo…`; if (pago.motivo === 'codigo') return `${e.total} ★ (${base}) · valem com código de aluno`; if (pago.motivo === 'limite') return `${e.total} ★ (${base}) · o limite de ${L.LIMITE_ESTRELAS_DIA} ★ de hoje já foi: segue jogando, sem ★ novas até amanhã`; if (pago.motivo === 'parcial') return `${pago.ganhou} de ${e.total} ★ valeram (limite diário perto)`; return `${e.total} ★ (${base})`; };
   /** Próxima fase: transição curta (450 ms) com a figura; a pontuação não muda. */
   const transicao = (n2) => { if (!S) { comecar(n2); return; } FX.tocar('abrir'); FX.figura(palco, 'proxima-fase', { ms: 450, cls: 'bfx-grande' }); if (S.trans) clearTimeout(S.trans); S.trans = setTimeout(() => { if (!gone) comecar(n2); }, 450); };
+  function mostraFimInf(parcial) {
+    const fig = (nome, cls, alt) => h('img', { class: `rs-sticker ${cls}`, src: FX.srcImg(nome), alt: alt || '', draggable: 'false' });
+    const longe = S.score >= 5000; const dist = Math.round(S.z); const mundo = S.f.mundo.nome;
+    const cabeca = h('div', { class: 'rs-duo' }, longe ? fig('vitoria', 'rs-vitoria', 'que corrida!') : fig('paul-incentivo', '', 'Paul incentivando'), S.novoRecorde ? fig('recorde', 'rs-recorde', 'novo recorde') : (longe ? null : fig('billie-joinha', '', 'Billie com joinha')));
+    overlay.replaceChildren(h('div', { class: `rs-card ${longe ? 'rs-venceu' : 'rs-perdeu'}` }, cabeca,
+      h('h2', {}, longe ? 'Que maratona!' : 'Fim da maratona!'), h('p', { class: 'rs-sub' }, `∞ você foi até ${dist} m · ${mundo}${S.novoRecorde ? ' · novo recorde!' : ''}`),
+      h('div', { class: 'rs-res' }, res('pontuação', Math.round(S.score)), res('distância (m)', dist), res('combo máximo', S.comboMax), res('fases percorridas', S.seg + 1)),
+      h('p', { class: 'rs-lin', 'data-k': 'estrelas' }, linhaEstrelas(S.est, parcial ? null : S.pago)), h('p', { class: 'rs-lin rs-giro', 'data-k': 'giro' }, linhaGiro(parcial ? null : S.giro)),
+      h('div', { class: 'rs-acoes' }, h('button', { type: 'button', class: 'rs-b rs-main', onclick: () => comecar(1, false, true) }, 'Tentar novamente'), h('button', { type: 'button', class: 'rs-b', onclick: () => menu() }, 'fases'), h('button', { type: 'button', class: 'rs-b rs-sair', onclick: () => sair() }, 'Voltar aos jogos'))));
+    overlay.classList.add('on'); hud.classList.remove('on');
+  }
   function mostraFim(p, parcial) {
+    if (S.inf) { mostraFimInf(parcial); return; }
     const completo = S.fimMotivo === 'completo'; const n = S.f.n; const proxima = completo && n < L.NFASES && (bea() || L.abertas(concluidas) > n);
     const fig = (nome, cls, alt) => h('img', { class: `rs-sticker ${cls}`, src: FX.srcImg(nome), alt: alt || '', draggable: 'false' });
     const cabeca = completo ? h('div', { class: 'rs-duo' }, fig('vitoria', 'rs-vitoria', 'vitória'), S.novoRecorde ? fig('recorde', 'rs-recorde', 'novo recorde') : null) : h('div', { class: 'rs-duo' }, fig('paul-incentivo', '', 'Paul incentivando'), fig('billie-joinha', '', 'Billie com joinha'));
@@ -201,10 +222,11 @@ export function mount(host, opcoes = {}) {
     overlay.replaceChildren(h('div', { class: 'rs-card rs-menu' },
       h('div', { class: 'rs-heroi' }, h('img', { class: 'rs-paul', src: `${IMG}paul-celular.webp`, alt: '' }), h('div', { class: 'rs-heroi-t' }, h('h2', {}, 'Paul Rush'), h('p', { class: 'rs-sub' }, 'corra, desvie e escolha a pista da resposta musical certa'))),
       h('button', { type: 'button', class: 'rs-jogar', 'aria-label': `jogar fase ${alvo}`, onclick: () => comecar(alvo) }, h('span', {}, nEst ? 'continuar' : 'jogar'), h('small', {}, `fase ${alvo} · ${L.mundoDe(alvo).nome}`)),
+      h('button', { type: 'button', class: 'rs-inf', 'aria-label': 'maratona infinita', onclick: () => comecar(1, false, true) }, h('span', {}, '∞ maratona'), h('small', {}, recordes.inf ? `sem parar · seu recorde: ${recordes.inf} pontos` : 'sem parar: as fases emendadas, cada vez mais rápido')),
       h('div', { class: 'jg-seg sm rs-modo', role: 'radiogroup', 'aria-label': 'modo' }, [['vidas', '3 vidas'], ['uma', '1 vida']].map(([k, t]) => h('button', { type: 'button', role: 'radio', class: k === modo ? 'on' : '', 'aria-checked': String(k === modo), onclick: () => { modo = k; setGame(ID, { modo }); menu(); } }, t))),
       h('div', { class: 'rs-mundos' }, mundos),
       h('p', { class: 'rs-dica' }, 'celular: arraste pro lado (pistas), pra cima (pular) e pra baixo (abaixar) · computador: setas'),
-      h('p', { class: 'rs-dica' }, `até ${L.ESTRELAS_MAX_PARTIDA} ★ por partida · ${L.LIMITE_ESTRELAS_DIA} ★ por dia · ${L.GIROS_DIA} giros especiais por dia`)));
+      h('p', { class: 'rs-dica' }, `fases: até ${L.ESTRELAS_MAX_PARTIDA} ★ por partida · maratona: até ${L.MARATONA.estrelasMax} ★ (pela pontuação) · ${L.LIMITE_ESTRELAS_DIA} ★ por dia · ${L.GIROS_DIA} giros especiais por dia`)));
     overlay.classList.add('on'); ajusta();
   }
 
@@ -212,16 +234,16 @@ export function mount(host, opcoes = {}) {
   /* ---------- pausa ---------- */
   function pausar() {
     if (tela !== 'jogo' || pausado || !S || !S.pronto) return; pausado = true; musicaPausa(); cancelAnimationFrame(raf); raf = 0; bPausa.textContent = '▶'; bPausa.setAttribute('aria-label', 'continuar');
-    aviso.replaceChildren(h('div', { class: 'rs-pausa-card' }, h('h3', {}, 'pausa'), h('button', { type: 'button', class: 'rs-b rs-main', onclick: () => retomar() }, 'continuar'), h('button', { type: 'button', class: 'rs-b', onclick: () => comecar(S.f.n) }, 'recomeçar'), h('button', { type: 'button', class: 'rs-b', onclick: () => menu() }, 'fases'), h('button', { type: 'button', class: 'rs-b rs-sair', onclick: () => sair() }, 'sair'))); aviso.classList.add('on');
+    aviso.replaceChildren(h('div', { class: 'rs-pausa-card' }, h('h3', {}, 'pausa'), h('button', { type: 'button', class: 'rs-b rs-main', onclick: () => retomar() }, 'continuar'), h('button', { type: 'button', class: 'rs-b', onclick: () => comecar(S.inf ? 1 : S.f.n, false, !!S.inf) }, 'recomeçar'), h('button', { type: 'button', class: 'rs-b', onclick: () => menu() }, 'fases'), h('button', { type: 'button', class: 'rs-b rs-sair', onclick: () => sair() }, 'sair'))); aviso.classList.add('on');
   }
   function retomar() { if (tela !== 'jogo' || !pausado) return; pausado = false; musicaVolta(); bPausa.textContent = '❚❚'; bPausa.setAttribute('aria-label', 'pausar'); aviso.classList.remove('on'); aviso.replaceChildren(); ultimoTs = 0; raf = requestAnimationFrame(quadro); }
   const alternaPausa = () => (pausado ? retomar() : pausar());
 
   /* ---------- HUD ---------- */
   function atualizaHud() {
-    if (!S) return; st.pts.textContent = String(Math.round(S.score)); st.est.textContent = `${S.estCol}/${L.ESTRELAS_PERCURSO}`; st.combo.textContent = `x${mult()}`; st.vidas.textContent = modo === 'uma' ? '1' : String(Math.max(0, S.vidas));
+    if (!S) return; st.pts.textContent = String(Math.round(S.score)); st.est.textContent = S.inf ? `${L.estrelasMaratona(S.score)}★` : `${S.estCol}/${L.ESTRELAS_PERCURSO}`; st.combo.textContent = `x${mult()}`; st.vidas.textContent = modo === 'uma' ? '1' : String(Math.max(0, S.vidas));
     barra.style.width = `${Math.round(prog() * 100)}%`;
-    const ps = []; if (S.escudo) ps.push(['escudo', 'escudo']); if (S.ima > 0) ps.push(['ima', `ímã ${Math.ceil(S.ima)}`]); if (S.lenta > 0) ps.push(['lenta', `lenta ${Math.ceil(S.lenta)}`]); if (S.dobro > 0) ps.push(['dobro', `x2 ${Math.ceil(S.dobro)}`]);
+    const ps = []; if (S.inf) ps.push(['dist', `∞ ${Math.floor(S.z / 10) * 10} m`]); if (S.escudo > 0) ps.push(['escudo', `escudo ${Math.ceil(S.escudo)}`]); if (S.ima > 0) ps.push(['ima', `ímã ${Math.ceil(S.ima)}`]); if (S.lenta > 0) ps.push(['lenta', `lenta ${Math.ceil(S.lenta)}`]); if (S.dobro > 0) ps.push(['dobro', `x2 ${Math.ceil(S.dobro)}`]);
     const chave = ps.map((p) => p[1]).join('|'); if (poderes.dataset.k !== chave) { poderes.dataset.k = chave; poderes.replaceChildren(...ps.map(([k, t]) => h('span', { class: `rs-poder rs-p-${k}` }, t))); }
     atualizaBanner();
   }
@@ -367,7 +389,7 @@ export function mount(host, opcoes = {}) {
     const bob = S.jumpT > 0 || S.slideT > 0 ? 0 : Math.sin(S.tempo * 16) * alturaPaul * 0.025; ctx.translate(x, base + bob); ctx.rotate(clamp((S.lane - S.laneX) * 0.22, -0.3, 0.3));
     if (S.stun > 0 && Math.floor(S.tempo * 18) % 2) ctx.globalAlpha = 0.5;
     if (pronta(im)) ctx.drawImage(im, -ww / 2, -hh, ww, hh); else { ctx.fillStyle = '#d62839'; ctx.fillRect(-ww / 2, -hh, ww, hh); }
-    if (S.escudo) { ctx.globalAlpha = 0.6; ctx.strokeStyle = '#6ee7ff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, -hh / 2, hh * 0.62, 0, 6.3); ctx.stroke(); }
+    if (S.escudo > 0 && (S.escudo > 1.2 || Math.floor(S.tempo * 8) % 2)) { ctx.globalAlpha = 0.6; ctx.strokeStyle = '#6ee7ff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, -hh / 2, hh * 0.62, 0, 6.3); ctx.stroke(); }
     ctx.restore();
   }
   function desenha() {
@@ -400,12 +422,12 @@ export function mount(host, opcoes = {}) {
   OBST_ARTES.forEach((n) => spr(`obst-${n}`)); ['paul-pulando', 'paul-agachado', 'paul-costas'].forEach(spr); ['celular', 'festa', 'duvida'].forEach(paulImg);
   const api = {
     inProgress: () => tela === 'jogo' && !!S && prog() > 0.05,
-    restart: () => { if (S && tela !== 'menu') comecar(S.f.n); else menu(); },
+    restart: () => { if (S && tela !== 'menu') comecar(S.inf ? 1 : S.f.n, false, !!S.inf); else menu(); },
     pause: () => pausar(), resume: () => retomar(),
     destroy() { gone = true; limpaFx(); trocarFaixa(null); musicaVolta(); cancelAnimationFrame(raf); raf = 0; window.removeEventListener('keydown', tecla); window.removeEventListener('resize', ajusta); if (ro) ro.disconnect(); },
     /* ganchos de teste (só leitura/atalho; o jogo normal não usa) */
-    _estado: () => (S ? { tela, fase: S.f.n, pronto: S.pronto, z: S.z, dist: S.f.dist, score: S.score, estCol: S.estCol, combo: S.combo, comboMax: S.comboMax, vidas: S.vidas, certas: S.certas, erradas: S.erradas, escudo: S.escudo, idx: S.idx, motivo: S.fimMotivo, lane: S.lane, est: S.est, pago: S.pago, giro: S.giro } : { tela }),
-    _bot: (v) => { bot = !!v; }, _bater: () => { for (let i = 0; i < 6 && S && tela === 'jogo'; i++) { S.escudo = false; bateu(); } }, _lane: (l) => { if (S) S.lane = clamp(l, 0, 2); }, _portal: () => { const g = S && S.ev.slice(S.idx).find((e) => e.k === 'gate'); return g ? { certa: g.q.certa, dist: g.d - S.z, dica: textoOpcao(g.q.opts[g.q.certa]) } : null; }, _acelera: (k) => { acel = Math.max(1, Math.min(8, k || 1)); }, _comecar: (n, rapido) => comecar(n, rapido),
+    _estado: () => (S ? { tela, inf: !!S.inf, seg: S.seg, mundo: S.f.mundo.id, fase: S.f.n, pronto: S.pronto, z: S.z, dist: S.f.dist, score: S.score, estCol: S.estCol, combo: S.combo, comboMax: S.comboMax, vidas: S.vidas, certas: S.certas, erradas: S.erradas, escudo: S.escudo > 0, idx: S.idx, motivo: S.fimMotivo, lane: S.lane, est: S.est, pago: S.pago, giro: S.giro } : { tela }),
+    _bot: (v) => { bot = !!v; }, _poder: (nome) => { if (S && L.DURACAO_PODER[nome]) S[nome] = L.DURACAO_PODER[nome]; }, _bater: () => { for (let i = 0; i < 6 && S && tela === 'jogo'; i++) { S.escudo = 0; bateu(); } }, _lane: (l) => { if (S) S.lane = clamp(l, 0, 2); }, _portal: () => { const g = S && S.ev.slice(S.idx).find((e) => e.k === 'gate'); return g ? { certa: g.q.certa, dist: g.d - S.z, dica: textoOpcao(g.q.opts[g.q.certa]) } : null; }, _acelera: (k) => { acel = Math.max(1, Math.min(8, k || 1)); }, _comecar: (n, rapido) => comecar(n, rapido), _maratona: (rapido) => comecar(1, rapido, true),
   };
   root.__rush = api; return api;
 }
