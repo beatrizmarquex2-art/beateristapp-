@@ -35,9 +35,9 @@ check('os dois entraram na sala', (await A.locator('.jg-board').count()) === 1 &
 check('dentro da sala o botão "falar" aparece nos dois', (await A.locator('.fl-btn:visible').count()) === 1 && (await B.locator('.fl-btn:visible').count()) === 1);
 const SHOT = process.env.SHOT; const foto = async (p, n) => { if (SHOT) await p.screenshot({ path: `${SHOT}/${n}.png` }); };
 await A.locator('.fl-btn').click(); await sleep(300); await foto(A, 'falas-1-bandeja');
-check('a bandeja tem 16 Pauls e 8 frases prontas, sem campo de texto', (await A.locator('.fl-grade button').count()) === 16 && (await A.locator('.fl-frases button').count()) === 8 && (await A.locator('.fl-bandeja input, .fl-bandeja textarea').count()) === 0);
-check('as 16 imagens carregam', (await A.evaluate(async () => { const im = [...document.querySelectorAll('.fl-grade img')]; await Promise.all(im.map((i) => i.decode().catch(() => {}))); return im.every((i) => i.naturalWidth > 0); })) === true);
-await A.locator('.fl-grade button').nth(10).click(); await sleep(2500); // fogo
+check('a bandeja tem 8 Pauls e 4 frases prontas, sem campo de texto', (await A.locator('.fl-grade button').count()) === 8 && (await A.locator('.fl-frases button').count()) === 4 && (await A.locator('.fl-bandeja input, .fl-bandeja textarea').count()) === 0);
+check('as 8 imagens carregam', (await A.evaluate(async () => { const im = [...document.querySelectorAll('.fl-grade img')]; await Promise.all(im.map((i) => i.decode().catch(() => {}))); return im.every((i) => i.naturalWidth > 0); })) === true);
+await A.locator('.fl-grade button').nth(3).click(); await sleep(2500); // fogo
 check('quem mandou vê a confirmação e a bandeja fecha', (await A.locator('.fl-bandeja').count()) === 0 && /você mandou fogo/.test(await A.locator('.fl-aviso').innerText()));
 check('o outro celular recebe a reação com o nome de quem mandou', /Ana mandou fogo/.test(await B.locator('.fl-aviso').innerText()) && (await B.locator('.fl-aviso img').getAttribute('src')).endsWith('paul-fogo.webp'), await B.locator('.fl-aviso').innerText());
 await foto(B, 'falas-2-chegou'); await sleep(1600);
