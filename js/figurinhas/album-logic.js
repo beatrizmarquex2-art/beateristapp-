@@ -21,6 +21,7 @@ export function motivoDoPacote(id) {
   if (s.startsWith('egg:')) return 'você achou um segredo do Paul!';
   if (s.startsWith('bonus:')) return 'bônus: 5 vitórias seguidas jogando online';
   if (s.startsWith('estudo:')) return 'você terminou um tema inteiro dos estudos com o Paul!';
+  if (s.startsWith('epico:rush')) return 'você completou uma corrida do Paul Rush: giro especial!';
   if (s.startsWith('epico:sem')) return 'você entrou 7 dias seguidos: giro épico!';
   if (s.startsWith('epico:')) return 'a Bea aprovou o seu print: giro épico!';
   if (s.startsWith('dado:') && s.endsWith(':passe')) return 'prêmio do passe: 3 figurinhas exclusivas!';
