@@ -49,7 +49,7 @@ await shot('4-video-pronto');
 await page.evaluate(() => [...document.querySelectorAll('.pbx-fim .pbx-act')].find((b) => b.textContent === 'fechar').click()); await sleep(400);
 check('fechar volta pra banda tocando', await page.evaluate(() => !document.querySelector('.pbx-fim') && window.__paulbox.tocando));
 
-await page.evaluate(() => [...document.querySelectorAll('.jg-top .btn')].find((b) => b.textContent === 'nova partida').click()); await sleep(200);
+await page.evaluate(() => [...document.querySelectorAll('.jg-top .btn')].find((b) => /nova partida/.test(b.textContent)).click()); await sleep(200);
 check('"nova partida" zera a banda', await page.evaluate(() => window.__paulbox.state.every((s) => s === 0)));
 await page.click('.pbx-slot[data-id="baixo"]'); await sleep(400);
 await page.evaluate(() => { location.hash = '#/jogos'; }); await sleep(900);
