@@ -2079,9 +2079,9 @@ body.bv-aberta { overflow: hidden; }
 .fl-btn img{display:block;width:100%;height:100%;object-fit:contain}
 .fl-btn.on{background:#f2a91b;transform:scale(.94)}
 .fl-btn.esp{opacity:.5;pointer-events:none}
-.fl-painel{position:fixed;right:0;bottom:calc(84px + env(safe-area-inset-bottom));z-index:59;width:76px;box-sizing:border-box;display:grid;gap:6px;justify-items:center;padding:8px 6px;background:#fff7e6;border:3px solid #162146;border-right:0;border-radius:20px 0 0 20px;box-shadow:0 4px 0 #162146;animation:fl-entra .18s ease-out}
+.fl-painel{position:fixed;right:0;bottom:calc(84px + env(safe-area-inset-bottom));z-index:59;width:76px;box-sizing:border-box;display:grid;gap:6px;justify-items:center;padding:10px 6px;background:#fff7e6;border:3px solid #162146;border-right:0;border-radius:44px 0 0 44px!important;box-shadow:0 4px 0 #162146;animation:fl-entra .18s ease-out}
 .fl-painel[hidden]{display:none}
-.fl-painel button{box-sizing:border-box;width:56px;height:56px;border:2px solid #162146;border-radius:14px;background:#fff;padding:3px;cursor:pointer;box-shadow:0 2px 0 #162146}
+.fl-painel button{box-sizing:border-box;width:56px;height:56px;border:2px solid #162146;border-radius:99px!important;background:#fff;padding:3px;cursor:pointer;box-shadow:0 2px 0 #162146}
 .fl-painel button img{display:block;width:100%;height:100%;object-fit:contain}
 .fl-painel .fl-som{width:36px;height:36px;border-radius:99px!important;color:#162146;display:grid;place-items:center;padding:0}
 .fl-painel .fl-som[aria-pressed="true"]{background:#162146;color:#fff7e6}
