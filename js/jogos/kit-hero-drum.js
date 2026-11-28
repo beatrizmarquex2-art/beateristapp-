@@ -26,7 +26,7 @@ export function ativaHeroDrum({ frame } = {}) {
     limpaFim();
   }
 
-  /** Abertura (só na 1ª vez) + transição de fase (quando muda a música) + contagem 3-2-1-PLAY. A música só começa quando a promessa resolve. */
+  /** Abertura (só na 1ª vez) + transição de fase (quando muda a música). Depois entra a contagem do próprio jogo (a única). */
   async function intro({ song, start }) {
     const meu = ++tok; const raiz = wrap(); if (!raiz) { start(); return; }
     K.precarregaSons();
@@ -35,9 +35,8 @@ export function ativaHeroDrum({ frame } = {}) {
     if (primeira) { primeira = false; await K.abertura(raiz, { titulo: 'Hero Drum', sub: (song && song.name) || '', ms: 800 }); if (meu !== tok) return; }
     else if (nova) K.transicaoFase(raiz, { ms: 800 });
     if (meu !== tok) return;
-    ct = K.contagem(raiz, { passos: 3, intervaloMs: 600 });
-    const ok = await ct.promessa; ct = null;
-    if (meu !== tok || !ok) return;
+    // só UMA contagem (pedido da Bea): fica a do próprio jogo, que é a musical (cliques no andamento da música). A 3-2-1 do kit saiu daqui.
+    if (meu !== tok) return;
     start();
   }
 

@@ -27,9 +27,8 @@ await p.evaluate(() => window.BeaterRhythm._cfg({ maxLen: 10 })); // músicas da
 await click(p, '[data-act="rz-play"]'); await sleep(350);
 check('abertura mostra o título Hero Drum e a tela do jogo já está aberta (fase pre)', (await p.evaluate(() => /Hero Drum/.test((document.querySelector('.kit-abertura') || {}).textContent || ''))) && (await fase(p)) === 'pre');
 await sleep(1100);
-check('contagem 3-2-1 aparece ANTES da música; o relógio musical ainda não começou', (await p.evaluate(() => !!document.querySelector('.kit-contagem .kit-num') && window.BeaterRhythm._time() === null)) && (await fase(p)) === 'pre');
-const vistos = new Set(); for (let i = 0; i < 12; i++) { const s = await p.evaluate(() => { const i = document.querySelector('.kit-contagem .kit-num'); return i ? i.getAttribute('src').replace(/.*\//, '') : ''; }); if (s) vistos.add(s); if ((await fase(p)) === 'play') break; await sleep(250); }
-check('passa por 3, 2, 1 e PLAY', ['contagem-3.webp', 'contagem-2.webp', 'contagem-1.webp', 'play.webp'].filter((x) => vistos.has(x)).length >= 3, [...vistos].join(','));
+let viuKit = false; for (let n = 0; n < 24; n++) { if (await p.evaluate(() => !!document.querySelector('.kit-contagem'))) viuKit = true; if ((await fase(p)) === 'play') break; await sleep(250); }
+check('só UMA contagem: a 3-2-1 do kit saiu e o jogo entra direto na contagem musical do próprio jogo', viuKit === false && (await esperaFase(p, 'play', 8000)));
 check('só depois da promessa a música começa (fase play, relógio rodando)', await esperaFase(p, 'play', 8000) && (await p.evaluate(() => window.BeaterRhythm._time())) !== null);
 if (process.env.SHOTS !== undefined || true) await p.screenshot({ path: `${SHOTS}/390x780-jogo.png` });
 
@@ -88,7 +87,7 @@ const der = await p.evaluate(() => { const d = document.querySelector('.kit-derr
 check('derrota: incentivo (sem punição), tentar de novo / voltar ≥ 44px, sem recorde', /quase/i.test(der.txt) && der.btns.some((x) => /tentar de novo/.test(x[0])) && der.btns.some((x) => /voltar/.test(x[0])) && der.btns.every((x) => x[1] >= 44) && !der.rec && der.mascote, JSON.stringify(der));
 await p.screenshot({ path: `${SHOTS}/390x780-derrota.png` });
 await p.evaluate(() => { [...document.querySelectorAll('.kit-derrota .kit-btn')].find((x) => /tentar de novo/.test(x.textContent)).click(); }); await sleep(500);
-check('"tentar de novo" reabre a contagem (fase pre) e some a derrota', (await fase(p)) === 'pre' && (await p.evaluate(() => !document.querySelector('.kit-derrota'))));
+check('"tentar de novo" recomeça a música (contagem do jogo) e some a derrota', ['pre', 'play'].includes(await fase(p)) && (await p.evaluate(() => !document.querySelector('.kit-derrota'))));
 /* sair no meio da contagem: nada começa depois */
 await click(p, '[data-act="rz-quit"]'); await sleep(3500);
 check('sair no meio da contagem cancela tudo (sem contagem, sem música depois)', (await fase(p)) === 'menu' && (await p.evaluate(() => !document.querySelector('.kit-contagem') && window.BeaterRhythm._time() === null && window.__audible() === 0)));
