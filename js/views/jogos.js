@@ -36,6 +36,7 @@ import * as acordeOuvido from '../jogos/acorde-ouvido.js';
 import * as maiorMenor from '../jogos/maior-menor.js';
 import * as escala from '../jogos/escala.js';
 import * as aulaOuvido from '../jogos/ouvido-aula.js';
+import * as mundoOuvido from '../jogos/mundo-ouvido.js';
 import * as fantasma from '../jogos/fantasma.js';
 import * as paulbox from '../jogos/paulbox.js';
 import * as memart from '../jogos/memoria-artistas.js';
@@ -54,7 +55,6 @@ import { lembrar as lembrarUltimo, ultimoJogo } from '../ultimo-jogo.js';
 const IMG = 'assets/jogos/icones/';
 const CARTAO = 'assets/jogos/cartoes/'; // artes novas dos cartões (21 cartões, 28/nov/2026): trazem o nome escrito; o img começa com "@"
 const srcDe = (img) => (img.startsWith('@') ? CARTAO + img.slice(1) : IMG + img);
-const NOME_CARTAO = { 'aula-ouvido': 'Mundo do Ouvido' }; // o cartão novo se chama Mundo do Ouvido; a rota e o jogo (Aulinha: ouvido e escalas) não mudam
 const ALUNO = () => document.documentElement.classList.contains('aluno-on');
 const GAMES = [
   ['toca', 'Toca Aqui', '@toca_aqui.webp', toca, 'toque as figuras no tempo · microfone vale mais ★'],
@@ -67,7 +67,8 @@ const GAMES = [
   ['copia', 'Copia Aí', 'copia.svg', copia, 'o Paul toca, você copia · a melodia cresce'],
   ['paultavivo', 'pauLta ao Vivo', 'pauta-vivo.svg', paultavivo, 'leia a nota e toque de verdade'],
   ['groove', 'Eco de Groove', 'groove.svg', groove, 'repita a levada do Paul · bumbo, caixa e chimbal'],
-  ['aula-ouvido', 'Aulinha: ouvido e escalas', '@mundo_do_ouvido.webp', aulaOuvido, 'graus, 3ª e 5ª, acordes, maior x menor e escalas · comece por aqui'],
+  ['mundo-ouvido', 'Mundo do Ouvido', '@mundo_do_ouvido.webp', mundoOuvido, 'os jogos de ouvido num lugar só: aulinha, 3ª ou 5ª, acordes e maior ou menor'],
+  ['aula-ouvido', 'Aulinha: ouvido e escalas', 'copia.svg', aulaOuvido, 'graus, 3ª e 5ª, acordes, maior x menor e escalas · comece por aqui'],
   ['terca', '3ª ou 5ª?', 'copia.svg', terca, '12 fases fácil + 12 difícil · ouça e diga o grau'],
   ['acorde-ouvido', 'Que acorde é?', 'copia.svg', acordeOuvido, '12 fases fácil + 12 difícil · descubra o acorde'],
   ['maior-menor', 'Maior ou menor?', 'copia.svg', maiorMenor, '12 fases fácil + 12 difícil · alegre ou triste?'],
@@ -86,7 +87,7 @@ const GAMES = [
 ];
 const BY = Object.fromEntries(GAMES.map((g) => [g[0], g]));
 // jogos abertos: abrem direto no jogo, sem escolher modo e sem Modo Aventura (pra ninguém, nem na Bea)
-const SEM_AVENTURA = new Set(['paulrush', 'genius', 'treino', 'aula-ouvido', 'terca', 'acorde-ouvido', 'maior-menor', 'escala', 'paulbox', 'copia', 'paultavivo', 'groove', 'fantasma', 'toca', 'detetive', 'figurix', 'rudimentos', 'memart', 'quizuno', 'cartas', 'un', 'bingo', 'velha', 'quebra', 'cara', 'stop']);
+const SEM_AVENTURA = new Set(['paulrush', 'genius', 'treino', 'mundo-ouvido', 'aula-ouvido', 'terca', 'acorde-ouvido', 'maior-menor', 'escala', 'paulbox', 'copia', 'paultavivo', 'groove', 'fantasma', 'toca', 'detetive', 'figurix', 'rudimentos', 'memart', 'quizuno', 'cartas', 'un', 'bingo', 'velha', 'quebra', 'cara', 'stop']);
 const inner = (id) => [id, BY[id][1], BY[id][2], BY[id][3], BY[id][4]];
 // Tudo que é jogo mora aqui. Quem tem módulo próprio abre dentro desta tela (#/jogos/<id>); o resto leva à sua tela e volta pra cá.
 const link = (href, title, img, sub, only) => [href, title, img, null, sub, href, only];
@@ -114,10 +115,7 @@ const SECTIONS = [
   ]],
   ['Ouvido e escalas', [
     // em obras: aparecem SÓ no app da Bea ('bea') até ela testar. Pra liberar pros alunos, tirar o `, undefined, 'bea'`.
-    [...inner('aula-ouvido'), undefined, 'bea'],
-    [...inner('terca'), undefined, 'bea'],
-    [...inner('acorde-ouvido'), undefined, 'bea'],
-    [...inner('maior-menor'), undefined, 'bea'],
+    [...inner('mundo-ouvido'), undefined, 'bea'], // a aulinha, 3ª ou 5ª?, Que acorde é? e Maior ou menor? moram DENTRO dele (js/jogos/mundo-ouvido.js); as rotas de cada um continuam
     [...inner('escala'), undefined, 'bea'],
   ]],
   ['Leitura musical', [
@@ -234,7 +232,7 @@ function catalog(host) {
   let pensou = 0;
   const card = (x, edit) => {
     const [id, title, img, , , href] = x; const lk = aluno && AC.trancado(href || `#/jogos/${id}`);
-    const nova = img.startsWith('@'); const nome = NOME_CARTAO[id] || title; // arte nova: o nome já está na imagem, então não repete o título (continua no aria-label)
+    const nova = img.startsWith('@'); const nome = title; // arte nova: o nome já está na imagem, então não repete o título (continua no aria-label)
     return h('a', { class: `jg-card${nova ? ' com-nome' : ''}${lk ? ' locked' : ''}`, href: href || `#/jogos/${id}`, 'aria-label': lk ? `${nome} (só com código)` : nova ? nome : null, onclick: edit ? (e) => e.preventDefault() : null }, h('span', { class: 'jg-ico' }, h('img', { src: srcDe(img), alt: '', decoding: 'async', draggable: 'false' }), lk ? h('i', { class: 'jg-lock', 'aria-hidden': 'true' }, '🔒') : null), nova ? null : h('b', {}, title));
   };
   let catWrap;
