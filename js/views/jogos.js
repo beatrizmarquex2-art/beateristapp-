@@ -100,8 +100,9 @@ const SECTIONS = [
   ]],
   ['Tocar de verdade', [
     // os 4 jogos de tocar de verdade ainda estão em obras: aparecem SÓ no app da Bea ('bea'). Pra liberar pros alunos, tirar o `, undefined, 'bea'`.
-    [...inner('copia'), undefined, 'bea'],
-    [...inner('paultavivo'), undefined, 'bea'],
+    // Copia Aí e pauLta ao Vivo ESCONDIDOS (pedido da Bea em 28/nov/2026): código e rotas #/jogos/copia e #/jogos/paultavivo continuam; pra voltar, descomentar as 2 linhas:
+    // [...inner('copia'), undefined, 'bea'],
+    // [...inner('paultavivo'), undefined, 'bea'],
     [...inner('groove'), undefined, 'bea'],
     [...inner('fantasma'), undefined, 'bea'],
   ]],
