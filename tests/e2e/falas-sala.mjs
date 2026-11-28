@@ -22,7 +22,7 @@ const abrir = async (nome, c = ctx) => {
 const modo = (p, rotulo) => p.locator(`.jg-seg button[aria-label^="${rotulo}"]`).click();
 {
   const solo = await abrir('Solo'); await modo(solo, 'dois'); await sleep(300);
-  check('fora de sala o botão "falar" não aparece', (await solo.locator('.fl-btn:visible').count()) === 0);
+  check('fora de sala a faixa de reações não aparece', (await solo.locator('.fl-faixa:visible').count()) === 0);
   await solo.close();
 }
 const ctxB = await context(browser, { viewport: { width: 390, height: 844 } }); instala(ctxB);
@@ -32,19 +32,18 @@ await A.locator('.jg-nome-sala input').fill('Ana'); await B.locator('.jg-nome-sa
 await A.locator('.jg-lobby .btn.primary').first().click(); await sleep(1500);
 await B.locator('.jg-code-in').fill('ABCDE'); await B.locator('.jg-entrar .btn').click(); await sleep(2500);
 check('os dois entraram na sala', (await A.locator('.jg-board').count()) === 1 && (await B.locator('.jg-board').count()) === 1);
-check('dentro da sala o botão "falar" aparece nos dois', (await A.locator('.fl-btn:visible').count()) === 1 && (await B.locator('.fl-btn:visible').count()) === 1);
+check('dentro da sala a faixa aparece nos dois', (await A.locator('.fl-faixa:visible').count()) === 1 && (await B.locator('.fl-faixa:visible').count()) === 1);
 const SHOT = process.env.SHOT; const foto = async (p, n) => { if (SHOT) await p.screenshot({ path: `${SHOT}/${n}.png` }); };
-await A.locator('.fl-btn').click(); await sleep(300); await foto(A, 'falas-1-bandeja');
-check('a bandeja tem 5 Pauls, sem frases escritas e sem campo de texto', (await A.locator('.fl-grade button').count()) === 5 && (await A.locator('.fl-frases button').count()) === 0 && (await A.locator('.fl-bandeja input, .fl-bandeja textarea').count()) === 0);
-check('as 5 imagens carregam', (await A.evaluate(async () => { const im = [...document.querySelectorAll('.fl-grade img')]; await Promise.all(im.map((i) => i.decode().catch(() => {}))); return im.every((i) => i.naturalWidth > 0); })) === true);
-await A.locator('.fl-grade button').nth(4).click(); await sleep(2500); // fogo
-check('quem mandou vê a confirmação e a bandeja fecha', (await A.locator('.fl-bandeja').count()) === 0 && /você/.test(await A.locator('.fl-aviso').innerText()));
+await foto(A, 'falas-1-faixa');
+check('a faixa tem 5 Pauls (mais o botão de esconder), sem frases escritas e sem campo de texto', (await A.locator('.fl-faixa button:not(.fl-som)').count()) === 5 && (await A.locator('.fl-faixa input, .fl-faixa textarea').count()) === 0 && !/[a-z]/i.test((await A.locator('.fl-faixa').innerText()).trim()));
+check('as 5 imagens carregam', (await A.evaluate(async () => { const im = [...document.querySelectorAll('.fl-faixa img')]; await Promise.all(im.map((i) => i.decode().catch(() => {}))); return im.every((i) => i.naturalWidth > 0); })) === true);
+await A.locator('.fl-faixa button').nth(4).click(); await sleep(500); // fogo
+check('quem mandou vê o botão marcado (1 toque, sem bandeja)', (await A.locator('.fl-faixa button.foi').count()) === 1); await sleep(2000);
 check('o outro celular recebe a reação com o nome de quem mandou', /Ana/.test(await B.locator('.fl-aviso').innerText()) && (await B.locator('.fl-aviso img').getAttribute('src')).endsWith('paul-fogo.webp'), await B.locator('.fl-aviso').innerText());
 await foto(B, 'falas-2-chegou'); await sleep(1600);
 // esconder o que os outros mandam
-await A.locator('.fl-btn').click(); await A.locator('.fl-mudo').click(); await A.locator('.fl-fechar').click(); await sleep(300);
-await A.locator('.fl-aviso').evaluate((e) => { e.hidden = true; });
-await sleep(1600); await B.locator('.fl-btn').click(); await B.locator('.fl-grade button').nth(0).click(); await sleep(2500);
+await A.locator('.fl-som').click(); await A.locator('.fl-aviso').evaluate((e) => { e.hidden = true; });
+await sleep(1600); await B.locator('.fl-faixa button').nth(0).click(); await sleep(2500);
 check('com "esconder" ligado o aviso não aparece', (await A.locator('.fl-aviso:visible').count()) === 0);
 // a partida segue normal depois das falas
 await A.locator('.jg-cell').first().click(); await sleep(2500);
