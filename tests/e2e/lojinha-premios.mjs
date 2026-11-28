@@ -10,7 +10,7 @@ async function abrir(codigo, hash) {
 }
 { // quem comprou (tem código)
   const { browser, page, errs } = await abrir(true, 'lojinha');
-  check('com o passe: aparece "Seus prêmios do passe" e some o Passe à venda', (await page.locator('#lj-premios').count()) === 1 && (await page.locator('#lj-passe').count()) === 0);
+  check('com o passe: aparece "Seus bônus do passe" e some o Passe à venda', (await page.locator('#lj-premios').count()) === 1 && (await page.locator('#lj-passe').count()) === 0);
   check('só wallpapers (12), planners (9) e as 9 imagens novas de colorir; sem banners nem figurinhas; tudo na aba Prêmios', (await page.locator('#lj-premios .pm-w:not(.pm-p):not(.pm-c)').count()) === 12 && (await page.locator('#lj-premios .pm-b').count()) === 0 && (await page.locator('#lj-premios .pm-p').count()) === 9 && (await page.locator('#lj-premios .pm-c').count()) === 9 && (await page.locator('#lj-premios .pm-figs').count()) === 0 && (await page.locator('#lj-aba-premios #lj-premios').count()) === 1 && (await page.locator('.ljv-aba[data-aba="premios"]').count()) === 1);
   check('todos os arquivos de prêmio existem (nenhum 404)', await page.evaluate(async () => { const m = await import('/js/premios-config.js'); const l = [...[...m.WALLPAPERS, ...m.COLORIR_NOVAS, ...m.PLANNERS].flatMap((w) => [w.arquivo, w.mini]),  m.COLORIR.mini, ...m.FIGURINHAS.codigos.map((c) => `assets/figurinhas/mini/${c}.webp`)]; const r = await Promise.all(l.map((u) => fetch(u, { method: 'HEAD' }).then((x) => x.ok))); return r.every(Boolean); }));
   check('o banner de oferta do acesso anual não aparece pra quem já tem o passe', (await page.locator('.ljv-banner[data-id="anual"]').count()) === 0);
