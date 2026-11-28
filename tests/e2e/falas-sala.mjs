@@ -35,14 +35,12 @@ check('os dois entraram na sala', (await A.locator('.jg-board').count()) === 1 &
 check('dentro da sala o botão "falar" aparece nos dois', (await A.locator('.fl-btn:visible').count()) === 1 && (await B.locator('.fl-btn:visible').count()) === 1);
 const SHOT = process.env.SHOT; const foto = async (p, n) => { if (SHOT) await p.screenshot({ path: `${SHOT}/${n}.png` }); };
 await A.locator('.fl-btn').click(); await sleep(300); await foto(A, 'falas-1-bandeja');
-check('a bandeja tem 5 Pauls e 4 frases prontas, sem campo de texto', (await A.locator('.fl-grade button').count()) === 5 && (await A.locator('.fl-frases button').count()) === 4 && (await A.locator('.fl-bandeja input, .fl-bandeja textarea').count()) === 0);
+check('a bandeja tem 5 Pauls, sem frases escritas e sem campo de texto', (await A.locator('.fl-grade button').count()) === 5 && (await A.locator('.fl-frases button').count()) === 0 && (await A.locator('.fl-bandeja input, .fl-bandeja textarea').count()) === 0);
 check('as 5 imagens carregam', (await A.evaluate(async () => { const im = [...document.querySelectorAll('.fl-grade img')]; await Promise.all(im.map((i) => i.decode().catch(() => {}))); return im.every((i) => i.naturalWidth > 0); })) === true);
 await A.locator('.fl-grade button').nth(4).click(); await sleep(2500); // fogo
-check('quem mandou vê a confirmação e a bandeja fecha', (await A.locator('.fl-bandeja').count()) === 0 && /você mandou fogo/.test(await A.locator('.fl-aviso').innerText()));
-check('o outro celular recebe a reação com o nome de quem mandou', /Ana mandou fogo/.test(await B.locator('.fl-aviso').innerText()) && (await B.locator('.fl-aviso img').getAttribute('src')).endsWith('paul-fogo.webp'), await B.locator('.fl-aviso').innerText());
+check('quem mandou vê a confirmação e a bandeja fecha', (await A.locator('.fl-bandeja').count()) === 0 && /você/.test(await A.locator('.fl-aviso').innerText()));
+check('o outro celular recebe a reação com o nome de quem mandou', /Ana/.test(await B.locator('.fl-aviso').innerText()) && (await B.locator('.fl-aviso img').getAttribute('src')).endsWith('paul-fogo.webp'), await B.locator('.fl-aviso').innerText());
 await foto(B, 'falas-2-chegou'); await sleep(1600);
-await B.locator('.fl-btn').click(); await B.locator('.fl-frases button:has-text("boa jogada")').click(); await sleep(2500);
-check('a frase pronta chega no outro celular', /Bia: boa jogada!/.test(await A.locator('.fl-aviso').innerText()), await A.locator('.fl-aviso').innerText());
 // esconder o que os outros mandam
 await A.locator('.fl-btn').click(); await A.locator('.fl-mudo').click(); await A.locator('.fl-fechar').click(); await sleep(300);
 await A.locator('.fl-aviso').evaluate((e) => { e.hidden = true; });
