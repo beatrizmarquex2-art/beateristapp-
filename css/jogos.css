@@ -2585,3 +2585,30 @@ body:has(.jg-pausa) .fl-btn,body:has(.jg-pausa) .fl-painel,body:has(.jg-pausa) .
 .jg-detetive .dn-lab-pistas { display: flex; align-items: center; gap: 6px; } .jg-detetive .dn-qp { height: 26px; width: auto; }
 .jg-detetive .dn-conferir { display: inline-flex; align-items: center; justify-content: center; gap: 8px; } .jg-detetive .dn-lupa { height: 24px; width: auto; }
 .jg-detetive .dn-fim { display: block; height: 120px; width: auto; margin: 6px auto 0; filter: drop-shadow(0 4px 0 rgb(0 0 0 / .2)); }
+
+/* ===== Camada de feedback do pacote "game fx" (js/jogos/fx.js): só transform/opacity; pointer-events:none (nunca bloqueia toque) ===== */
+.bfx-fig{position:absolute;left:50%;top:42%;width:min(44%,210px);aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;z-index:7;animation:bfx-pop var(--fx-ms,700ms) cubic-bezier(.2,.9,.3,1.15) both}
+.bfx-fig img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+.bfx-grande{width:min(60%,300px);top:40%}
+.bfx-reacao{left:auto;right:6px;top:auto;bottom:18%;width:min(28%,120px);transform:none;animation-name:bfx-reacao}
+.bfx-fixa{position:fixed;top:36%;z-index:9999}
+.bfx-txt{position:absolute;left:50%;bottom:-6%;transform:translateX(-50%);font:400 clamp(26px,9vw,46px)/1 Anton,Impact,sans-serif;color:#fff8e0;text-shadow:0 3px 0 #b8860b,0 0 12px rgba(255,200,60,.7);white-space:nowrap}
+.bfx-mascote{display:block;height:min(130px,18vh);width:auto;margin:6px auto}
+@keyframes bfx-pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.55)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}32%{transform:translate(-50%,-50%) scale(1)}82%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
+@keyframes bfx-reacao{0%{opacity:0;transform:translateY(16px) scale(.8)}20%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
+@keyframes bfx-fade{0%,100%{opacity:0}10%,90%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.bfx-fig{animation:bfx-fade var(--fx-ms,700ms) linear both}}
+
+/* Paul Rush: figuras do pacote no fim da corrida */
+.jg-rush .rs-duo{display:flex;align-items:center;justify-content:center;gap:8px;min-height:90px}
+.jg-rush .rs-sticker{height:min(130px,17vh);width:auto;max-width:48%;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.3))}
+.jg-rush .rs-vitoria{height:min(150px,19vh)}
+.jg-rush .rs-recorde{height:min(120px,16vh)}
+.jg-rush .rs-perdeu .rs-sub{font-weight:600;color:#3b3b4a}
+.jg-rush .rs-card .rs-r small{color:#4a4a58!important;opacity:1!important}
+
+/* Paul Rush: botão da maratona (modo infinito) */
+.jg-rush .rs-inf{width:100%;min-height:58px;margin:0 0 8px;border-radius:16px;border:3px solid #1b1818;background:linear-gradient(180deg,#3aa0ff,#1f5fbf);color:#fff;box-shadow:0 4px 0 #123a78;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.jg-rush .rs-inf span{font:400 24px/1 Anton,Impact,sans-serif;letter-spacing:.03em}.jg-rush .rs-inf small{font:600 11px "Hanken Grotesk",sans-serif;opacity:.95}
+.jg-rush .rs-inf:active{transform:translateY(3px);box-shadow:0 1px 0 #123a78}
+.jg-rush .rs-p-dist{background:#fffdf6;color:#1b1818}

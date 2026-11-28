@@ -21,6 +21,7 @@ export function line(kind = 'win') {
 
 /** Barulhinho: acerto = subidinha alegre; erro = descidinha suave; great = arpejo maior com brilho. */
 export function sound(kind = 'win') {
+  try { if (typeof window !== 'undefined' && window.__bfxFB && window.__bfxFB(kind)) return; } catch { /* segue com o som de sempre */ } // Detetive Note, Figurix e Fuga: WAV do pacote (js/jogos/fx.js)
   try {
     const c = audio(); const t = c.currentTime + 0.01;
     const seq = { win: [[659, 0], [880, 0.1]], great: [[523, 0], [659, 0.09], [784, 0.18], [1047, 0.27]], lose: [[262, 0], [196, 0.14]] }[kind] || [];
