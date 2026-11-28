@@ -1,5 +1,5 @@
 // Service worker: cacheia só o "casco" do app (código + marca). Nenhum dado do usuário passa por aqui.
-const VERSION = 'beaterista-v801';
+const VERSION = 'beaterista-v802';
 const SHELL = [
   'js/paulta/livre.js', 'js/dicas-aluno.js', 'js/boas-vindas.js', 'js/inicio-perfil.js', 'js/figurinhas/passe-card.js', 'assets/velha/baquetas.webp', 'assets/velha/palheta.webp', 'js/icone-paul.js', 'js/palavras-bloqueadas.js',
   'js/paulta/mapa.js',
@@ -70,6 +70,12 @@ const EXTRA = [
   'assets/jogos/guitarra.webp',
   'assets/jogos/icones/beat-hero.webp',
   'assets/jogos/icones/genius.svg',
+  'assets/ranking/medalha-ouro.webp',
+  'assets/ranking/medalha-prata.webp',
+  'assets/ranking/medalha-bronze.webp',
+  'assets/ranking/coroa.webp',
+  'assets/ranking/taca.webp',
+  'assets/ranking/selo-top10.webp',
   'assets/previa/ranking-2.webp',
   'assets/previa/ranking-1.webp',
   'assets/previa/album-2.webp',
@@ -82,9 +88,6 @@ const EXTRA = [
   'assets/previa/figurix-1.webp',
   'assets/previa/detetive-2.webp',
   'assets/previa/detetive-1.webp',
-  'assets/ranking/podio-1-ouro.svg',
-  'assets/ranking/podio-2-prata.svg',
-  'assets/ranking/podio-3-bronze.svg',
   'assets/jogos/icones/treino.svg',
   'assets/jogos/icones/bingo.webp',
   'assets/jogos/icones/caca.svg',
