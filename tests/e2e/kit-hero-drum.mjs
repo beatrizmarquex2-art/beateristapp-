@@ -66,6 +66,7 @@ check('termina a música e abre a vitória com estrelas e botões ≥ 44px', awa
 const vit = await p.evaluate(() => { const v = document.querySelector('.kit-vitoria'); return v ? { estrelas: v.querySelectorAll('.kit-estrelas span.on').length, recorde: !!v.querySelector('.kit-fim-recorde'), btns: [...v.querySelectorAll('.kit-btn')].map((x) => [x.textContent, Math.round(x.getBoundingClientRect().height)]), txt: v.textContent } : null; });
 check('vitória: botões (próxima música / jogar de novo / ver resultado) ≥ 44px e resumo real', vit && vit.btns.length === 3 && vit.btns.every((x) => x[1] >= 44) && /pontos/.test(vit.txt), JSON.stringify(vit));
 check('recorde aparece na 1ª vez (recorde REAL do motor)', vit && vit.recorde === true);
+check('na vitória a fala do Paul do motor não cobre os botões e a camada é quase opaca', await p.evaluate(() => [...document.querySelectorAll('.fb-paul')].every((e) => getComputedStyle(e).display === 'none') && parseFloat(getComputedStyle(document.querySelector('.kit-vitoria')).backgroundColor.split(',')[3]) >= 0.95));
 await p.screenshot({ path: `${SHOTS}/390x780-vitoria.png` });
 await p.evaluate(() => { const bt = [...document.querySelectorAll('.kit-vitoria .kit-btn')].find((x) => /ver resultado/.test(x.textContent)); bt.click(); });
 await sleep(300);

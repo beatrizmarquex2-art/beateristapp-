@@ -86,3 +86,6 @@ body.rz-lock .rg-host.hd-host>#jogos,body.rz-lock .rg-host.hd-host .bmr-stage{he
 @keyframes hd-pad-ok{0%{box-shadow:0 0 0 0 var(--c),0 3px #080e1b}100%{box-shadow:0 0 0 12px transparent,0 3px #080e1b}}
 @keyframes hd-pad-bad{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
 @media (prefers-reduced-motion:reduce){.kit-hd *,.kit-hd .hd-feixe,.hd-endroot *{animation:none!important;transition:none!important}}
+/* vitória/derrota do kit: a fala e o Paul do motor (.fb-paul, sobem no fim da música) não ficam por cima dos botões; a camada fica quase opaca */
+body:has(.hd-endroot) .fb-paul{display:none!important}
+.hd-endroot .kit-fim{background:rgb(9 17 31 / .97)}
