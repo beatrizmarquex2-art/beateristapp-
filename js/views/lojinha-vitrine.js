@@ -247,7 +247,7 @@ export function vitrine(secao_ = '', { abrirCodigo, inicio = '#/inicio' } = {}) 
   const painelComece = h('div', { class: 'ljv-painel-aba', id: 'lj-aba-comece', role: 'tabpanel', hidden: true }, comece);
   const painelRobo = h('div', { class: 'ljv-painel-aba', id: 'lj-aba-robo', role: 'tabpanel' }, areaRobo(combos, banca()), universo);
   const painelPrem = prem ? h('div', { class: 'ljv-painel-aba', id: 'lj-aba-premios', role: 'tabpanel', hidden: true }, prem) : null; // 3ª aba, só pra quem tem o passe
-  const ABAS = [['comece', 'Comece por aqui', painelComece], ['robo', 'Robôterista Ensina', painelRobo], ...(prem ? [['premios', 'Prêmios', painelPrem]] : [])];
+  const ABAS = [['comece', 'Comece por aqui', painelComece], ['robo', 'Robôterista Ensina', painelRobo], ...(prem ? [['premios', 'Bônus', painelPrem]] : [])];
   const botoes = ABAS.map(([id, t]) => h('button', { type: 'button', class: 'ljv-aba', role: 'tab', 'data-aba': id, onclick: () => abrirAba(id) }, t));
   function abrirAba(id) { ABAS.forEach(([k, , p], i) => { const on = k === id; p.hidden = !on; botoes[i].classList.toggle('on', on); botoes[i].setAttribute('aria-selected', String(on)); }); }
   const abasEl = h('div', { class: 'ljv-abas', role: 'tablist', 'aria-label': 'escolha por onde começar' }, ...botoes);
