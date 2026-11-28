@@ -71,9 +71,9 @@ check('Ajustes tem a chave da Partitura', await p.evaluate(() => !!document.quer
 await click('[data-act="rz-tr-part"][data-v="1"]'); await sleep(200);
 await click('[data-act="rz-tier"][data-v="1"]'); await sleep(300);
 await click('[data-act="rz-play"]'); await sleep(2500);
-const normal = await p.evaluate(() => ({ part: !!document.querySelector('#rz-part'), pts: /Pontos/.test(document.querySelector('.rz-hud').textContent), quit: document.querySelector('.rz-hud [data-act="rz-quit"]').textContent, tr: window.BeaterRhythm._hd().tr }));
+const normal = await p.evaluate(() => ({ part: !!document.querySelector('#rz-part'), pts: /Pontos/i.test((document.querySelector('.rz-hud') || document.querySelector('.hd-metrics')).textContent), quit: document.querySelector('[data-act="rz-quit"]').textContent.replace('←', '').trim(), tr: window.BeaterRhythm._hd().tr }));
 check('jogo normal com partitura: tem pontos, botão Sair e sem modo treino', normal.part && normal.pts && normal.quit === 'Sair' && !normal.tr, JSON.stringify(normal));
 await shot('4-partitura-normal');
-await click('.rz-hud [data-act="rz-quit"]'); await sleep(300);
+await click('[data-act="rz-quit"]'); await sleep(300);
 check('sem erros de JS', errs.length === 0, errs.slice(0, 2).join('|'));
 await browser.close(); srv.close(); done();

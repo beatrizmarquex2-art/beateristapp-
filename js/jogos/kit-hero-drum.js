@@ -40,7 +40,7 @@ export function ativaHeroDrum({ frame } = {}) {
     start();
   }
 
-  function playHTML({ nome, lanes, diff, estrelas, minimo, esc }) {
+  function playHTML({ nome, lanes, diff, estrelas, minimo, esc, part }) {
     const K_ = lanes.length;
     const pads = lanes.map((l, i) => `<button type="button" class="rz-pad hd-pad" data-rl="${i}" style="--c:${l[0]}" aria-label="${esc(l[2] || 'pad')}, tecla ${esc(l[1])}"><img src="${K.src(PADS[i % PADS.length])}" alt="" draggable="false" decoding="async"${i === 4 ? ' class="hd-laranja"' : ''}><span class="hd-pad-t">${esc(l[2] || '')} <kbd>${esc(l[1])}</kbd></span></button>`).join('');
     return `<div class="hd-top"><button type="button" class="kit-nav hd-sair" data-act="rz-quit" title="Sair do jogo"><span aria-hidden="true">←</span><span class="kit-voz">Sair</span></button><div class="kit-heading">Hero Drum</div>`
@@ -48,6 +48,7 @@ export function ativaHeroDrum({ frame } = {}) {
       + `<p class="kit-kicker hd-kicker">${esc(nome)} • ${esc(diff)}</p>`
       + `<div class="kit-metrics hd-metrics"><div><small>PONTOS</small><b id="rz-score">0</b></div><div><small>COMBO</small><b id="rz-combo" class="hd-combo">0</b></div><div><small>PRECISÃO</small><b id="rz-acc">—</b></div></div>`
       + `<div class="hd-palco" aria-hidden="true" data-tier="0"><i class="hd-feixe"></i><i class="hd-feixe d"></i><img class="hd-amp" src="${K.src('amplificador')}" alt="" draggable="false"><img class="hd-amp d" src="${K.src('amplificador')}" alt="" draggable="false"><img class="hd-paul" src="${K.src('paul-bateria')}" alt="" draggable="false"></div>`
+      + (part ? '<canvas id="rz-part" class="rz-part hd-part" role="img" aria-label="Partitura do compasso atual"></canvas>' : '')
       + `<div class="hd-pista"><div class="rz-stage rz-st-beat"><canvas id="rz-cv" role="img" aria-label="Pista do jogo de ritmo, ${K_} colunas"></canvas></div><div class="hd-julga" aria-hidden="true"></div></div>`
       + `<div class="rz-pads rz-beat hd-pads" style="--n:${K_}">${pads}</div>`
       + `<div class="kit-foot hd-foot"><span>TOQUE QUANDO A NOTA CHEGAR À LINHA</span><span class="hd-meta" title="${Math.round(minimo * 100)}% de precisão vale ${estrelas} ${estrelas === 1 ? 'estrela' : 'estrelas'}" aria-label="${Math.round(minimo * 100)}% de precisão vale ${estrelas} ${estrelas === 1 ? 'estrela' : 'estrelas'}">${Math.round(minimo * 100)}% = ${'★'.repeat(estrelas)}</span></div>`;
