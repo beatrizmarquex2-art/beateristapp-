@@ -8,6 +8,7 @@ import * as L from './paulrush-logic.js';
 import { figureMarkup, restMarkup, symbolMarkup } from '../kids/art.js';
 import * as AC from '../acesso.js';
 import { hoje } from '../figurinhas/mesa-logic.js';
+import { trocarFaixa, musicaPausa, musicaVolta } from './musica.js';
 
 const ID = 'paulrush';
 const IMG = 'assets/paul/colorido/';
@@ -24,6 +25,8 @@ const svgImg = (chave, markup, w, hh) => imagem(chave, `data:image/svg+xml;chars
 const figImg = (id) => svgImg(`f:${id}`, figureMarkup(id), 220, 260);
 const pausaImg = (id) => svgImg(`p:${id}`, restMarkup(id), 220, 260);
 const simboloImg = (id) => svgImg(`s:${id}`, symbolMarkup(id), 220, 260);
+const OBST_ARTES = ['barreira', 'caixas', 'caixasom', 'cones', 'portico', 'rampa', 'buraco', 'arco', 'grade', 'case', 'muro', 'pneus'];
+const spr = (n) => imagem(`rush:${n}`, `assets/jogos/rush/${n}.webp`);
 const paulImg = (pose) => imagem(`paul:${pose}`, `${IMG}paul-${pose}.webp`);
 const pronta = (im) => im && im.complete && im.naturalWidth > 0;
 
@@ -57,6 +60,10 @@ export function mount(host, opcoes = {}) {
   const somCerta = () => { toca(72, 0.2, 0.6); setTimeout(() => !gone && toca(76, 0.2, 0.6), 90); setTimeout(() => !gone && toca(79, 0.34, 0.6), 180); };
   const somErro = () => { toca(46, 0.3, 0.7); setTimeout(() => !gone && toca(45, 0.4, 0.7), 110); };
   const somPoder = () => { toca(79, 0.15, 0.6); setTimeout(() => !gone && toca(84, 0.3, 0.6), 80); };
+  const NOTA_PISTA = [72, 76, 79]; // dó, mi, sol: esquerda, meio, direita
+  const somPista = (l) => toca(NOTA_PISTA[l] || 76, 0.13, 0.5);
+  const somPulo = () => { toca(81, 0.1, 0.45); setTimeout(() => !gone && toca(88, 0.12, 0.4), 70); };
+  const somSlide = () => { toca(64, 0.1, 0.5); setTimeout(() => !gone && toca(57, 0.14, 0.5), 70); };
   const somBateu = () => { try { sfx('bad'); } catch { /* sem som */ } };
 
   /* ---------- a partida ---------- */
@@ -64,7 +71,7 @@ export function mount(host, opcoes = {}) {
     audio(); const { fase: f, eventos } = L.percurso(n);
     S = { f, ev: eventos, idx: 0, z: 0, lane: 1, laneX: 1, jumpT: 0, slideT: 0, y: 0, vidas: L.VIDAS[modo], score: 0, estCol: 0, estSeguidas: 0, combo: 0, comboMax: 0, certas: 0, erradas: 0, desvios: 0, escudo: false, ima: 0, lenta: 0, dobro: 0, stun: 0, tempo: 0, flash: 0, flashCor: '#fff', tremer: 0, dica: null, fimMotivo: null, popups: [], entrada: 0, parts: [], poeira: 0, rastro: [] };
     setTimeout(() => { if (S && !gone) popup('VAI!', '#ffd23f'); }, 50);
-    tela = 'jogo'; pausado = false; overlay.replaceChildren(); overlay.classList.remove('on'); hud.classList.add('on'); palco.classList.add('jogando'); atualizaHud(); atualizaBanner(); ajusta(); ultimoTs = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(quadro);
+    trocarFaixa(`rush-${S.f.mundo.id}`); musicaVolta(); tela = 'jogo'; pausado = false; overlay.replaceChildren(); overlay.classList.remove('on'); hud.classList.add('on'); palco.classList.add('jogando'); atualizaHud(); atualizaBanner(); ajusta(); ultimoTs = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(quadro);
   }
   const prog = () => (S ? clamp(S.z / S.f.dist, 0, 1) : 0);
   function popup(txt, cor) { S.popups.push({ t: 0, txt, cor: cor || '#fff' }); if (S.popups.length > 4) S.popups.shift(); }
@@ -92,6 +99,11 @@ export function mount(host, opcoes = {}) {
       if (S.ima > 0 || l === e.pista) { S.estCol = Math.min(L.ESTRELAS_PERCURSO, S.estCol + 1); S.estSeguidas++; pontua(L.PONTOS.estrela); somEstrela(); popup('+★', '#ffd23f'); burst(10, '#ffd23f', { vel: 130, r: 2.6 }); e.pega = true; } else S.estSeguidas = 0;
     } else if (e.k === 'pu') {
       if (l === e.pista || S.ima > 0) { if (e.poder === 'escudo') S.escudo = true; else S[e.poder] = L.DURACAO_PODER[e.poder]; somPoder(); popup(L.NOME_PODER[e.poder], '#c8a2ff'); burst(16, COR_PODER[e.poder]); }
+    } else if (e.k === 'esp') {
+      if (l !== e.pista) return; e.pega = true; const info = L.ESPECIAIS[e.tipo];
+      if (e.tipo === 'rampa') { S.jumpT = 1.05; S.jumpDur = 1.05; S.altoEsc = 1.55; S.slideT = 0; pontua(info.pontos); somPulo(); popup(`rampa! +${info.pontos}`, '#ffd23f'); burst(14, '#ffd23f', { vel: 200 }); }
+      else if (e.tipo === 'arco') { pontua(info.pontos); const b = ['estrela', 'combo', 'turbo'][Math.floor(Math.random() * 3)]; if (b === 'estrela') { S.estCol = Math.min(L.ESTRELAS_PERCURSO, S.estCol + 1); popup('arco: +★', '#6ee7ff'); } else if (b === 'combo') { S.combo += 2; S.comboMax = Math.max(S.comboMax, S.combo); popup('arco: combo +2', '#6ee7ff'); } else { S.dobro = 6; popup('arco: turbo de pontos', '#6ee7ff'); } popup(`+${info.pontos}`, '#6ee7ff'); somPoder(); burst(22, '#6ee7ff', { vel: 220 }); }
+      else { pontua(info.pontos); const pw = L.PODERES[Math.floor(Math.random() * 4)]; if (pw === 'escudo') S.escudo = true; else S[pw] = L.DURACAO_PODER[pw]; popup(`case bônus +${info.pontos}`, '#ffd23f'); popup(L.NOME_PODER[pw], '#c8a2ff'); somPoder(); burst(22, '#ffd23f', { vel: 220, misto: true }); }
     } else if (e.k === 'gate') {
       if (l === e.q.certa) { S.certas++; S.combo++; S.comboMax = Math.max(S.comboMax, S.combo); const g = pontua(L.PONTOS.certa); S.flash = 0.45; S.flashCor = '#5dff9a'; somCerta(); burst(34, '#fff', { misto: true, vel: 260, r: 3.4, sobe: 140 }); popup(`+${g}`, '#5dff9a'); if (mult() > 1) popup(`combo x${mult()}`, '#ffd23f'); }
       else { S.erradas++; S.combo = 0; S.score = Math.max(0, S.score + L.PONTOS.erro); S.stun = 0.9; S.flash = 0.35; S.flashCor = '#ff9a3b'; somErro(); S.dica = { t: 2.6, txt: `era: ${textoOpcao(e.q.opts[e.q.certa])}` }; popup('quase! a certa tinha outra pista', '#ff9a3b'); }
@@ -110,7 +122,7 @@ export function mount(host, opcoes = {}) {
     const vel = f.vel * (S.lenta > 0 ? 0.6 : 1) * (S.stun > 0 ? 0.55 : 1) * (0.55 + 0.45 * S.entrada);
     S.z += vel * dt; S.score += vel * dt * 0.4 * L.PONTOS.porMetro * 0.25;
     S.laneX += (S.lane - S.laneX) * Math.min(1, dt * 14);
-    if (S.jumpT > 0) { S.jumpT = Math.max(0, S.jumpT - dt); S.y = Math.sin(Math.PI * (1 - S.jumpT / 0.75)); } else S.y = 0;
+    if (S.jumpT > 0) { S.jumpT = Math.max(0, S.jumpT - dt); S.y = Math.sin(Math.PI * (1 - S.jumpT / (S.jumpDur || 0.75))); } else { S.y = 0; S.jumpDur = 0.75; S.altoEsc = 1; }
     if (S.slideT > 0) S.slideT = Math.max(0, S.slideT - dt);
     while (S.idx < S.ev.length && S.ev[S.idx].d <= S.z) { resolve(S.ev[S.idx]); S.idx++; if (tela !== 'jogo') return; }
     if (S.z >= f.dist) acabar('completo');
@@ -124,15 +136,15 @@ export function mount(host, opcoes = {}) {
     if (e.k === 'obst') {
       const ok = [0, 1, 2].filter((p) => !e.lanes[p] || e.lanes[p] !== 'bloco'); const cur = e.lanes[S.lane];
       if (cur === 'bloco') S.lane = ok[0]; else if (cur === 'baixo' && e.d - S.z < 5 && S.jumpT <= 0) pula(); else if (cur === 'alto' && e.d - S.z < 5 && S.slideT <= 0) abaixa();
-    } else if (e.k === 'star' || e.k === 'pu') S.lane = e.pista;
+    } else if (e.k === 'star' || e.k === 'pu' || e.k === 'esp') S.lane = e.pista;
   }
-  const pula = () => { if (!S || tela !== 'jogo' || pausado) return; if (S.jumpT <= 0 && S.slideT <= 0.35) { S.jumpT = 0.75; S.slideT = 0; } };
-  const abaixa = () => { if (!S || tela !== 'jogo' || pausado) return; S.slideT = 0.65; if (S.jumpT > 0) S.jumpT = Math.min(S.jumpT, 0.15); };
-  const move = (d) => { if (!S || tela !== 'jogo' || pausado) return; S.lane = clamp(S.lane + d, 0, 2); };
+  const pula = () => { if (!S || tela !== 'jogo' || pausado) return; if (S.jumpT <= 0 && S.slideT <= 0.35) { S.jumpT = 0.75; S.slideT = 0; somPulo(); } };
+  const abaixa = () => { if (!S || tela !== 'jogo' || pausado) return; if (S.slideT <= 0.2) somSlide(); S.slideT = 0.65; if (S.jumpT > 0) S.jumpT = Math.min(S.jumpT, 0.15); };
+  const move = (d) => { if (!S || tela !== 'jogo' || pausado) return; const antes = S.lane; S.lane = clamp(S.lane + d, 0, 2); if (S.lane !== antes) somPista(S.lane); };
 
   /* ---------- fim ---------- */
   async function acabar(motivo) {
-    if (tela !== 'jogo') return; tela = 'fim'; S.fimMotivo = motivo; cancelAnimationFrame(raf); raf = 0; palco.classList.remove('jogando');
+    if (tela !== 'jogo') return; tela = 'fim'; S.fimMotivo = motivo; musicaPausa(); cancelAnimationFrame(raf); raf = 0; palco.classList.remove('jogando');
     const completo = motivo === 'completo'; const p = completo ? 1 : prog();
     const e = L.estrelasDaPartida(S.estCol, p); S.est = e;
     if (completo && !concluidas.includes(S.f.n)) concluidas = [...concluidas, S.f.n];
@@ -161,7 +173,7 @@ export function mount(host, opcoes = {}) {
       h('h2', {}, completo ? 'fase completa!' : 'quase lá!'), h('p', { class: 'rs-sub' }, `${L.mundoDe(n).nome} · fase ${n}${S.novoRecorde ? ' · novo recorde!' : ''}`),
       h('div', { class: 'rs-res' }, res('pontuação', Math.round(S.score)), res('estrelas coletadas', S.estCol), res('combo máximo', S.comboMax), res('progresso', `${Math.round(p * 100)}%`)),
       h('p', { class: 'rs-lin', 'data-k': 'estrelas' }, linhaEstrelas(S.est, parcial ? null : S.pago)), h('p', { class: 'rs-lin rs-giro', 'data-k': 'giro' }, linhaGiro(parcial ? null : S.giro)),
-      h('div', { class: 'rs-acoes' }, h('button', { type: 'button', class: 'rs-b rs-main', onclick: () => comecar(n) }, 'jogar novamente'), proxima ? h('button', { type: 'button', class: 'rs-b', onclick: () => comecar(n + 1) }, 'próxima fase') : null, h('button', { type: 'button', class: 'rs-b', onclick: () => menu() }, 'fases'))));
+      h('div', { class: 'rs-acoes' }, h('button', { type: 'button', class: 'rs-b rs-main', onclick: () => comecar(n) }, 'recomeçar'), proxima ? h('button', { type: 'button', class: 'rs-b', onclick: () => comecar(n + 1) }, 'próxima fase') : null, h('button', { type: 'button', class: 'rs-b', onclick: () => menu() }, 'fases'), h('button', { type: 'button', class: 'rs-b rs-sair', onclick: () => sair() }, 'sair'))));
     overlay.classList.add('on'); hud.classList.remove('on');
     if (completo && parcial) { const cf = h('div', { class: 'rs-confete', 'aria-hidden': 'true' }); for (let i = 0; i < 28; i++) cf.append(h('i', { style: `left:${Math.round(Math.random() * 100)}%;background:${CONFETE[i % CONFETE.length]};animation-delay:${(Math.random() * 0.8).toFixed(2)}s;animation-duration:${(1.6 + Math.random() * 1.4).toFixed(2)}s` })); overlay.append(cf); }
   }
@@ -169,7 +181,7 @@ export function mount(host, opcoes = {}) {
 
   /* ---------- menu ---------- */
   function menu() {
-    tela = 'menu'; S = null; cancelAnimationFrame(raf); raf = 0; palco.classList.remove('jogando'); hud.classList.remove('on'); banner.textContent = ''; banner.classList.remove('on'); poderes.replaceChildren(); aviso.classList.remove('on');
+    trocarFaixa('rush-cidade'); musicaVolta(); tela = 'menu'; S = null; cancelAnimationFrame(raf); raf = 0; palco.classList.remove('jogando'); hud.classList.remove('on'); banner.textContent = ''; banner.classList.remove('on'); poderes.replaceChildren(); aviso.classList.remove('on');
     const lib = liberadas(); const rec = recordes; const alvo = Math.min(L.NFASES, Math.max(1, lib)); const nEst = concluidas.length;
     const mundos = L.MUNDOS.map((m, w) => h('section', { class: `rs-mundo rs-m-${m.id}`, style: `--a:${m.ceu[0]};--b:${m.ceu[1]}` }, h('div', { class: 'rs-mundo-topo' }, h('span', { class: 'rs-mundo-n' }, String(w + 1)), h('div', {}, h('h3', {}, m.nome), h('small', {}, m.tema))),
       h('div', { class: 'rs-fases' }, [1, 2, 3].map((k) => { const n = w * 3 + k; const aberta = n <= lib; return h('button', { type: 'button', class: `rs-fase${concluidas.includes(n) ? ' ok' : ''}${aberta ? '' : ' trav'}${n === alvo ? ' alvo' : ''}`, disabled: !aberta, 'aria-label': `fase ${n}${aberta ? '' : ' (trancada)'}`, 'data-fase': n, onclick: () => comecar(n) }, h('b', {}, String(n)), h('small', {}, concluidas.includes(n) ? `✓ ${rec[n] || ''}` : aberta ? 'jogar' : '🔒')); }))));
@@ -183,12 +195,13 @@ export function mount(host, opcoes = {}) {
     overlay.classList.add('on'); ajusta();
   }
 
+  const sair = () => { try { location.hash = '#/jogos'; } catch { /* sem endereço */ } };
   /* ---------- pausa ---------- */
   function pausar() {
-    if (tela !== 'jogo' || pausado) return; pausado = true; cancelAnimationFrame(raf); raf = 0; bPausa.textContent = '▶'; bPausa.setAttribute('aria-label', 'continuar');
-    aviso.replaceChildren(h('div', { class: 'rs-pausa-card' }, h('h3', {}, 'pausa'), h('button', { type: 'button', class: 'rs-b rs-main', onclick: () => retomar() }, 'continuar'), h('button', { type: 'button', class: 'rs-b', onclick: () => comecar(S.f.n) }, 'recomeçar'), h('button', { type: 'button', class: 'rs-b', onclick: () => menu() }, 'fases'))); aviso.classList.add('on');
+    if (tela !== 'jogo' || pausado) return; pausado = true; musicaPausa(); cancelAnimationFrame(raf); raf = 0; bPausa.textContent = '▶'; bPausa.setAttribute('aria-label', 'continuar');
+    aviso.replaceChildren(h('div', { class: 'rs-pausa-card' }, h('h3', {}, 'pausa'), h('button', { type: 'button', class: 'rs-b rs-main', onclick: () => retomar() }, 'continuar'), h('button', { type: 'button', class: 'rs-b', onclick: () => comecar(S.f.n) }, 'recomeçar'), h('button', { type: 'button', class: 'rs-b', onclick: () => menu() }, 'fases'), h('button', { type: 'button', class: 'rs-b rs-sair', onclick: () => sair() }, 'sair'))); aviso.classList.add('on');
   }
-  function retomar() { if (tela !== 'jogo' || !pausado) return; pausado = false; bPausa.textContent = '❚❚'; bPausa.setAttribute('aria-label', 'pausar'); aviso.classList.remove('on'); aviso.replaceChildren(); ultimoTs = 0; raf = requestAnimationFrame(quadro); }
+  function retomar() { if (tela !== 'jogo' || !pausado) return; pausado = false; musicaVolta(); bPausa.textContent = '❚❚'; bPausa.setAttribute('aria-label', 'pausar'); aviso.classList.remove('on'); aviso.replaceChildren(); ultimoTs = 0; raf = requestAnimationFrame(quadro); }
   const alternaPausa = () => (pausado ? retomar() : pausar());
 
   /* ---------- HUD ---------- */
@@ -267,7 +280,18 @@ export function mount(host, opcoes = {}) {
     ctx.globalAlpha = 1;
   }
   function caixaRound(x, y, w, hh, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + hh, r); ctx.arcTo(x + w, y + hh, x, y + hh, r); ctx.arcTo(x, y + hh, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
-  function obstaculo(kind, tipo, x, y, s) { // y = chão; s = largura de uma pista nessa distância
+  // [arte, peso]: comuns aparecem mais; buraco e pneus (raros) menos. Alturas em "pistas" (1 = largura de uma pista).
+  const SPR_OBST = { baixo: ['barreira', 'caixas', 'grade', 'barreira', 'caixas', 'grade', 'buraco', 'pneus'], alto: ['portico'], bloco: ['caixasom', 'cones', 'muro', 'caixasom', 'cones', 'muro'] };
+  const ALT_OBST = { barreira: 0.62, caixas: 0.85, grade: 0.5, buraco: 0.36, pneus: 0.72, portico: 0.78, caixasom: 0.95, cones: 0.52, muro: 0.62, rampa: 0.55, arco: 0.9, case: 0.5 };
+  function desenhaArte(nome, x, y, s, glow) {
+    const im = spr(`obst-${nome}`); if (!pronta(im)) return false; let hh = s * ALT_OBST[nome]; let ww = hh * (im.naturalWidth / im.naturalHeight); if (ww > s * 1.08) { ww = s * 1.08; hh = ww * (im.naturalHeight / im.naturalWidth); }
+    ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.32)'; ctx.beginPath(); ctx.ellipse(x, y, ww * 0.46, s * 0.07, 0, 0, 6.3); ctx.fill();
+    if (glow) { ctx.shadowColor = glow; ctx.shadowBlur = s * (0.22 + 0.1 * Math.sin((S ? S.tempo : 0) * 8)); }
+    ctx.drawImage(im, x - ww / 2, y - hh + s * 0.03, ww, hh); ctx.restore(); return true;
+  }
+  function obstaculoArte(tipo, x, y, s, v) { const lista = SPR_OBST[tipo]; return desenhaArte(lista[Math.abs(v) % lista.length], x, y, s); }
+  function obstaculo(kind, tipo, x, y, s, v = 0) { // y = chão; s = largura de uma pista nessa distância
+    if (obstaculoArte(tipo, x, y, s, v)) return;
     ctx.save(); ctx.lineWidth = Math.max(1.5, s * 0.03); ctx.strokeStyle = 'rgba(0,0,0,.55)';
     ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(x, y, s * 0.36, s * 0.07, 0, 0, 6.3); ctx.fill();
     if (tipo === 'baixo') {
@@ -320,13 +344,13 @@ export function mount(host, opcoes = {}) {
     }
   }
   function paul(g) {
-    const qz = 1; const x = px(S.laneX, qz, g); const alturaPaul = Math.min(H * 0.3, g.ls * 1.05); const salto = S.y * alturaPaul * 0.62;
-    const im = paulImg(S.stun > 0 ? 'duvida' : S.combo >= 3 ? 'festa' : 'celular'); const base = g.base - salto; const ratio = pronta(im) ? im.naturalWidth / im.naturalHeight : 0.8;
-    const escY = S.slideT > 0 ? 0.55 : 1; const hh = alturaPaul * escY; const ww = alturaPaul * ratio * (S.slideT > 0 ? 1.1 : 1);
+    const qz = 1; const x = px(S.laneX, qz, g); const alturaPaul = Math.min(H * 0.3, g.ls * 1.05); const salto = S.y * alturaPaul * 0.62 * (S.altoEsc || 1);
+    const costas = pronta(spr('paul-costas')) ? spr('paul-costas') : paulImg('celular'); const im = S.slideT > 0 && pronta(spr('paul-agachado')) ? spr('paul-agachado') : S.jumpT > 0 && pronta(spr('paul-pulando')) ? spr('paul-pulando') : costas;; const base = g.base - salto; const ratio = pronta(im) ? im.naturalWidth / im.naturalHeight : 0.8; // correndo: de costas (a Bea mandou a folha do Paul)
+    const agach = im === spr('paul-agachado'); const escY = agach ? 0.7 : 1; const hh = alturaPaul * escY; const ww = hh * ratio;
     ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x, g.base + 4, ww * 0.38 * (1 - S.y * 0.35), alturaPaul * 0.06, 0, 0, 6.3); ctx.fill();
     const lp = Math.round(S.laneX); const brilho = ctx.createRadialGradient(x, g.base + 2, 2, x, g.base + 2, ww * 0.7); brilho.addColorStop(0, COR_PISTA[lp] + 'aa'); brilho.addColorStop(1, COR_PISTA[lp] + '00'); ctx.fillStyle = brilho; ctx.beginPath(); ctx.ellipse(x, g.base + 2, ww * 0.7, alturaPaul * 0.14, 0, 0, 6.3); ctx.fill();
     if (S.combo >= 3) { const f = ctx.createRadialGradient(x, base - hh * 0.5, 4, x, base - hh * 0.5, hh * 0.85); f.addColorStop(0, 'rgba(255,190,60,.55)'); f.addColorStop(1, 'rgba(255,90,30,0)'); ctx.fillStyle = f; ctx.beginPath(); ctx.arc(x, base - hh * 0.5, hh * 0.85, 0, 6.3); ctx.fill(); }
-    const bob = S.jumpT > 0 || S.slideT > 0 ? 0 : Math.sin(S.tempo * 16) * alturaPaul * 0.025; ctx.translate(x, base + bob); ctx.rotate(clamp((S.lane - S.laneX) * 0.22, -0.3, 0.3) + (S.slideT > 0 ? -0.15 : 0));
+    const bob = S.jumpT > 0 || S.slideT > 0 ? 0 : Math.sin(S.tempo * 16) * alturaPaul * 0.025; ctx.translate(x, base + bob); ctx.rotate(clamp((S.lane - S.laneX) * 0.22, -0.3, 0.3));
     if (S.stun > 0 && Math.floor(S.tempo * 18) % 2) ctx.globalAlpha = 0.5;
     if (pronta(im)) ctx.drawImage(im, -ww / 2, -hh, ww, hh); else { ctx.fillStyle = '#d62839'; ctx.fillRect(-ww / 2, -hh, ww, hh); }
     if (S.escudo) { ctx.globalAlpha = 0.6; ctx.strokeStyle = '#6ee7ff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, -hh / 2, hh * 0.62, 0, 6.3); ctx.stroke(); }
@@ -340,8 +364,9 @@ export function mount(host, opcoes = {}) {
     const vis = []; for (let i = Math.max(0, S.idx - 2); i < S.ev.length; i++) { const e = S.ev[i]; const d = e.d - S.z; if (d > HOR) break; if (d < -3) continue; vis.push([e, d]); }
     for (let i = vis.length - 1; i >= 0; i--) {
       const [e, d] = vis[i]; const { q, y } = proj(d, g); const s = g.ls * q;
-      if (e.k === 'obst') e.lanes.forEach((t, l) => { if (t) obstaculo(m[t], t, px(l, q, g), y, s); });
+      if (e.k === 'obst') e.lanes.forEach((t, l) => { if (t) obstaculo(m[t], t, px(l, q, g), y, s, Math.floor(e.d / 3) + l); });
       else if (e.k === 'star' && !e.pega) estrela(px(e.pista, q, g), y - s * 0.4 - (S.ima > 0 && d < 30 ? 0 : 0), s * 0.22);
+      else if (e.k === 'esp' && !e.pega) desenhaArte(e.tipo === 'bonus' ? 'case' : e.tipo, px(e.pista, q, g), y, s, e.tipo === 'rampa' ? null : e.tipo === 'arco' ? '#6ee7ff' : '#ffd23f');
       else if (e.k === 'pu' && !(d < 0.3 && Math.round(S.laneX) === e.pista)) poder(e.poder, px(e.pista, q, g), y - s * 0.4, s * 0.24);
       else if (e.k === 'gate') portal(e, d, g, d < 0);
     }
@@ -358,11 +383,12 @@ export function mount(host, opcoes = {}) {
   }
 
   ajusta(); menu();
+  OBST_ARTES.forEach((n) => spr(`obst-${n}`)); ['paul-pulando', 'paul-agachado', 'paul-costas'].forEach(spr); ['celular', 'festa', 'duvida'].forEach(paulImg);
   const api = {
     inProgress: () => tela === 'jogo' && !!S && prog() > 0.05,
     restart: () => { if (S && tela !== 'menu') comecar(S.f.n); else menu(); },
     pause: () => pausar(), resume: () => retomar(),
-    destroy() { gone = true; cancelAnimationFrame(raf); raf = 0; window.removeEventListener('keydown', tecla); window.removeEventListener('resize', ajusta); if (ro) ro.disconnect(); },
+    destroy() { gone = true; trocarFaixa(null); musicaVolta(); cancelAnimationFrame(raf); raf = 0; window.removeEventListener('keydown', tecla); window.removeEventListener('resize', ajusta); if (ro) ro.disconnect(); },
     /* ganchos de teste (só leitura/atalho; o jogo normal não usa) */
     _estado: () => (S ? { tela, z: S.z, dist: S.f.dist, score: S.score, estCol: S.estCol, combo: S.combo, comboMax: S.comboMax, vidas: S.vidas, certas: S.certas, erradas: S.erradas, escudo: S.escudo, idx: S.idx, motivo: S.fimMotivo, lane: S.lane, est: S.est, pago: S.pago, giro: S.giro } : { tela }),
     _bot: (v) => { bot = !!v; }, _acelera: (k) => { acel = Math.max(1, Math.min(8, k || 1)); }, _comecar: (n) => comecar(n),

@@ -1,5 +1,5 @@
 // Service worker: cacheia só o "casco" do app (código + marca). Nenhum dado do usuário passa por aqui.
-const VERSION = 'beaterista-v810';
+const VERSION = 'beaterista-v811';
 const SHELL = [
   'js/paulta/livre.js', 'js/dicas-aluno.js', 'js/boas-vindas.js', 'js/inicio-perfil.js', 'js/figurinhas/passe-card.js', 'assets/velha/baquetas.webp', 'assets/velha/palheta.webp', 'js/icone-paul.js', 'js/palavras-bloqueadas.js',
   'js/paulta/mapa.js',
@@ -71,6 +71,21 @@ const EXTRA = [
   'assets/jogos/icones/beat-hero.webp',
   'assets/jogos/icones/genius.svg',
   'assets/jogos/icones/paulrush.svg',
+  'assets/jogos/rush/obst-barreira.webp',
+  'assets/jogos/rush/obst-caixas.webp',
+  'assets/jogos/rush/obst-caixasom.webp',
+  'assets/jogos/rush/obst-cones.webp',
+  'assets/jogos/rush/obst-portico.webp',
+  'assets/jogos/rush/obst-rampa.webp',
+  'assets/jogos/rush/obst-buraco.webp',
+  'assets/jogos/rush/obst-arco.webp',
+  'assets/jogos/rush/obst-grade.webp',
+  'assets/jogos/rush/obst-case.webp',
+  'assets/jogos/rush/obst-muro.webp',
+  'assets/jogos/rush/obst-pneus.webp',
+  'assets/jogos/rush/paul-pulando.webp',
+  'assets/jogos/rush/paul-agachado.webp',
+  'assets/jogos/rush/paul-costas.webp',
   'assets/previa/ranking-2.webp',
   'assets/previa/ranking-1.webp',
   'assets/previa/album-2.webp',

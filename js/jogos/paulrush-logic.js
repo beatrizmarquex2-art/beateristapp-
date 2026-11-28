@@ -10,6 +10,7 @@ export const LIMITE_ESTRELAS_DIA = 100; // vale no mesmo contador dos jogos de m
 export const GIROS_DIA = 5;
 export const VIDAS = { vidas: 3, uma: 1 }; // modos: 3 vidas ou uma só
 export const PODERES = ['ima', 'escudo', 'lenta', 'dobro'];
+export const ESPECIAIS = { rampa: { nome: 'rampa', pontos: 50, rara: 'rara' }, arco: { nome: 'arco musical', pontos: 100, rara: 'exclusiva' }, bonus: { nome: 'case bônus', pontos: 150, rara: 'exclusiva' } };
 export const NOME_PODER = { ima: 'ímã de estrelas', escudo: 'escudo', lenta: 'câmera lenta', dobro: 'pontos em dobro' };
 export const DURACAO_PODER = { ima: 8, lenta: 6, dobro: 8 }; // segundos (o escudo dura até levar uma batida)
 
@@ -106,7 +107,7 @@ export function percurso(n, rnd = Math.random) {
   const f = fase(n); const ev = []; const D = f.dist; let ultimo;
   const gates = [];
   for (let i = 0; i < f.desafios; i++) { const d = Math.round(D * (0.16 + 0.78 * (i / Math.max(1, f.desafios - 1)))); gates.push(d); const q = desafio(n, rnd, ultimo); ultimo = q.tipo; ev.push({ d, k: 'gate', q }); }
-  const livre = (d, margemAntes = 30, margemDepois = 14) => gates.every((g) => d < g - margemAntes || d > g + margemDepois);
+  const livre = (d, margemAntes = 60, margemDepois = 24) => gates.every((g) => d < g - margemAntes || d > g + margemDepois);
   const linhas = [];
   for (let d = 26; d < D - 20; d += f.espacoObst + Math.floor(rnd() * 8)) {
     if (!livre(d)) continue;
@@ -115,13 +116,15 @@ export function percurso(n, rnd = Math.random) {
     if (lanes.every((x) => x === 'bloco')) lanes[0] = null;
     ev.push({ d, k: 'obst', lanes }); linhas.push(d);
   }
-  const vagos = []; for (let i = 0; i + 1 < linhas.length; i++) { const meio = Math.round((linhas[i] + linhas[i + 1]) / 2); if (livre(meio, 22, 10)) vagos.push(meio); }
-  const escolha = sorteia(vagos, Math.min(vagos.length, ESTRELAS_PERCURSO + 4), rnd).sort((a, b) => a - b);
-  const estrelas = escolha.slice(0, ESTRELAS_PERCURSO); const pus = escolha.slice(ESTRELAS_PERCURSO, ESTRELAS_PERCURSO + 4);
-  estrelas.forEach((d) => ev.push({ d, k: 'star', pista: Math.floor(rnd() * 3) }));
-  // se faltou espaço pra 8 estrelas, completa em fila (estrelas em linha numa pista livre de obstáculos)
-  let extra = 0; while (ev.filter((e) => e.k === 'star').length < ESTRELAS_PERCURSO && extra < 60) { const d = 30 + Math.floor(rnd() * (D - 60)); extra++; if (livre(d, 22, 10) && !ev.some((e) => Math.abs(e.d - d) < 6)) ev.push({ d, k: 'star', pista: Math.floor(rnd() * 3) }); }
-  pus.forEach((d, i) => ev.push({ d: d + 3, k: 'pu', pista: Math.floor(rnd() * 3), poder: PODERES[(i + Math.floor(rnd() * 4)) % 4] }));
+  // espaços livres entre as fileiras de obstáculos (1/3, meio e 2/3), longe das perguntas
+  const cand = []; for (let i = 0; i + 1 < linhas.length; i++) for (const f of [0.33, 0.5, 0.67]) { const d = Math.round(linhas[i] + (linhas[i + 1] - linhas[i]) * f); if (livre(d, 40, 16)) cand.push(d); }
+  const usados = []; const pega = () => { for (const d of embaralha(cand, rnd)) if (usados.every((u) => Math.abs(u - d) >= 7)) { usados.push(d); return d; } return null; };
+  const esp = (tipo) => { const d = pega(); if (d != null) ev.push({ d, k: 'esp', tipo, pista: Math.floor(rnd() * 3) }); };
+  esp('arco'); if (f.n >= 2) esp('bonus'); for (let i = 0; i < 1 + Math.floor((f.n - 1) / 4); i++) esp('rampa');
+  for (let i = 0; i < ESTRELAS_PERCURSO; i++) { const d = pega(); if (d != null) ev.push({ d, k: 'star', pista: Math.floor(rnd() * 3) }); }
+  // se faltou espaço pra 8 estrelas, completa em qualquer ponto livre (sem colar em outro evento)
+  let extra = 0; while (ev.filter((e) => e.k === 'star').length < ESTRELAS_PERCURSO && extra < 200) { const d = 30 + Math.floor(rnd() * (D - 60)); extra++; if (livre(d, 40, 16) && !ev.some((e) => Math.abs(e.d - d) < 5)) ev.push({ d, k: 'star', pista: Math.floor(rnd() * 3) }); }
+  for (let i = 0; i < 3; i++) { const d = pega(); if (d != null) ev.push({ d, k: 'pu', pista: Math.floor(rnd() * 3), poder: PODERES[(i + Math.floor(rnd() * 4)) % 4] }); }
   ev.sort((a, b) => a.d - b.d);
   return { fase: f, eventos: ev };
 }

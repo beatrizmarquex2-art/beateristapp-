@@ -39,7 +39,7 @@ await page.waitForFunction(() => document.querySelector('.jg-rush').__rush._esta
 e = await R(); check('giro especial entregue (1)', e.giro && e.giro.ganha === true, JSON.stringify(e.giro));
 check('estrelas valeram (com código)', e.pago && e.pago.ganhou === e.est.total, JSON.stringify(e.pago));
 await page.screenshot({ path: SH('paulrush-fim') });
-check('tela de fim: pontuação, estrelas, combo, jogar de novo', (await page.locator('.rs-r').count()) === 4 && (await page.locator('.rs-b', { hasText: 'jogar novamente' }).count()) === 1);
+check('tela de fim: pontuação, estrelas, combo, recomeçar e sair', (await page.locator('.rs-r').count()) === 4 && (await page.locator('.rs-b', { hasText: 'recomeçar' }).count()) === 1 && (await page.locator('.rs-b.rs-sair').count()) === 1);
 check('giro aparece como pacote épico no álbum do aluno', await page.evaluate(async () => { const R = await import('./js/figurinhas/rewards.js'); return Object.keys(R.stateOf().packs || R.stateOf().pacotes || {}).concat(JSON.stringify(R.stateOf()).match(/epico:rush[0-9n]+/g) || []).some((k) => /epico:rush/.test(k)); }));
 // fase 2 abriu
 await page.click('.rs-b:has-text("fases")'); await sleep(300);
@@ -51,5 +51,8 @@ await page.waitForFunction(() => document.querySelector('.jg-rush').__rush._esta
 e = await R(); check('modo 1 vida: bateu e acabou antes do fim', e.motivo === 'bateu' && e.vidas <= 0, JSON.stringify(e));
 await page.waitForFunction(() => document.querySelector('.jg-rush').__rush._estado().giro, null, { timeout: 8000 });
 e = await R(); check('bateu antes da metade: sem giro novo', e.giro && e.giro.ganha === false && e.giro.motivo === 'progresso', JSON.stringify(e.giro));
+check('fim por batida também tem recomeçar e sair', (await page.locator('.rs-b', { hasText: 'recomeçar' }).count()) === 1 && (await page.locator('.rs-b.rs-sair').count()) === 1);
+check('artes da Bea carregadas (obstáculos e poses do Paul)', await page.evaluate(async () => { const ok = async (u) => { const r = await fetch(u); return r.ok; }; const n = ['barreira', 'caixas', 'caixasom', 'cones', 'portico', 'rampa', 'buraco', 'arco', 'grade', 'case', 'muro', 'pneus'].map((x) => `obst-${x}`).concat(['paul-pulando', 'paul-agachado', 'paul-costas']); return (await Promise.all(n.map((x) => ok(`assets/jogos/rush/${x}.webp`)))).every(Boolean); }));
+await page.click('.rs-b.rs-sair'); await sleep(400); check('sair volta pra lista de jogos', /#\/jogos$/.test(await page.evaluate(() => location.hash)), await page.evaluate(() => location.hash));
 check('sem erros de JS', errs.length === 0, errs.join(' | '));
 await browser.close(); srv.close(); process.exit(done() ? 1 : 0);
