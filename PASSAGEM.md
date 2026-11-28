@@ -1343,3 +1343,9 @@ No ar em jogos.beaterista.com.br: aba Estudos, Tocar com 4 instrumentos, figuras
 - **Ranking** (já no código, NÃO publicado): `assets/ranking/` medalha-ouro/prata/bronze, coroa (sobre o 1º), taça (quadro vazio), selo-top10 (lista do 4º ao 10º). Os SVGs antigos `podio-*.svg` foram removidos.
 - **Folha de 16 ícones (Beat Hero / Detetive)**, fatiada em `assets/hero/*.webp` (256 px, sem fundo, ainda NÃO usados no app): paul-detetive, lupa, quadro-pistas, carta, nota-semibreve, nota-minima, nota-seminima, nota-colcheia, paul-danca, seta-cima/esq/dir/baixo, combo, caixa-som, pegadas. Ideias: setas e combo no Beat Hero; detetive, lupa, quadro e carta no Detetive Note; notinhas no Figurix/Uno.
 - **Eco do Paul bateria**: ao tocar cada peça aparece um aro dourado + o nome da peça (`.gn-halo`).
+
+## Lojinha: aba Prêmios, sem depoimentos, colorir novo (28/nov/2026, só na branch até a Bea dar o ok)
+- "Seus prêmios do passe" saiu do topo e virou a **3ª aba** (Comece por aqui · Robôterista Ensina · **Prêmios**), só pra quem tem o passe (`js/views/lojinha-vitrine.js`, `painelPrem`).
+- Dentro dela **só wallpapers (12), planners (9) e 9 imagens de colorir novas** (`COLORIR_NOVAS` em `js/premios-config.js`, arquivos que já estavam em `assets/premios/colorir/`: 35, 36, 38, 39, 40, 41, 42, 43, 47). Saíram: banners, PDF antigo de 3 folhas e as 3 figurinhas exclusivas (**não são mais entregues** por essa tela).
+- **Aba "depoimentos" removida** da Lojinha dos alunos (`js/aluno.js`); `js/views/lojinha-prova.js` ficou sem uso. As imagens de quadrinhos de cachorro que a Bea mandou por engano foram descartadas.
+- Teste: `tests/e2e/lojinha-premios.mjs` atualizado.

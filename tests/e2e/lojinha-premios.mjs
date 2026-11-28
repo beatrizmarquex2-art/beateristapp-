@@ -10,16 +10,16 @@ async function abrir(codigo, hash) {
 }
 { // quem comprou (tem código)
   const { browser, page, errs } = await abrir(true, 'lojinha');
-  check('com o passe: aparece "Seus prêmios do passe" e some o Passe à venda', (await page.locator('#lj-premios').count()) === 1 && (await page.locator('#lj-passe').count()) === 0);
-  check('12 wallpapers, 7 banners, 9 planners e as folhas de colorir estão lá', (await page.locator('#lj-premios .pm-w:not(.pm-p)').count()) === 12 && (await page.locator('#lj-premios .pm-b').count()) === 7 && (await page.locator('#lj-premios .pm-p').count()) === 9 && (await page.locator('#lj-premios .pm-item').count()) === 1);
-  check('todos os arquivos de prêmio existem (nenhum 404)', await page.evaluate(async () => { const m = await import('/js/premios-config.js'); const l = [...[...m.WALLPAPERS, ...m.BANNERS, ...m.PLANNERS].flatMap((w) => [w.arquivo, w.mini]), m.COLORIR.arquivo, m.COLORIR.mini, ...m.FIGURINHAS.codigos.map((c) => `assets/figurinhas/mini/${c}.webp`)]; const r = await Promise.all(l.map((u) => fetch(u, { method: 'HEAD' }).then((x) => x.ok))); return r.every(Boolean); }));
+  check('com o passe: aparece "Seus bônus do passe" e some o Passe à venda', (await page.locator('#lj-premios').count()) === 1 && (await page.locator('#lj-passe').count()) === 0);
+  check('só wallpapers (12), planners (9) e as 9 imagens novas de colorir; sem banners nem figurinhas; tudo na aba Prêmios', (await page.locator('#lj-premios .pm-w:not(.pm-p):not(.pm-c)').count()) === 12 && (await page.locator('#lj-premios .pm-b').count()) === 0 && (await page.locator('#lj-premios .pm-p').count()) === 9 && (await page.locator('#lj-premios .pm-c').count()) === 9 && (await page.locator('#lj-premios .pm-figs').count()) === 0 && (await page.locator('#lj-aba-premios #lj-premios').count()) === 1 && (await page.locator('.ljv-aba[data-aba="premios"]').count()) === 1);
+  check('todos os arquivos de prêmio existem (nenhum 404)', await page.evaluate(async () => { const m = await import('/js/premios-config.js'); const l = [...[...m.WALLPAPERS, ...m.COLORIR_NOVAS, ...m.PLANNERS].flatMap((w) => [w.arquivo, w.mini]),  m.COLORIR.mini, ...m.FIGURINHAS.codigos.map((c) => `assets/figurinhas/mini/${c}.webp`)]; const r = await Promise.all(l.map((u) => fetch(u, { method: 'HEAD' }).then((x) => x.ok))); return r.every(Boolean); }));
   check('o banner de oferta do acesso anual não aparece pra quem já tem o passe', (await page.locator('.ljv-banner[data-id="anual"]').count()) === 0);
   await sleep(800);
   const g = await page.evaluate(async () => { const R = await import('/js/figurinhas/rewards.js'); return R.stateOf().granted; });
-  check('as 3 figurinhas exclusivas foram entregues no baú (uma vez só)', g.filter((id) => id.startsWith('dado:') && id.endsWith(':passe')).length === 1, g.join('|'));
+  check('as 3 figurinhas exclusivas NÃO são mais entregues por aqui (saíram da aba)', g.filter((id) => id.startsWith('dado:') && id.endsWith(':passe')).length === 0, g.join('|'));
   await page.reload(); await sleep(2200);
   const g2 = await page.evaluate(async () => { const R = await import('/js/figurinhas/rewards.js'); return R.stateOf().granted.filter((id) => id.endsWith(':passe')).length; });
-  check('abrir de novo não entrega em dobro', g2 === 1, String(g2));
+  check('abrir de novo continua sem entregar nada', g2 === 0, String(g2));
   check('as 48 folhas de colorir da semana existem (nenhum 404)', await page.evaluate(async () => { const m = await import('/js/premios-config.js'); const r = await Promise.all(m.COLORIR_PAGINAS.flatMap((c) => [c.arquivo, c.mini]).map((u) => fetch(u, { method: 'HEAD' }).then((x) => x.ok))); return m.COLORIR_PAGINAS.length === 48 && r.every(Boolean); }));
   await page.evaluate(async () => { const S = await import('/js/store.js'); const D = await import('/js/figurinhas/dono.js'); const L = await import('/js/figurinhas/album-logic.js'); await S.upsert('figurinhas', D.albumId(), { ...L.emptyState(), ...D.albumDados(), sem: { ult: '2026-11-20', seq: 3, ciclo: 2 } }); });
   await page.goto(`${url}/aluno.html#/album/Pacotes`); await sleep(2200);
