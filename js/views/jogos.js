@@ -114,9 +114,8 @@ const SECTIONS = [
     [...inner('fantasma'), undefined, 'bea'],
   ]],
   ['Ouvido e escalas', [
-    // em obras: aparecem SÓ no app da Bea ('bea') até ela testar. Pra liberar pros alunos, tirar o `, undefined, 'bea'`.
-    [...inner('mundo-ouvido'), undefined, 'bea'], // a aulinha, 3ª ou 5ª?, Que acorde é? e Maior ou menor? moram DENTRO dele (js/jogos/mundo-ouvido.js); as rotas de cada um continuam
-    [...inner('escala'), undefined, 'bea'],
+    inner('mundo-ouvido'), // a aulinha, 3ª ou 5ª?, Que acorde é? e Maior ou menor? moram DENTRO dele (js/jogos/mundo-ouvido.js); as rotas de cada um continuam
+    inner('escala'),
   ]],
   ['Leitura musical', [
     link('#/paulta', 'PauLta', '@paulta.webp', 'leitura musical: bateria, clave de sol e de fá'),
