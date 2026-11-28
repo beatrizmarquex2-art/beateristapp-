@@ -11,6 +11,7 @@ import { soundOn, setSound } from '../jogos/base.js';
 import { silence } from '../audio.js';
 import { salaAtual, esquecerSala, PAUSA_TIPOS, PAUSA_RESP } from '../jogos/online.js';
 import { abrirPerfil } from '../jogos/perfil-sala.js';
+import { montarFalas } from '../jogos/falas-sala.js';
 import * as CODE from '../codigo.js';
 import { listaCurta } from '../lista-curta.js';
 import * as cartas from '../jogos/cartas.js';
@@ -20,6 +21,7 @@ import * as bingo from '../jogos/bingo.js';
 import * as cara from '../jogos/cara.js';
 import * as quebra from '../jogos/quebra.js';
 import * as genius from '../jogos/genius.js';
+import * as paulrush from '../jogos/paulrush.js';
 import * as treino from '../jogos/treino-livre.js';
 import * as stop from '../jogos/stop.js';
 import * as toca from '../jogos/toca.js';
@@ -56,6 +58,7 @@ const GAMES = [
   ['detetive', 'Detetive Note', 'eco.svg', detetive, 'escute e monte o ritmo · comida, parque, corpo, animal'],
   ['figurix', 'Figurix', 'figuras.svg', figurix, 'figuras rítmicas em 12 fases'],
   ['rudimentos', 'Rudimentix', 'taiko.svg', rudimentos, 'toque os padrões das mãos: E e D · 11 fases'],
+  ['paulrush', 'Paul Rush', 'paulrush.svg', paulrush, 'corra em 3 pistas, desvie e escolha a resposta musical certa · 12 fases'],
   ['genius', 'Eco do Paul', 'genius.svg', genius, 'o Paul toca, você repete · cada rodada ganha 1 nota · xilofone, piano, bateria e violão'],
   ['treino', 'Treino livre', 'treino.svg', treino, 'jogue à vontade os jogos da Fuga e do Figurix · sem trilha e sem estrela'],
   ['copia', 'Copia Aí', 'copia.svg', copia, 'o Paul toca, você copia · a melodia cresce'],
@@ -80,7 +83,7 @@ const GAMES = [
 ];
 const BY = Object.fromEntries(GAMES.map((g) => [g[0], g]));
 // jogos abertos: abrem direto no jogo, sem escolher modo e sem Modo Aventura (pra ninguém, nem na Bea)
-const SEM_AVENTURA = new Set(['genius', 'treino', 'aula-ouvido', 'terca', 'acorde-ouvido', 'maior-menor', 'escala', 'paulbox', 'copia', 'paultavivo', 'groove', 'fantasma', 'toca', 'detetive', 'figurix', 'rudimentos', 'memart', 'quizuno', 'cartas', 'un', 'bingo', 'velha', 'quebra', 'cara', 'stop']);
+const SEM_AVENTURA = new Set(['paulrush', 'genius', 'treino', 'aula-ouvido', 'terca', 'acorde-ouvido', 'maior-menor', 'escala', 'paulbox', 'copia', 'paultavivo', 'groove', 'fantasma', 'toca', 'detetive', 'figurix', 'rudimentos', 'memart', 'quizuno', 'cartas', 'un', 'bingo', 'velha', 'quebra', 'cara', 'stop']);
 const inner = (id) => [id, BY[id][1], BY[id][2], BY[id][3], BY[id][4]];
 // Tudo que é jogo mora aqui. Quem tem módulo próprio abre dentro desta tela (#/jogos/<id>); o resto leva à sua tela e volta pra cá.
 const link = (href, title, img, sub, only) => [href, title, img, null, sub, href, only];
@@ -93,14 +96,16 @@ const SECTIONS = [
     inner('detetive'),
     inner('figurix'),
     inner('rudimentos'),
+    [...inner('paulrush'), undefined, 'bea'], // NOVO (28/nov/2026): só no app da Bea até ela mandar publicar; pra liberar pros alunos, tirar o `, undefined, 'bea'`
     inner('genius'),
     inner('treino'),
     inner('paulbox'), // brinquedo livre (sem código, sem estrela): monta a banda tocando nos Pauls
   ]],
   ['Tocar de verdade', [
     // os 4 jogos de tocar de verdade ainda estão em obras: aparecem SÓ no app da Bea ('bea'). Pra liberar pros alunos, tirar o `, undefined, 'bea'`.
-    [...inner('copia'), undefined, 'bea'],
-    [...inner('paultavivo'), undefined, 'bea'],
+    // Copia Aí e pauLta ao Vivo ESCONDIDOS (pedido da Bea em 28/nov/2026): código e rotas #/jogos/copia e #/jogos/paultavivo continuam; pra voltar, descomentar as 2 linhas:
+    // [...inner('copia'), undefined, 'bea'],
+    // [...inner('paultavivo'), undefined, 'bea'],
     [...inner('groove'), undefined, 'bea'],
     [...inner('fantasma'), undefined, 'bea'],
   ]],
@@ -132,7 +137,7 @@ const savePrefs = (p) => store.upsert('setting', PK, p);
 const change = (next, msg) => { const prev = prefs(); savePrefs(next); toast(msg, { action: 'desfazer', onAction: () => savePrefs(prev), ms: 5000 }); };
 const keyOf = (x) => x[5] || `#/jogos/${x[0]}`;
 // fundo escuro: alguns jogos (de palco/noite) e, na Bea, todos
-const DARK = new Set(['cara', 'quebra', 'genius', 'treino']);
+const DARK = new Set(['cara', 'quebra', 'genius', 'treino', 'paulrush']);
 const darkOn = (id) => document.documentElement.dataset.space === 'bea' || (id && DARK.has(id));
 
 /** Atalho no topo da tela de Jogos: digite o código da sala (5 letras = jogo de 2 celulares; 6 = bingo) e o app abre o jogo certo já entrando na sala. */
@@ -314,15 +319,16 @@ function game(host, entry) {
   const desenhaFaixa = () => { const s = salaAtual(); const c = s && s.conn; if (!c) { faixa.hidden = true; return; } const ns = c.nomes(); const outros = ns.map((_, i) => i).filter((i) => i !== c.me); if (!outros.length) { faixa.hidden = true; return; }
     faixa.replaceChildren(...outros.map((i) => { const n = c.nomeDe(i, ns.length > 2 ? `jogador ${i + 1}` : 'o outro'); return h('button', { type: 'button', class: `ps-chip${c.perfilDe(i) ? ' tem' : ''}`, 'aria-label': `ver o perfil de ${n}`, onclick: () => abrirPerfil(n, c.perfilDe(i)) }, n, h('i', { 'aria-hidden': 'true' }, '›')); })); faixa.hidden = false; };
   document.addEventListener('bt-perfis-sala', desenhaFaixa); document.addEventListener('bt-pausa-sala', desenhaFaixa);
+  const falas = montarFalas(); // botão redondo do Paul + coluna de reações e avisos que chegam (só aparece dentro de sala por código)
   const btnPausa = h('button', { class: 'btn small ghost jg-pausa-btn', type: 'button', 'aria-label': 'pausar o jogo', onclick: pausar }, h('span', { 'aria-hidden': 'true' }, '⏸'), h('span', { class: 'jg-lbl' }, ' pausa'));
   const wrap = h('div', { class: `jg jg-wrap jg-game${darkOn(entry[0]) ? ' jg-dark' : ''}` },
     h('div', { class: 'jg-top' }, h('a', { class: 'jg-link', href: '#/jogos', onclick: async (e) => { if (ctl.inProgress && ctl.inProgress()) { e.preventDefault(); if (await confirmSheet('sair da partida?', 'a partida atual será perdida.', 'sair')) { deVez = true; location.hash = '#/jogos'; } } } }, '‹ jogos'), h('b', { class: 'hand jg-title' }, title),
       btnPausa, h('button', { class: 'btn small ghost jg-nova-btn', type: 'button', 'aria-label': 'nova partida', onclick: () => ctl.restart() }, h('span', { 'aria-hidden': 'true' }, '↻'), h('span', { class: 'jg-lbl' }, ' nova partida')), snd, musicButton('icon-btn jg-mus')),
     faixa, body);
-  host.replaceChildren(wrap); desenhaFaixa();
+  host.replaceChildren(wrap); document.body.append(falas.el); desenhaFaixa(); // o botão e a coluna vão no body: dentro da moldura o 'fixed' acompanha a página e some do pé da tela
   const offCabe = cabeNaTela(wrap, body); // o jogo cabe inteiro na tela (sem rolagem da página): reduz na proporção certa se precisar
   const offFesta = attachFesta(wrap);
-  return () => { offCabe(); document.removeEventListener('bt-perfis-sala', desenhaFaixa); document.removeEventListener('bt-pausa-sala', desenhaFaixa); document.removeEventListener('bt-pausa-sala', aoPausaSala); document.removeEventListener('bt-pausa-abrir', aoPedir); musicaVolta(); const andava = !!(ctl.inProgress && ctl.inProgress()); if (andava && !deVez) lembrarJogo(entry[0], entry[1]); else esquecerJogo(entry[0]); offFesta(); ctl.destroy(); };
+  return () => { falas.off(); falas.el.remove(); offCabe(); document.removeEventListener('bt-perfis-sala', desenhaFaixa); document.removeEventListener('bt-pausa-sala', desenhaFaixa); document.removeEventListener('bt-pausa-sala', aoPausaSala); document.removeEventListener('bt-pausa-abrir', aoPedir); musicaVolta(); const andava = !!(ctl.inProgress && ctl.inProgress()); if (andava && !deVez) lembrarJogo(entry[0], entry[1]); else esquecerJogo(entry[0]); offFesta(); ctl.destroy(); };
 }
 
 /** Jogo com Modo Aventura: #/jogos/<id> escolhe o modo, /livre = como sempre, /aventura = mapa, /aventura/<n> = missão. Sem módulo de aventura (ou se falhar), cai direto no Modo Livre. */

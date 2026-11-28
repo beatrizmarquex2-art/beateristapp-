@@ -1,0 +1,156 @@
+// Paul Rush: endless runner 2D de 3 pistas com desafios musicais. Regras puras (sem tela), testadas em tests/paulrush-logic.test.mjs.
+// 12 fases em 4 mundos. A tela (paulrush.js) só desenha e lê os toques; tudo que decide (percurso, perguntas, pontos, estrelas, giros) mora aqui.
+import { FIGS, FIG_BY, beatsLabel } from '../kids/figs.js';
+
+export const PISTAS = 3;
+export const ESTRELAS_PERCURSO = 8; // espalhadas pela pista
+export const ESTRELAS_PROGRESSO = 12; // pelo quanto da fase foi percorrido
+export const ESTRELAS_MAX_PARTIDA = ESTRELAS_PERCURSO + ESTRELAS_PROGRESSO; // 20
+export const LIMITE_ESTRELAS_DIA = 100; // vale no mesmo contador dos jogos de mesa (LIMITES em mesa-logic.js)
+export const GIROS_DIA = 5;
+export const VIDAS = { vidas: 3, uma: 1 }; // modos: 3 vidas ou uma só
+export const PODERES = ['ima', 'escudo', 'lenta', 'dobro'];
+export const ESPECIAIS = { rampa: { nome: 'rampa', pontos: 50, rara: 'rara' }, arco: { nome: 'arco musical', pontos: 100, rara: 'exclusiva' }, bonus: { nome: 'case bônus', pontos: 150, rara: 'exclusiva' } };
+export const NOME_PODER = { ima: 'ímã de estrelas', escudo: 'escudo', lenta: 'câmera lenta', dobro: 'pontos em dobro' };
+export const DURACAO_PODER = { ima: 8, lenta: 6, dobro: 8 }; // segundos (o escudo dura até levar uma batida)
+
+export const MUNDOS = [
+  { id: 'cidade', nome: 'Cidade do Ritmo', tema: 'figuras e quanto elas valem', ceu: ['#1b2a6b', '#e0527a'], chao: '#2b2f4a', faixa: '#ffd23f', det: '#0f1740', baixo: 'cone', alto: 'faixa', bloco: 'caixa' },
+  { id: 'floresta', nome: 'Floresta dos Sons', tema: 'pausas: os silêncios', ceu: ['#0f4d3a', '#9ad06b'], chao: '#3b2f22', faixa: '#f2e2a0', det: '#0a2e22', baixo: 'tronco', alto: 'galho', bloco: 'pedra' },
+  { id: 'galaxia', nome: 'Galáxia das Notas', tema: 'contas de tempo e ritmo', ceu: ['#0a0720', '#5b2a9e'], chao: '#1a1440', faixa: '#6ee7ff', det: '#241a5e', baixo: 'asteroide', alto: 'laser', bloco: 'cometa' },
+  { id: 'castelo', nome: 'Castelo das Claves', tema: 'símbolos e figuras difíceis', ceu: ['#3a1230', '#e08a3c'], chao: '#3c2a3a', faixa: '#f4c542', det: '#22101f', baixo: 'pedra', alto: 'viga', bloco: 'muralha' },
+];
+export const NFASES = 12;
+export const mundoDe = (n) => MUNDOS[Math.floor((clampFase(n) - 1) / 3)];
+export const subDe = (n) => (clampFase(n) - 1) % 3; // 0, 1, 2 dentro do mundo
+export const clampFase = (n) => Math.max(1, Math.min(NFASES, Math.round(Number(n)) || 1));
+
+/** Parâmetros de uma fase: velocidade e tamanho crescem; cada fase dura ~1 minuto. */
+export function fase(n) {
+  n = clampFase(n);
+  const vel = 9 + (n - 1) * 0.85; // m/s
+  const dist = Math.round((62 + (n - 1) * 0.9) * vel); // ≈ 62–72 s de corrida
+  return { n, mundo: mundoDe(n), sub: subDe(n), vel, dist, desafios: 4 + Math.floor((n - 1) / 2), espacoObst: Math.max(15, 30 - n) };
+}
+
+/* ---------- desafios musicais ---------- */
+const POOL = [['semibreve', 'minima', 'seminima', 'colcheia'], ['semibreve', 'minima', 'seminima', 'colcheia', 'semicolcheia'], ['semibreve', 'minima', 'seminima', 'colcheia', 'semicolcheia', 'fusa']];
+const PAUSAS = [['semibreve', 'minima', 'seminima', 'colcheia'], ['semibreve', 'minima', 'seminima', 'colcheia', 'semicolcheia'], ['semibreve', 'minima', 'seminima', 'colcheia', 'semicolcheia', 'fusa']];
+const SIMBOLOS = [['formula', 'compasso'], ['final', 'barra final'], ['acento', 'acento']];
+const pick = (arr, rnd) => arr[Math.floor(rnd() * arr.length)];
+const embaralha = (arr, rnd) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const sorteia = (arr, k, rnd) => embaralha(arr, rnd).slice(0, k);
+const nomeFig = (id) => FIG_BY[id].name;
+const tempoTxt = (b) => beatsLabel(b);
+/** monta a pergunta: opts já embaralhadas, `certa` = pista (0..2) da resposta certa */
+function monta(texto, correta, erradas, rnd, tipo) {
+  const lista = embaralha([{ ...correta, ok: true }, ...erradas.map((e) => ({ ...e, ok: false }))], rnd);
+  return { tipo, texto, opts: lista, certa: lista.findIndex((o) => o.ok) };
+}
+const valoresDistintos = (ids) => { const seen = new Set(); return ids.filter((id) => { const b = FIG_BY[id].beats; if (seen.has(b)) return false; seen.add(b); return true; }); };
+
+const GERADORES = {
+  /** “Encontre a semínima” */
+  figNome(sub, rnd) {
+    const ids = sorteia(POOL[sub], 3, rnd); const alvo = pick(ids, rnd);
+    return monta(`Encontre a ${nomeFig(alvo)}`, { k: 'fig', id: alvo }, ids.filter((i) => i !== alvo).map((id) => ({ k: 'fig', id })), rnd, 'figNome');
+  },
+  /** “Qual figura vale 2 tempos?” */
+  figTempos(sub, rnd) {
+    const ids = sorteia(valoresDistintos(POOL[sub]), 3, rnd); const alvo = pick(ids, rnd);
+    return monta(`Qual figura vale ${tempoTxt(FIG_BY[alvo].beats)}?`, { k: 'fig', id: alvo }, ids.filter((i) => i !== alvo).map((id) => ({ k: 'fig', id })), rnd, 'figTempos');
+  },
+  /** “Encontre a pausa correta” */
+  pausaNome(sub, rnd) {
+    const ids = sorteia(PAUSAS[sub], 3, rnd); const alvo = pick(ids, rnd);
+    return monta(`Encontre a pausa de ${nomeFig(alvo)}`, { k: 'pausa', id: alvo }, ids.filter((i) => i !== alvo).map((id) => ({ k: 'pausa', id })), rnd, 'pausaNome');
+  },
+  pausaTempos(sub, rnd) {
+    const ids = sorteia(valoresDistintos(PAUSAS[sub]), 3, rnd); const alvo = pick(ids, rnd);
+    return monta(`Qual pausa vale ${tempoTxt(FIG_BY[alvo].beats)}?`, { k: 'pausa', id: alvo }, ids.filter((i) => i !== alvo).map((id) => ({ k: 'pausa', id })), rnd, 'pausaTempos');
+  },
+  /** “Qual símbolo está certo?” */
+  simbolo(sub, rnd) {
+    const alvo = pick(SIMBOLOS, rnd);
+    return monta(`Qual símbolo é o ${alvo[1]}?`, { k: 'simbolo', id: alvo[0] }, SIMBOLOS.filter((s) => s !== alvo).map((s) => ({ k: 'simbolo', id: s[0] })), rnd, 'simbolo');
+  },
+  /** “Quantas colcheias cabem numa semínima?” */
+  razao(sub, rnd) {
+    const ids = POOL[sub]; const pares = [];
+    for (const a of ids) for (const b of ids) { const r = FIG_BY[a].beats / FIG_BY[b].beats; if (r >= 2 && r <= 8 && Number.isInteger(r)) pares.push([a, b, r]); }
+    const [a, b, r] = pick(pares, rnd); const outros = sorteia([1, 2, 3, 4, 6, 8, 16].filter((x) => x !== r), 2, rnd);
+    return monta(`Quantas ${nomeFig(b)}s cabem em uma ${nomeFig(a)}?`, { k: 'txt', t: String(r) }, outros.map((t) => ({ k: 'txt', t: String(t) })), rnd, 'razao');
+  },
+  /** “Escolha pelo ritmo”: qual sequência dura N tempos? */
+  seq(sub, rnd) {
+    const val = sub === 0 ? ['minima', 'seminima'] : ['minima', 'seminima', 'colcheia'];
+    const total = pick([3, 4], rnd);
+    const faz = (alvo) => { for (let t = 0; t < 60; t++) { const s = []; let soma = 0; while (soma < alvo) { const f = pick(val, rnd); if (soma + FIG_BY[f].beats <= alvo) { s.push(f); soma += FIG_BY[f].beats; } } if (s.length >= 2 && s.length <= 5) return s; } return null; };
+    const certa = faz(total); const e1 = faz(total === 4 ? 3 : 4); const e2 = faz(total === 4 ? 5 : 2);
+    if (!certa || !e1 || !e2) return GERADORES.figTempos(sub, rnd);
+    return monta(`Qual ritmo dura ${total} tempos?`, { k: 'seq', ids: certa }, [{ k: 'seq', ids: e1 }, { k: 'seq', ids: e2 }], rnd, 'seq');
+  },
+};
+export const TIPOS_DO_MUNDO = [['figNome', 'figTempos'], ['pausaNome', 'pausaTempos', 'figNome'], ['razao', 'figTempos', 'seq'], ['simbolo', 'pausaTempos', 'seq', 'razao']];
+/** Pergunta nova do mundo/fase. `ultimo` = tipo anterior (evita repetir duas seguidas). */
+export function desafio(n, rnd = Math.random, ultimo) {
+  n = clampFase(n); const w = Math.floor((n - 1) / 3); const sub = subDe(n);
+  const tipos = TIPOS_DO_MUNDO[w].filter((t) => t !== ultimo); const t = pick(tipos.length ? tipos : TIPOS_DO_MUNDO[w], rnd);
+  return GERADORES[t](sub, rnd);
+}
+/** Duas opções iguais (mesma figura, mesmo valor) tornariam a pergunta injusta: a tela e o teste usam isto. */
+export const opcoesDistintas = (q) => new Set(q.opts.map((o) => JSON.stringify([o.k, o.id, o.t, o.ids]))).size === q.opts.length;
+
+/* ---------- percurso ---------- */
+/** Gera o percurso da fase: lista de eventos ordenada por distância (m). Sempre dá pra passar (nunca fecha as 3 pistas com bloco). */
+export function percurso(n, rnd = Math.random) {
+  const f = fase(n); const ev = []; const D = f.dist; let ultimo;
+  const gates = [];
+  for (let i = 0; i < f.desafios; i++) { const d = Math.round(D * (0.16 + 0.78 * (i / Math.max(1, f.desafios - 1)))); gates.push(d); const q = desafio(n, rnd, ultimo); ultimo = q.tipo; ev.push({ d, k: 'gate', q }); }
+  const livre = (d, margemAntes = 60, margemDepois = 24) => gates.every((g) => d < g - margemAntes || d > g + margemDepois);
+  const linhas = [];
+  for (let d = 26; d < D - 20; d += f.espacoObst + Math.floor(rnd() * 8)) {
+    if (!livre(d)) continue;
+    const tipos = ['baixo', 'alto', 'bloco']; const lanes = [null, null, null]; const k = rnd() < 0.35 + f.n * 0.03 ? 2 : 1;
+    for (const p of sorteia([0, 1, 2], k, rnd)) lanes[p] = pick(tipos, rnd);
+    if (lanes.every((x) => x === 'bloco')) lanes[0] = null;
+    ev.push({ d, k: 'obst', lanes }); linhas.push(d);
+  }
+  // espaços livres entre as fileiras de obstáculos (1/3, meio e 2/3), longe das perguntas
+  const cand = []; for (let i = 0; i + 1 < linhas.length; i++) for (const f of [0.33, 0.5, 0.67]) { const d = Math.round(linhas[i] + (linhas[i + 1] - linhas[i]) * f); if (livre(d, 40, 16)) cand.push(d); }
+  const usados = []; const pega = () => { for (const d of embaralha(cand, rnd)) if (usados.every((u) => Math.abs(u - d) >= 7)) { usados.push(d); return d; } return null; };
+  const esp = (tipo) => { const d = pega(); if (d != null) ev.push({ d, k: 'esp', tipo, pista: Math.floor(rnd() * 3) }); };
+  esp('arco'); if (f.n >= 2) esp('bonus'); for (let i = 0; i < 1 + Math.floor((f.n - 1) / 4); i++) esp('rampa');
+  for (let i = 0; i < ESTRELAS_PERCURSO; i++) { const d = pega(); if (d != null) ev.push({ d, k: 'star', pista: Math.floor(rnd() * 3) }); }
+  // se faltou espaço pra 8 estrelas, completa em qualquer ponto livre (sem colar em outro evento)
+  let extra = 0; while (ev.filter((e) => e.k === 'star').length < ESTRELAS_PERCURSO && extra < 200) { const d = 30 + Math.floor(rnd() * (D - 60)); extra++; if (livre(d, 40, 16) && !ev.some((e) => Math.abs(e.d - d) < 5)) ev.push({ d, k: 'star', pista: Math.floor(rnd() * 3) }); }
+  for (let i = 0; i < 3; i++) { const d = pega(); if (d != null) ev.push({ d, k: 'pu', pista: Math.floor(rnd() * 3), poder: PODERES[(i + Math.floor(rnd() * 4)) % 4] }); }
+  ev.sort((a, b) => a.d - b.d);
+  return { fase: f, eventos: ev };
+}
+
+/* ---------- pontos, combo, estrelas ---------- */
+export const PONTOS = { estrela: 10, certa: 100, erro: -50, obstaculoDesviado: 0, porMetro: 1 };
+export const multCombo = (combo) => Math.min(5, 1 + Math.floor((combo || 0) / 3)); // x1 .. x5
+/** Soma pontos com combo e o poder "dobro". */
+export const ganha = (base, combo, dobro) => Math.round(base * multCombo(combo) * (dobro ? 2 : 1));
+/** Estrelas da partida: coletadas na pista (≤ 8) + progresso (≤ 12). Nunca passa de 20. */
+export function estrelasDaPartida(coletadas, progresso) {
+  const c = Math.max(0, Math.min(ESTRELAS_PERCURSO, Math.round(coletadas) || 0)); const p = Math.round(ESTRELAS_PROGRESSO * Math.max(0, Math.min(1, progresso || 0)));
+  return { coletadas: c, progresso: p, total: Math.min(ESTRELAS_MAX_PARTIDA, c + p) };
+}
+/** Desbloqueio: a fase n+1 abre quando a n foi concluída. */
+export const abertas = (concluidas) => { const c = Array.isArray(concluidas) ? concluidas : []; let max = 1; for (let n = 1; n <= NFASES; n++) if (c.includes(n)) max = Math.min(NFASES, n + 1); return max; };
+
+/* ---------- giro especial (Caça 777) ---------- */
+/** O giro só vale se a pessoa foi pelo menos até a metade da fase (senão dava pra "farmar" giro batendo de propósito). Máx. 5 por dia. */
+export const PROGRESSO_MINIMO_GIRO = 0.5;
+export function giroDoDia(estado, dia, progresso) {
+  const e = estado && estado.giroDia === dia ? estado : { giroDia: dia, giros: 0 };
+  const jaTem = e.giros | 0;
+  if (jaTem >= GIROS_DIA) return { ganha: false, motivo: 'limite', estado: { giroDia: dia, giros: jaTem }, id: null, restam: 0 };
+  if ((progresso || 0) < PROGRESSO_MINIMO_GIRO) return { ganha: false, motivo: 'progresso', estado: { giroDia: dia, giros: jaTem }, id: null, restam: GIROS_DIA - jaTem };
+  const k = jaTem + 1;
+  return { ganha: true, motivo: 'ok', estado: { giroDia: dia, giros: k }, id: `epico:rush${String(dia).replace(/-/g, '')}n${k}`, restam: GIROS_DIA - k };
+}
+export { FIGS };
