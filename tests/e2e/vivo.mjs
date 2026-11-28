@@ -12,7 +12,7 @@ const espera = (fn, ms = 20000) => page.waitForFunction(fn, null, { timeout: ms 
 
 /* ---------- catálogo ---------- */
 await page.goto(url + '/aluno.html#/jogos'); await sleep(1800);
-check('os 4 jogos ainda ficam escondidos dos alunos na aba Jogos (em obras: só no app da Bea)', await page.evaluate(() => ['copia', 'paultavivo', 'groove', 'fantasma'].every((id) => !document.querySelector(`a.jg-card[href="#/jogos/${id}"]`)) && !!document.querySelector('a.jg-card[href="#/jogos/toca"]')));
+check('os 3 jogos ainda ficam escondidos dos alunos na aba Jogos (em obras: só no app da Bea)', await page.evaluate(() => ['copia', 'paultavivo', 'groove'].every((id) => !document.querySelector(`a.jg-card[href="#/jogos/${id}"]`)) && !!document.querySelector('a.jg-card[href="#/jogos/toca"]')));
 
 /* ---------- Copia Aí ---------- */
 await page.goto(url + '/aluno.html#/jogos/copia'); await sleep(1500);
@@ -92,21 +92,7 @@ check('Eco de Groove: tocando certo passa com nota alta', /(\d+)%/.test(tg) && +
 check('Eco de Groove: oferece a próxima fase', /próxima fase/.test(tg));
 await shot('9-groove-fim');
 
-/* ---------- Clique Fantasma ---------- */
-await page.goto(url + '/aluno.html#/jogos/fantasma'); await sleep(1500);
-await page.evaluate(() => [...document.querySelectorAll('.vv-chip')].find((c) => c.textContent === '120 BPM').click()); await sleep(300);
-check('Clique Fantasma: andamentos, tempo de silêncio e botão de tocar', await page.evaluate(() => [...document.querySelectorAll('.vv-chip')].map((c) => c.textContent).join() === '60 BPM,80 BPM,100 BPM,120 BPM,1 compasso,2 compassos,4 compassos,na tela,no instrumento' && !!document.querySelector('.vv-padzao')));
-await shot('10-fantasma-menu');
-await page.evaluate(() => document.querySelector('.vv-go').click()); await espera(() => window.__vivo.t0 > 0);
-await page.evaluate(async () => { // toca os 12 tempos (8 com clique + 4 no silêncio) no lugar
-  const a = (await import('/js/audio.js')).audio(false); const V = window.__vivo;
-  for (let k = 0; k < 12; k++) { const t = V.t0 + k * V.q; while (a.currentTime < t - 0.004) await new Promise((r) => setTimeout(r, 2)); document.querySelector('.vv-padzao').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); if (k === 9) window.__mudo = document.querySelector('.vv-luz').classList.contains('mudo') && /sumiu/.test(document.querySelector('.vv-quem').textContent); }
-});
-check('Clique Fantasma: avisa quando o clique some', await page.evaluate(() => window.__mudo === true));
-await espera(() => window.__vivo.estado === 'fim');
-const tf = await page.evaluate(() => document.querySelector('.vv-res').textContent);
-check('Clique Fantasma: no tempo = cravou, com 4 batidas medidas', /cravou/.test(tf) && /(\d+)%/.test(tf) && +tf.match(/(\d+)%/)[1] >= 75 && await page.evaluate(() => document.querySelectorAll('.vv-ponto').length === 4), tf);
-await shot('11-fantasma-fim');
+/* (o Clique Fantasma saiu dos jogos a pedido da Bea) */
 
 /* ---------- sem código: trancado ---------- */
 check('sem erro de página', errs.length === 0, errs.join('|'));

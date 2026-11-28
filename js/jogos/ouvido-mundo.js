@@ -7,11 +7,6 @@ import { temaDoMundo } from './mundos-tema.js';
 import { toast } from '../ui.js';
 import { premiar, quadro } from './vivo-ui.js';
 import { NIVEIS, fasesDe, FASES_POR_NIVEL } from './ouvido-logic.js';
-import { corSrc } from '../paul-cor.js';
-
-const AULA_KEY = 'bt-aula-ouvido';
-export const aulaVista = () => { try { return localStorage.getItem(AULA_KEY) === '1'; } catch { return false; } };
-const marcaAula = () => { try { localStorage.setItem(AULA_KEY, '1'); } catch { /* sem armazenamento */ } };
 
 export function montaMundo(host, J) {
   const root = h('div', { class: 'jg vv-mundo' }); host.replaceChildren(root);
@@ -23,13 +18,6 @@ export function montaMundo(host, J) {
   const nivelAberto = (nv) => !REGRA || nv === 'facil' || concluido('facil');
   const aberta = (nv, n) => n === 1 || estOf(nv, n - 1) >= 1;
   const limpa = () => { if (off) { try { off(); } catch { /* ok */ } off = null; } if (ativo) { try { ativo.destroy(); } catch { /* ok */ } ativo = null; } };
-
-  /* ---------- aulinha (antes de jogar) ---------- */
-  const aulinha = (depois) => {
-    limpa(); jogando = false; const box = h('div', { class: 'kd-game' });
-    root.replaceChildren(box);
-    import('./ouvido-aula.js').then((m) => { if (gone) return; ativo = { destroy: m.aulaOuvido(box, { onFim: () => { marcaAula(); depois(); }, onPular: () => { marcaAula(); depois(); } }) || (() => {}) }; });
-  };
 
   /* ---------- mapa ---------- */
   const mapa = () => {
@@ -43,7 +31,7 @@ export function montaMundo(host, J) {
         onclick: () => { if (!ok) { toast('conclua as 12 fases do fácil e médio pra abrir o difícil', { ms: 3400 }); return; } nivel = id; setGame(J.id, { nivel }); mapa(); } }, `${ok ? '' : '🔒 '}${i + 1} · ${nome}`); }));
     const total = fases.reduce((t, f) => t + estOf(nivel, f.num), 0);
     root.replaceChildren(h('p', { class: 'tm-dica' }, `${J.nome} · ${J.sub}`),
-      h('div', { class: 'vv-aulabar' }, h('button', { type: 'button', class: 'btn small ghost', onclick: () => aulinha(mapa) }, h('img', { class: 'fx-pergunta-p', src: corSrc('professor'), alt: '', draggable: 'false' }), ' ver a aulinha (opcional)')), box);
+      box);
     const nomeNivel = NIVEIS.find((n) => n.id === nivel).nome;
     off = mountProgressionMap(box, { gameId: `${J.id}-${nivel}`, levels, profileId: J.id, unitName: 'Fase', tier: 0, stars: { have: total, max: fases.length * 3 },
       theme: temaDoMundo(J.tema, `${J.nome} · ${nomeNivel}`, J.regioes), starsOf: (id) => estOf(nivel, Number(id.split(':')[1])), unlockedOf: (id) => aberta(nivel, Number(id.split(':')[1])), lockedMsg: 'ganhe 1 estrela na fase anterior (acerte 60%)',
@@ -75,7 +63,7 @@ export function montaMundo(host, J) {
         h('button', { class: `btn${prox ? '' : ' primary'}`, type: 'button', onclick: () => joga(nv, f) }, 'tentar de novo'), h('button', { class: 'btn ghost', type: 'button', onclick: mapa }, 'ver o mapa')));
   }
 
-  mapa(); // abre direto no mapa; a aulinha é opcional (botão no topo do mapa)
+  mapa(); // abre direto no mapa
   return {
     inProgress: () => jogando, restart: () => { if (!gone) mapa(); },
     pause: () => { if (jogando) mapa(); },

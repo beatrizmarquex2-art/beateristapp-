@@ -103,6 +103,7 @@ const fase = (num, extra) => ({ num, ...extra });
 /** Fases do jogo `jogo` ('terca' | 'acorde-ouvido' | 'maior-menor' | 'escala') no nível `nivel` ('facil' | 'dificil'): sempre 12. */
 export function fasesDe(jogo, nivel) {
   const d = nivel === 'dificil'; const L = [];
+  if (jogo === 'ouvido') return fasesMistas(nivel);
   if (jogo === 'terca') {
     for (let i = 1; i <= 12; i++) {
       if (!d) { const tonicas = i === 1 ? [0] : i === 2 ? [7] : i === 3 ? [5] : i === 4 ? [0, 5, 7] : i <= 7 ? NAT : TODAS; const modos = i <= 8 ? ['maior'] : i === 9 ? ['menor'] : ['maior', 'menor']; L.push(fase(i, { n: N6[i - 1], tonicas: i === 9 ? NAT : tonicas, modos, graus: [3, 5], dica: true })); }
@@ -140,4 +141,25 @@ export function fasesDe(jogo, nivel) {
     (d ? D : F).forEach(([pc, tipo, descer], k) => L.push(fase(k + 1, { pc, tipo, descer })));
   }
   return L;
+}
+
+/* ---------- Mundo do Ouvido: os 3 jogos de escolher resposta num mundo só, as perguntas se revezam ---------- */
+/** Ordem do revezamento: 3ª ou 5ª → que acorde é → maior ou menor → …  (cada um com o jogo de origem dos números das fases). */
+export const TIPOS_OUVIDO = [['terca', 'terca'], ['acorde', 'acorde-ouvido'], ['mm', 'maior-menor']];
+/** As 12 fases de um nível: cada fase junta a fase de mesmo número dos 3 jogos (a dificuldade sobe junta) e divide o total de perguntas entre eles. */
+function fasesMistas(nivel) {
+  const L = [];
+  for (let i = 1; i <= 12; i++) {
+    const total = nivel === 'dificil' && i === 12 ? 12 : N6[i - 1]; const cfg = {};
+    TIPOS_OUVIDO.forEach(([tipo, jogo], k) => { cfg[tipo] = { ...fasesDe(jogo, nivel)[i - 1], n: Math.floor(total / 3) + (k < total % 3 ? 1 : 0) }; });
+    L.push(fase(i, { n: total, cfg }));
+  }
+  return L;
+}
+/** As perguntas da fase, uma de cada tipo por vez (3ª/5ª, acorde, maior/menor, 3ª/5ª…). Cada pergunta = { tipo, r }. */
+export function rodadasMistas(f, rnd = Math.random) {
+  const por = { terca: rodadaGrau({ ...f.cfg.terca, rnd }), acorde: rodadaAcorde({ ...f.cfg.acorde, rnd }), mm: rodadaMaiorMenor({ ...f.cfg.mm, rnd }) };
+  const uso = { terca: 0, acorde: 0, mm: 0 }; const out = [];
+  for (let k = 0; k < f.n; k++) { const tipo = TIPOS_OUVIDO[k % 3][0]; out.push({ tipo, r: por[tipo][uso[tipo]++] }); }
+  return out;
 }

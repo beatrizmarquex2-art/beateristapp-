@@ -1202,6 +1202,9 @@ button.dc-chip{cursor:pointer;min-height:36px}
 .vv-n.ok{background:var(--vv-petro);color:#fff}.vv-n.bad{background:var(--vv-vinho);color:#fff}
 .vv-msg{margin:0;min-height:1.2em;font:22px/1.15 var(--vv-mao);color:var(--vv-vinho)}.vv-intro{margin:0;font:19px/1.25 var(--vv-mao);color:var(--vv-navy)}
 .vv-mic{margin:0;padding:8px 10px;font-size:13px;line-height:1.4;border:1.5px dashed var(--vv-petro);background:#fff}.vv-mic b{font:400 13px var(--vv-maq);text-transform:uppercase;color:var(--vv-petro)}
+.vv-acoes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.vv-ouvir{min-height:44px;font-size:14px;padding:6px 16px}
+.vv-ouvir:disabled{opacity:.55}
 .vv-go{justify-self:center;min-height:52px;padding:8px 30px;font:400 22px/1 var(--vv-tit);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;border:2px solid var(--vv-ink);background:var(--vv-navy);color:var(--vv-papel);box-shadow:4px 4px 0 var(--vv-vinho);cursor:pointer}
 .vv-go:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--vv-vinho)}
 /* teclado: teclas de papel com sombra marinho */
