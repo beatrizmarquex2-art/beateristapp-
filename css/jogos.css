@@ -2072,20 +2072,23 @@ body.bv-aberta { overflow: hidden; }
 .vv-seq.longa{gap:5px}.vv-seq.longa .vv-n{font-size:19px;padding:6px 8px 4px}
 .vv-teclado{max-width:100%}.vv-kbwrap{max-width:100%;overflow:hidden}
 
-/* reações na sala (js/jogos/falas-sala.js): faixa fixa no pé da tela */
+/* reações na sala (js/jogos/falas-sala.js): botão redondo no canto + coluna que abre na borda direita */
 .fl-caixa{display:contents}
-.fl-faixa{position:fixed;left:8px;right:8px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:40;display:flex;gap:6px;justify-content:center;align-items:center;padding:7px 8px;background:#fff7e6;border:3px solid #162146;border-radius:20px;box-shadow:0 4px 0 #162146}
-.fl-faixa[hidden]{display:none}
-.fl-faixa button{box-sizing:border-box;width:58px;height:58px;flex:0 1 58px;min-width:0;border:2px solid #162146;border-radius:14px;background:#fff;padding:3px;cursor:pointer;box-shadow:0 2px 0 #162146}
-.fl-faixa button img{display:block;width:100%;height:100%;object-fit:contain}
-.fl-faixa .fl-som{width:36px;height:36px;flex-basis:36px;border-radius:99px;color:#162146;display:grid;place-items:center;padding:0;margin-left:4px}
-.fl-faixa .fl-som[aria-pressed="true"]{background:#162146;color:#fff7e6}
-.fl-faixa.esp button:not(.fl-som){opacity:.45;pointer-events:none}
-.fl-faixa button.foi{opacity:1!important;background:#f2a91b}
-.fl-aviso{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:41;display:flex;align-items:center;gap:8px;max-width:92vw;background:#162146;color:#fff7e6;border:2px solid #f2a91b;border-radius:16px;padding:4px 14px 4px 6px;font:700 14px "Hanken Grotesk",sans-serif;animation:fl-pula .35s ease-out}
+.fl-btn{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;box-sizing:border-box;width:58px;height:58px;border:2.5px solid #162146;border-radius:99px!important;background:#fff;padding:3px;box-shadow:0 3px 0 #162146;cursor:pointer;transition:transform .15s}
+.fl-btn[hidden]{display:none}
+.fl-btn img{display:block;width:100%;height:100%;object-fit:contain}
+.fl-btn.on{background:#f2a91b;transform:scale(.94)}
+.fl-btn.esp{opacity:.5;pointer-events:none}
+.fl-painel{position:fixed;right:0;bottom:calc(84px + env(safe-area-inset-bottom));z-index:59;width:76px;box-sizing:border-box;display:grid;gap:6px;justify-items:center;padding:8px 6px;background:#fff7e6;border:3px solid #162146;border-right:0;border-radius:20px 0 0 20px;box-shadow:0 4px 0 #162146;animation:fl-entra .18s ease-out}
+.fl-painel[hidden]{display:none}
+.fl-painel button{box-sizing:border-box;width:56px;height:56px;border:2px solid #162146;border-radius:14px;background:#fff;padding:3px;cursor:pointer;box-shadow:0 2px 0 #162146}
+.fl-painel button img{display:block;width:100%;height:100%;object-fit:contain}
+.fl-painel .fl-som{width:36px;height:36px;border-radius:99px!important;color:#162146;display:grid;place-items:center;padding:0}
+.fl-painel .fl-som[aria-pressed="true"]{background:#162146;color:#fff7e6}
+@keyframes fl-entra{from{transform:translateX(100%)}to{transform:none}}
+.fl-aviso{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:61;display:flex;align-items:center;gap:8px;max-width:78vw;background:#162146;color:#fff7e6;border:2px solid #f2a91b;border-radius:16px;padding:4px 14px 4px 6px;font:700 14px "Hanken Grotesk",sans-serif;animation:fl-pula .35s ease-out}
 .fl-aviso[hidden]{display:none}
 .fl-aviso img{width:72px;height:72px;object-fit:contain}
 @keyframes fl-pula{from{transform:translateX(-50%) scale(.85);opacity:0}to{transform:translateX(-50%);opacity:1}}
-@media (prefers-reduced-motion:reduce){.fl-aviso{animation:none}}
-.jg-game{padding-bottom:140px}
-body:has(.jg-pausa) .fl-faixa,body:has(.jg-pausa) .fl-aviso{display:none}
+@media (prefers-reduced-motion:reduce){.fl-aviso,.fl-painel{animation:none}.fl-btn{transition:none}}
+body:has(.jg-pausa) .fl-btn,body:has(.jg-pausa) .fl-painel,body:has(.jg-pausa) .fl-aviso{display:none}
