@@ -100,7 +100,7 @@ const SECTIONS = [
     inner('detetive'),
     inner('figurix'),
     inner('rudimentos'),
-    [...inner('paulrush'), undefined, 'bea'], // NOVO (28/nov/2026): só no app da Bea até ela mandar publicar; pra liberar pros alunos, tirar o `, undefined, 'bea'`
+    inner('paulrush'),
     inner('genius'),
     inner('treino'),
     inner('paulbox'), // brinquedo livre (sem código, sem estrela): monta a banda tocando nos Pauls
