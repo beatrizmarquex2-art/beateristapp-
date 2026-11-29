@@ -33,7 +33,7 @@ const MENU_BEA = [
     ['ferramentas', [['#/ferramentas/loop', 'note', 'Play-along em loop'], ['#/ferramentas/mapa', 'staff', 'Mapa da música']]],
   ]],
   ['aulas', 'aulas', [
-    ['', [['#/beaterista', 'drummer', 'Alunos'], ['#/acessos', 'drummer', 'Acessos dos alunos'], ['#/codigos', 'lock', 'Códigos'], ['#/jogos-alunos', 'star', 'Beaterista Jogos (visão do aluno)'], ['#/album-alunos', 'photo', 'Álbum dos alunos'], ['#/ferramentas/leitura', 'staff', 'Folhas de leitura']]],
+    ['', [['#/beaterista', 'drummer', 'Alunos'], ['#/acessos', 'drummer', 'Acessos dos alunos'], ['#/codigos', 'lock', 'Códigos'], ['#/resgates', 'drummer', 'Resgates por print'], ['#/ranking-tabela', 'star', 'Ranking: quem lidera'], ['#/jogos-alunos', 'star', 'Beaterista Jogos (visão do aluno)'], ['#/album-alunos', 'photo', 'Álbum dos alunos'], ['#/ferramentas/leitura', 'staff', 'Folhas de leitura']]],
   ]],
   ['organizar', 'organizar', [
     ['', [['#/inicio', 'home', 'Início'], ['#/hub/anotar', 'note', 'Anotar'], ['#/arquivos', 'folder', 'Meus Arquivos'], ['#/codigos', 'lock', 'Códigos']]],
@@ -72,7 +72,7 @@ const TAB_ICON = { fav: 'star', ritmo: 'kit', tocar: 'kit', treinar: 'timer', jo
 const GROUP_ICON = { ferramentas: 'metro', 'técnica': 'staff', 'leitura e ouvido': 'mic', jogos: 'play', 'ritmo e bateria': 'kit', 'leitura musical': 'staff', 'cartas e tabuleiro': 'star', dicas: 'bulb', 'fases e relatório': 'star', conceitos: 'book', 'álbuns': 'note', artistas: 'drummer', foco: 'timer', 'conteúdo': 'mural' };
 // tocar de novo na aba que já está aberta abre a página principal dela (o primeiro toque só mostra os itens, pra não sair da tela sem querer)
 // favoritos que já vêm fixados no menu da Bea (até ela mexer nos favoritos; depois vale a escolha dela)
-const FAV_BEA = ['#/codigos', '#/jogos-alunos'];
+const FAV_BEA = ['#/resgates', '#/codigos', '#/jogos-alunos']; // Resgates por print primeiro: é onde chega o que o aluno mandou pra Bea aprovar (com o número de pendentes)
 const TAB_HOME = { jogos: '#/jogos', ritmo: '#/ritmo', estudar: '#/estudos' };
 const TAB_HOME_B = { jogos: '#/jogos', ritmo: '#/ritmo', tocar: '#/ferramentas' };
 const prefKey = (sp) => (sp === 'beaterista' ? 'setting-menu-beaterista' : 'setting-menu'); // { hidden: [href], moved: { href: abaId }, order: [href] }
@@ -130,10 +130,12 @@ export function openMenu() {
   const change = (next, msg) => { const prev = prefs(); savePrefs(next); toast(msg, { action: 'desfazer', onAction: () => savePrefs(prev), ms: 5000 }); };
   const toggleFav = (href) => { const p = prefs(); const on = p.fav.includes(href); const next = { ...p, fav: on ? p.fav.filter((x) => x !== href) : [...p.fav, href] }; if (on) change(next, 'tirado dos favoritos'); else savePrefs(next); };
   const item = ([href, ic, label]) => { const fav = prefs().fav.includes(href); return h('div', { class: 'drawer-row' },
-    h('a', { href, class: `drawer-item${here === href ? ' on' : ''}`, 'aria-current': here === href ? 'page' : null, onclick: close }, icon(ic, 22), h('span', {}, label)),
+    h('a', { href, class: `drawer-item${here === href ? ' on' : ''}`, 'aria-current': here === href ? 'page' : null, onclick: close }, icon(ic, 22), h('span', {}, label), href === '#/resgates' && resgPend > 0 ? h('span', { class: 'drawer-badge', 'aria-label': `${resgPend} esperando aprovação` }, String(resgPend)) : null),
     h('button', { type: 'button', class: `drawer-star${fav ? ' on' : ''}`, 'aria-pressed': String(fav), 'aria-label': `${fav ? 'Tirar dos' : 'Pôr nos'} favoritos: ${label}`, onclick: () => toggleFav(href) }, fav ? '★' : '☆')); };
   const tabs = h('div', { class: 'drawer-tabs chips lib-tabs', role: 'tablist', 'aria-label': 'Seções do menu' });
   const list = h('div', { class: 'drawer-list' });
+  let resgPend = 0; // quantos prints esperam a Bea (aparece como número ao lado de "Resgates por print")
+  import('../resgate.js').then((R) => R.quantosPendentes()).then((n) => { if (n !== resgPend) { resgPend = n; draw(); } }).catch(() => { /* sem internet ou sem login: sem número */ });
   const search = h('input', { type: 'search', placeholder: 'buscar no menu', 'aria-label': 'Buscar no menu' });
   search.addEventListener('input', () => { q = search.value; draw(); });
   const editBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Personalizar o menu', 'aria-pressed': 'false', onclick: () => { editing = !editing; editBtn.setAttribute('aria-pressed', String(editing)); editBtn.classList.toggle('on', editing); draw(); } }, icon('edit', 20));

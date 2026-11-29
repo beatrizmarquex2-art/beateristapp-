@@ -1,5 +1,6 @@
 // Aba INÍCIO (prévia, aparece só com ?inicio=1): o "passe do aluno" com 3 bandas/cantores favoritos (das figurinhas que o aluno já ganhou),
 // dias seguidos, estrelas, faltam pra roleta, a faixa amarela "continuar de onde parou" a roleta grátis diária e "ganhar mais estrelas" (abre uma folha).
+import { presenteCard } from '../presente-paul.js';
 import { h, todayKey } from '../util.js';
 import * as CODE from '../codigo.js';
 import * as P from '../kids/progress.js';
@@ -256,6 +257,6 @@ export function mount(host, { nome = '' } = {}) {
       h('button', { type: 'button', class: 'in-festa-x', 'aria-label': 'fechar', onclick: () => { try { localStorage.setItem(KF, marca); } catch { /* ok */ } card.remove(); } }, '×'));
     return card;
   })();
-  host.append(h('div', { class: 'inicio' }, avisoAtu, festa, passe, dividir, tres, continuar, roleta, novidades, atalhos));
+  host.append(h('div', { class: 'inicio' }, avisoAtu, festa, presenteCard(), passe, dividir, tres, continuar, roleta, novidades, atalhos));
   return () => { window.removeEventListener('bt-foto-perfil', carregaFoto); if (urlFoto) URL.revokeObjectURL(urlFoto); };
 }
