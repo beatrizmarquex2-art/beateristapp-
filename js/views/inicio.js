@@ -237,11 +237,15 @@ export function mount(host, { nome = '' } = {}) {
       h('small', {}, n.tag), h('b', {}, n.titulo), h('p', {}, n.texto), h('span', { class: 'in-nv-bt' }, n.botao || 'ver')))); novidades.hidden = false;
   }).catch(() => { /* sem internet: a seção fica escondida */ });
 
+  // RANKING lá em cima (pedido da Bea, 30/nov/2026): cartão logo depois dos números do dia, com os 3 primeiros de "mais figurinhas" (quando dá pra ver)
+  const rkLinha = h('small', { class: 'in-rk-top' }, 'quem terminou mundos, juntou figurinhas e estudou mais');
+  const rankingCard = h('a', { class: 'in-rk', href: '#/ranking', 'aria-label': 'ranking: ver quem está na frente' }, h('img', { src: 'assets/ranking/taca.webp', alt: '', width: 44, height: 44, decoding: 'async' }), h('span', { class: 'in-rk-tx' }, h('b', {}, 'RANKING'), rkLinha), h('i', { 'aria-hidden': 'true' }, '›'));
+  try { if (CODE.saved()) import('../ranking.js').then((RK) => RK.topCodigo('rk|figurinhas|geral')).then((rows) => { const t = (rows || []).slice(0, 3); if (t.length) rkLinha.textContent = t.map((x, i) => `${i + 1}º ${x.name}`).join(' · '); }).catch(() => {}); } catch { /* sem código */ }
+
   const atalhos = h('div', { class: 'in-prox' },
     h('a', { href: '#/jogos' }, h('b', {}, 'jogos'), 'Hero Drum, Piano Hero, Beat Hero e mais'),
     h('a', { href: '#/estudos' }, h('b', {}, 'estudos'), 'aulas do Paul e dicionário'),
     h('a', { href: '#/tocar' }, h('b', {}, 'palco'), 'bateria, violão, teclado e xilofone'),
-    h('a', { href: '#/ranking' }, h('b', {}, 'ranking'), 'quem terminou mundos, juntou figurinhas e estudou mais'),
     h('a', { href: '#/lojinha' }, h('b', {}, 'lojinha'), 'cards e apostilas pra imprimir'));
 
   // aviso de versão nova: aparece aqui dentro do Início (cartão no topo) e o aviso solto do topo some nesta aba (css/inicio.css)
@@ -259,6 +263,6 @@ export function mount(host, { nome = '' } = {}) {
       h('button', { type: 'button', class: 'in-festa-x', 'aria-label': 'fechar', onclick: () => { try { localStorage.setItem(KF, marca); } catch { /* ok */ } card.remove(); } }, '×'));
     return card;
   })();
-  host.append(h('div', { class: 'inicio' }, avisoAtu, festa, presenteCard(), passe, dividir, tres, continuar, roleta, novidades, atalhos));
+  host.append(h('div', { class: 'inicio' }, avisoAtu, festa, presenteCard(), passe, dividir, tres, rankingCard, continuar, roleta, novidades, atalhos));
   return () => { window.removeEventListener('bt-foto-perfil', carregaFoto); if (urlFoto) URL.revokeObjectURL(urlFoto); };
 }
