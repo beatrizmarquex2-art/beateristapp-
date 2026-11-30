@@ -2592,6 +2592,9 @@ body:has(.jg-pausa) .fl-btn,body:has(.jg-pausa) .fl-painel,body:has(.jg-pausa) .
 .bfx-grande{width:min(60%,300px);top:40%}
 .bfx-reacao{left:auto;right:6px;top:auto;bottom:18%;width:min(28%,120px);transform:none;animation-name:bfx-reacao}
 .bfx-fixa{position:fixed;top:36%;z-index:9999}
+/* chave musical da porta (Fuga do Estúdio): pequena, rápida e sem tampar o painel; some em 0,8 s */
+.bfx-fuga-chave{width:min(24vw,104px);top:calc(env(safe-area-inset-top,0px) + 27%);animation:bfx-chave var(--fx-ms,800ms) cubic-bezier(.2,.9,.3,1.1) both}
+@keyframes bfx-chave{0%{opacity:0;transform:translate(-50%,-30%) rotate(-24deg) scale(.5)}22%{opacity:1;transform:translate(-50%,-50%) rotate(8deg) scale(1.08)}40%{transform:translate(-50%,-50%) rotate(-4deg) scale(1)}78%{opacity:1;transform:translate(-50%,-50%) rotate(0) scale(1)}100%{opacity:0;transform:translate(-50%,-78%) rotate(0) scale(.9)}}
 .bfx-txt{position:absolute;left:50%;bottom:-6%;transform:translateX(-50%);font:400 clamp(26px,9vw,46px)/1 Anton,Impact,sans-serif;color:#fff8e0;text-shadow:0 3px 0 #b8860b,0 0 12px rgba(255,200,60,.7);white-space:nowrap}
 .bfx-mascote{display:block;height:min(130px,18vh);width:auto;margin:6px auto}
 @keyframes bfx-pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.55)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}32%{transform:translate(-50%,-50%) scale(1)}82%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
@@ -2647,6 +2650,28 @@ body:has(.jg-pausa) .fl-btn,body:has(.jg-pausa) .fl-painel,body:has(.jg-pausa) .
 .ps-estilos{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0 0;padding:0;list-style:none}
 .ps-estilos li{display:inline-flex;align-items:center;gap:5px;padding:2px 9px 2px 5px;border:2px solid #f2a91b;border-radius:999px;background:rgb(255 247 230 / .12);color:#fff7e6}
 .ps-estilos li>span{display:inline-grid;line-height:0}.ps-estilos em{font:800 12px/1.2 'Hanken Grotesk',system-ui,sans-serif;font-style:normal}
+
+/* ===== CONTRASTE (30/nov/2026, pedido da Bea: "não dá pra ler"): textos claros em fundo claro e escuros em fundo escuro, achados por uma varredura automática de contraste ===== */
+/* Mundo do Ouvido: fase e frase de abertura em amarelo */
+.vv-fasetit,.vv-mundo .vv-fasetit{color:#142036!important;font-style:normal}
+.mo-hero p{color:#142036!important}
+/* sub-textos que ficavam apagados em fundo escuro */
+.rk-tit small{color:var(--rk-fg,#fff7e6)!important;opacity:1!important}
+.pm-card small{color:#e9efff!important;opacity:1!important}
+.pl-aulinha small{color:#e9efff!important}
+.kd-aulas-big .kab-t small{color:#2a1a05!important;opacity:1!important}
+.dc-list .dc-head small,.dc-list .dc-cat{color:#dcdaf0!important;opacity:1!important}
+/* Genius/Eco do Paul e xilofone: nome da nota legível em cada barra colorida (texto escuro com contorno claro) */
+.gn-bar,.jg-genius .gn-bar{color:#fff!important;text-shadow:0 0 3px #000,0 1px 2px #000,1px 1px 0 #000,-1px -1px 0 #000}
+.jg-genius .gn-bar.clara,.jg-genius .gn-key{color:#142036!important;text-shadow:0 1px 0 rgb(255 255 255 / .7)}
+/* botão desligado: continua legível (o apagado não pode sumir) */
+.btn:disabled,.btn[aria-disabled="true"]{opacity:.7}
+.im-card .im-salvar:disabled{opacity:.75!important;color:#fbe3a3!important;background:#5a3a10!important}
+/* Roleta: "Girar" desabilitado com texto escuro */
+.rl-spin:disabled,.rl-spin[disabled]{opacity:1;background:#e6b7bd!important;color:#4a1220!important;text-shadow:none}
+/* Escalas: nomes das notas coloridas com contorno escuro (letra branca em verde, laranja e azul-claro ficava fraca) */
+.vv-escala .vv-n,.vv-n{color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000,1px 1px 0 #000,-1px -1px 0 #000}
+.vv-escala .vv-tecla span,.vv-escala .vv-tecla i{text-shadow:0 1px 0 rgb(255 255 255 / .6)}
 /* cartão do amigo na sala: metas e reações do Paul */
 .ps-metas{flex-wrap:wrap;justify-content:center}.ps-meta{background:rgb(242 169 27/.18)!important;border:1px solid rgb(242 169 27/.6)!important}
 .ps-reagir{display:grid;gap:6px;justify-items:center;width:100%;margin-top:4px}.ps-reacoes{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
