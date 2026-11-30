@@ -12,7 +12,7 @@ check('foto sobe e a cartinha aparece', (await page.locator('.cr-thumb img').cou
 await page.locator('.pf-q[data-id="M7"]').click(); await sleep(400);
 check('4 modelos de post, sem o Épico', (await page.getByRole('radio', { name: 'Épico' }).count()) === 0 && (await page.locator('.fig-share .fig-chips').nth(1).locator('button').count()) === 4);
 await page.getByRole('radio', { name: 'story' }).click(); await page.getByRole('radio', { name: 'Palco' }).click(); await sleep(500);
-const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 40000 }), page.getByRole('button', { name: 'baixar / compartilhar' }).click()]); const b = fs.readFileSync(await dl.path());
+const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 40000 }), page.locator('.fig-share').getByRole('button', { name: 'salvar', exact: true }).click()]); const b = fs.readFileSync(await dl.path());
 check('baixa o story palco 1080x1920', b.readUInt32BE(16) === 1080 && b.readUInt32BE(20) === 1920 && /^MINHA_BELE_story_palco\.png$/.test(dl.suggestedFilename()), dl.suggestedFilename());
 await page.reload(); await page.waitForSelector('.cr-thumb img', { timeout: 10000 });
 check('foto, nome e modelo continuam depois de recarregar', (await page.inputValue('.cr-campos label:nth-child(1) input')) === 'BeLê' && (await page.locator('.pf-q.on').getAttribute('data-id')) === 'M7');
