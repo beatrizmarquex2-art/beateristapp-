@@ -9,6 +9,9 @@ import { svgIcone } from '../estilos-icones.js';
 let cssP = null;
 const carregaCss = () => cssP || (cssP = new Promise((ok) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/identidade-musical.css'; l.onload = () => ok(true); l.onerror = () => ok(false); document.head.append(l); }));
 
+const SVG_X = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="m3.5 3.5 9 9m0-9-9 9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
+const SVG_OK = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false"><path d="m3 8.5 3.2 3.2L13 4.6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const svgEl = (html, cls) => { const e = h('span', { class: cls, 'aria-hidden': 'true' }); e.innerHTML = html; return e; };
 /** Ícone (SVG ilustrado) de um item guardado, como elemento. */
 export function iconeEl(item, px = 28) { const s = h('span', { class: 'im-ic', 'aria-hidden': 'true' }); s.innerHTML = svgIcone(iconeDe(item), px); return s; }
 /** Fileira pequena com os estilos favoritos (ícone + nome), pro cartão de perfil. Devolve null se não há nenhum. */
@@ -35,7 +38,7 @@ export function secao() {
     cont.replaceChildren(`escolha até ${MAX_ESTILOS} · `, h('b', {}, `${sel.length} de ${MAX_ESTILOS}`));
     for (const [id, b] of botoes) { const on = tem(id); b.setAttribute('aria-checked', String(on)); b.classList.toggle('on', on); b.classList.toggle('cheio', !on && sel.length >= MAX_ESTILOS); }
     escolhidos.replaceChildren(...sel.map((it) => h('li', { class: 'im-chip tem' }, iconeEl(it, 22), h('span', {}, rotulo(it)),
-      h('button', { type: 'button', class: 'im-x', 'aria-label': `tirar ${rotulo(it)}`, onclick: () => { sel = sel.filter((x) => x !== it); msg.textContent = ''; erro.textContent = ''; atualiza(); } }, '×'))));
+      h('button', { type: 'button', class: 'im-x', 'aria-label': `tirar ${rotulo(it)}`, onclick: () => { sel = sel.filter((x) => x !== it); msg.textContent = ''; erro.textContent = ''; atualiza(); } }, svgEl(SVG_X, 'im-x-ic')))));
     escolhidos.hidden = !sel.length;
     salvar.disabled = !mudou(); salvar.setAttribute('aria-disabled', String(!mudou()));
   }
@@ -47,7 +50,7 @@ export function secao() {
     atualiza();
   }
   const grupos = GRUPOS.map(([nome, lista]) => h('fieldset', { class: 'im-grupo' }, h('legend', {}, nome),
-    h('div', { class: 'im-grade' }, ...lista.map(([id, rot]) => { const b = h('button', { type: 'button', class: 'im-op', role: 'checkbox', 'aria-checked': 'false', 'aria-label': rot, onclick: () => alterna(id) }, iconeEl(id, 40), h('span', { class: 'im-op-t' }, rot)); botoes.set(id, b); return b; }))));
+    h('div', { class: 'im-grade' }, ...lista.map(([id, rot]) => { const b = h('button', { type: 'button', class: 'im-op', role: 'checkbox', 'aria-checked': 'false', 'aria-label': rot, onclick: () => alterna(id) }, iconeEl(id, 40), h('span', { class: 'im-op-t' }, rot), svgEl(SVG_OK, 'im-ck')); botoes.set(id, b); return b; }))));
 
   // estilo escrito pela própria pessoa (moderado como o resto da plataforma)
   const campo = h('input', { class: 'field im-campo', type: 'text', maxlength: MAX_CUSTOM, autocomplete: 'off', placeholder: `meu estilo (até ${MAX_CUSTOM} letras)`, 'aria-label': 'adicionar um estilo meu' });
