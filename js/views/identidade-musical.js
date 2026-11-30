@@ -3,7 +3,7 @@
 import { h } from '../util.js';
 import { toast } from '../ui.js';
 import * as PERF from '../inicio-perfil.js';
-import { GRUPOS, MAX_ESTILOS, MAX_CUSTOM, checarCustom, limpaLista, rotulo, iconeDe, sugestoes } from '../estilos-musicais.js';
+import { GRUPOS, MAX_ESTILOS, limpaLista, rotulo, iconeDe, sugestoes } from '../estilos-musicais.js';
 import { svgIcone } from '../estilos-icones.js';
 
 let cssP = null;
@@ -54,18 +54,6 @@ export function secao() {
   const grupos = blocos.map(([nome, lista]) => h('fieldset', { class: 'im-grupo' }, h('legend', {}, nome),
     h('div', { class: 'im-grade' }, ...lista.map(([id, rot]) => { const b = h('button', { type: 'button', class: 'im-op', role: 'checkbox', 'aria-checked': 'false', 'aria-label': rot, onclick: () => alterna(id) }, h('span', { class: 'im-op-t' }, rot), svgEl(SVG_OK, 'im-ck')); botoes.set(id, b); return b; }))));
 
-  // estilo escrito pela própria pessoa (moderado como o resto da plataforma)
-  const campo = h('input', { class: 'field im-campo', type: 'text', maxlength: MAX_CUSTOM, autocomplete: 'off', placeholder: 'meu estilo', 'aria-label': 'adicionar um estilo meu' });
-  const add = () => {
-    erro.textContent = ''; msg.textContent = '';
-    const r = checarCustom(campo.value); if (r.erro) { erro.textContent = r.erro; return; }
-    if (tem(r.item)) { erro.textContent = 'você já escolheu esse.'; return; }
-    if (sel.length >= MAX_ESTILOS) { erro.textContent = `são no máximo ${MAX_ESTILOS} estilos. tire um pra adicionar o seu.`; return; }
-    sel = [...sel, r.item]; campo.value = ''; atualiza();
-  };
-  campo.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
-  const custom = h('div', { class: 'im-custom' }, campo, h('button', { type: 'button', class: 'btn small im-add', onclick: add }, 'adicionar'));
-
   function sugestoesDaPessoa() {
     const s = sugestoes(PERF.estilos()); sugEl.replaceChildren(); if (!s) return;
     sugEl.append(h('h3', { class: 'im-sug-t' }, 'pra você, pelo que você escolheu'),
@@ -86,7 +74,7 @@ export function secao() {
 
   const raiz = h('section', { class: 'card pad im-card', 'aria-labelledby': 'im-tit' },
     h('h2', { id: 'im-tit', class: 'im-titulo' }, 'MINHA IDENTIDADE MUSICAL'), h('p', { class: 'im-sub' }, 'quais estilos fazem parte da sua história?'),
-    cont, escolhidos, ...grupos, h('h3', { class: 'im-sub2' }, 'tem um estilo que não está na lista?'), custom, erro,
+    cont, escolhidos, ...grupos, erro,
     h('div', { class: 'im-acoes' }, salvar, msg), sugEl);
   atualiza(); sugestoesDaPessoa();
   const aoNuvem = () => { if (!vivo) return; const novo = PERF.estilos(); if (!mudou()) { sel = novo; salvo = novo.join('|'); atualiza(); sugestoesDaPessoa(); } };
