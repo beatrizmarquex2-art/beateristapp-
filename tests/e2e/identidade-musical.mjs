@@ -1,4 +1,4 @@
-// Minha identidade musical (aba Perfil): 27 estilos com ícones ilustrados, até 3 favoritos, estilo próprio moderado, salvar, mostrar no cartão e guardar.
+// Minha identidade musical (os estilos se escolhem no Início, na etiqueta "estilo"; o Perfil só mostra o resultado e o "meu passe"): 27 estilos com ícones ilustrados, até 3 favoritos, estilo próprio moderado, salvar, mostrar no cartão e guardar.
 import { serve, launch, sleep, check, done } from './harness.mjs';
 const { srv, url } = await serve(); const { browser, ctx } = await launch();
 const errs = []; const page = await ctx.newPage(); page.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
@@ -6,7 +6,8 @@ await ctx.route('**/rest/v1/rpc/aluno_acesso', (r) => r.fulfill({ status: 200, c
 await ctx.route('**/rest/v1/rpc/aluno_codigo_ok', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: 'true' }));
 await page.addInitScript(() => { try { localStorage.setItem('beaterista-aluno-nome', 'Teste'); localStorage.setItem('beaterista-aluno-codigo', 'TESTE1'); } catch (e) {} });
 const SHOTS = process.env.SHOTS || '/tmp/apo/im';
-await page.goto(url + '/aluno.html#/perfil'); await page.waitForSelector('.im-card', { timeout: 15000 }); await sleep(600);
+const abreEstilos = async () => { await page.goto('about:blank'); await page.goto(url + '/aluno.html#/inicio'); await page.waitForSelector('.in-pill', { timeout: 15000 }); await page.locator('.in-pill', { hasText: /estilo/ }).first().click(); await page.waitForSelector('.im-card', { timeout: 15000 }); };
+await abreEstilos(); await sleep(600);
 check('título, subtítulo e botão nos textos combinados', await page.evaluate(() => document.querySelector('.im-titulo').textContent === 'MINHA IDENTIDADE MUSICAL' && document.querySelector('.im-sub').textContent === 'quais estilos fazem parte da sua história?' && document.querySelector('.im-salvar').textContent === 'salvar preferências'));
 check('os 5 grupos oficiais aparecem juntos em 3 blocos e os 27 estilos estão todos lá', await page.evaluate(() => document.querySelectorAll('.im-grupo').length === 3 && document.querySelectorAll('.im-op').length === 27 && [...document.querySelectorAll('.im-grupo legend')].map((l) => l.textContent).join('|') === 'Rock & alternativo|Música brasileira · Pop & urbano|Eletrônica & atmosférica · Outros universos musicais'));
 check('a escolha de estilos é só texto: nenhum ícone nem emoji nas fichas', await page.evaluate(() => [...document.querySelectorAll('.im-op')].every((b) => !b.querySelector('.im-ic') && !/\p{Extended_Pictographic}/u.test(b.textContent))));
@@ -24,15 +25,17 @@ await page.evaluate(() => document.querySelector('.im-x[aria-label="tirar Lo-fi"
 await page.evaluate(() => [...document.querySelectorAll('.im-op')].find((b) => b.getAttribute('aria-label') === 'Reggae').click());
 await page.evaluate(() => document.querySelector('.im-salvar').click()); await sleep(300);
 check('salvar mostra "seu universo musical está tomando forma!"', await page.evaluate(() => document.querySelector('.im-msg').textContent === 'seu universo musical está tomando forma!'));
-check('os estilos aparecem no cartão de perfil', await page.evaluate(() => [...document.querySelectorAll('.pf-estilos .im-chip')].map((c) => c.textContent.trim()).join('|') === 'Rock clássico|Bossa nova|Reggae'));
+const pgPerfil = await ctx.newPage(); await pgPerfil.goto(url + '/aluno.html#/perfil'); await pgPerfil.waitForSelector('.ps-passe', { timeout: 15000 }); await sleep(500);
+check('os estilos aparecem no cartão de perfil', await pgPerfil.evaluate(() => [...document.querySelectorAll('.pf-estilos .im-chip')].map((c) => c.textContent.trim()).join('|') === 'Rock clássico|Bossa nova|Reggae'));
 check('aparecem sugestões (artistas, curiosidade, estudar, jogos e desafio) sem fechar nada', await page.evaluate(() => { const t = document.querySelector('.im-sug').textContent; return /artistas pra conhecer/.test(t) && /você sabia/.test(t) && /pra estudar/.test(t) && /jogos pra experimentar/.test(t) && /desafio/.test(t) && /todos os estilos e artistas continuam abertos/.test(t); }));
 check('salvo na conta do aluno: no aparelho e na nuvem (paraNuvem leva os 3)', await page.evaluate(async () => { const P = await import('/js/inicio-perfil.js'); const n = P.paraNuvem(); return P.estilos().join() === 'rock-classico,bossa-nova,reggae' && Array.isArray(n.s) && n.s.length === 3 && n.e === 'Rock clássico'; }));
 await page.screenshot({ path: `${SHOTS}-390-salvo.png`, fullPage: true });
 /* recarregar: continua lá, e dá pra alterar depois */
-await page.goto('about:blank'); await page.goto(url + '/aluno.html#/perfil'); await page.waitForSelector('.im-card'); await sleep(500);
+await abreEstilos(); await sleep(500);
 check('depois de recarregar as escolhas continuam marcadas', await page.evaluate(() => document.querySelectorAll('.im-op.on').length === 3 && document.querySelectorAll('.im-escolhidos li').length === 3 && /3 de 3/.test(document.querySelector('.im-cont').textContent)));
 await page.evaluate(() => document.querySelector('.im-x[aria-label="tirar Reggae"]').click()); await page.evaluate(() => [...document.querySelectorAll('.im-op')].find((b) => b.getAttribute('aria-label') === 'Jazz' || b.getAttribute('aria-label') === 'Country').click()); await page.evaluate(() => document.querySelector('.im-salvar').click()); await sleep(200);
-check('dá pra alterar as preferências a qualquer momento', await page.evaluate(async () => { const P = await import('/js/inicio-perfil.js'); return P.estilos().join() === 'rock-classico,bossa-nova,country' && [...document.querySelectorAll('.pf-estilos .im-chip')].map((c) => c.textContent.trim()).join('|') === 'Rock clássico|Bossa nova|Country'; }));
+await pgPerfil.reload(); await pgPerfil.waitForSelector('.ps-passe'); await sleep(500);
+check('dá pra alterar as preferências a qualquer momento', (await page.evaluate(async () => { const P = await import('/js/inicio-perfil.js'); return P.estilos().join() === 'rock-classico,bossa-nova,country'; })) && (await pgPerfil.evaluate(() => [...document.querySelectorAll('.pf-estilos .im-chip')].map((c) => c.textContent.trim()).join('|') === 'Rock clássico|Bossa nova|Country')));
 /* compatibilidade com o "estilo" antigo do passe e limpeza do que vem de fora */
 check('o estilo antigo do passe vira o 1º favorito e dados ruins da nuvem são limpos', await page.evaluate(async () => { const P = await import('/js/inicio-perfil.js'); P.gravarEstilos([]); P.gravar('e', 'pop'); const a = P.estilos().join(); P.daNuvem({ t: Date.now() + 1000, s: ['mpb', 'porra', 'x:porra', 'nao-existe', 'pop', 'blues', 'rap'] }); return a === 'pop' && P.estilos().join() === 'mpb,pop,blues'; }));
 /* o cartão do perfil na sala só leva os estilos limpos */
