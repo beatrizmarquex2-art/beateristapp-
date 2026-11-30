@@ -6,6 +6,7 @@ await ctx.route('**/rest/v1/rpc/aluno_acesso', (r) => r.fulfill({ status: 200, c
 await ctx.route('**/rest/v1/rpc/aluno_codigo_ok', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: 'true' }));
 const base = () => { try { localStorage.setItem('beaterista-aluno-nome', 'Teste'); localStorage.setItem('beaterista-aluno-codigo', 'TESTE1'); } catch (e) {} };
 await page.addInitScript(base);
+await page.addInitScript(() => { window.__ukSemContagem = true; }); // a contagem 3-2-1 do kit tem teste próprio (ui-kit.mjs); aqui ela só atrasaria as fases
 const shot = (n) => page.screenshot({ path: `${process.env.SHOTS || '/tmp'}/ouvido-${n}.png` });
 const espera = (fn, ms = 15000) => page.waitForFunction(fn, null, { timeout: ms });
 const nodes = () => page.locator('.mp-node').count();
