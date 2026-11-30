@@ -49,7 +49,9 @@ export function secao() {
     else sel = [...sel, id];
     atualiza();
   }
-  const grupos = GRUPOS.map(([nome, lista]) => h('fieldset', { class: 'im-grupo' }, h('legend', {}, nome),
+  // na tela os 5 grupos oficiais ficam juntos em 3 blocos (pra não ficar separado demais); os nomes oficiais continuam na legenda
+  const BLOCOS = [[0], [1, 2], [3, 4]]; const blocos = BLOCOS.map((ix) => [ix.map((i) => GRUPOS[i][0]).join(' · '), ix.flatMap((i) => GRUPOS[i][1])]);
+  const grupos = blocos.map(([nome, lista]) => h('fieldset', { class: 'im-grupo' }, h('legend', {}, nome),
     h('div', { class: 'im-grade' }, ...lista.map(([id, rot]) => { const b = h('button', { type: 'button', class: 'im-op', role: 'checkbox', 'aria-checked': 'false', 'aria-label': rot, onclick: () => alterna(id) }, h('span', { class: 'im-op-t' }, rot), svgEl(SVG_OK, 'im-ck')); botoes.set(id, b); return b; }))));
 
   // estilo escrito pela própria pessoa (moderado como o resto da plataforma)
