@@ -1,7 +1,8 @@
 // "Sobre mim" do passe (Início): instrumento, estilo favorito e meta. A pessoa escolhe em chips (sem digitar nada). Fica no aparelho (um conjunto por nome) e,
-// pra quem tem código, vai pra nuvem junto com o progresso (js/progresso-nuvem.js). Formato: { i, e, m, t } (t = quando mudou; o mais recente ganha).
+// pra quem tem código, vai pra nuvem junto com o progresso (js/progresso-nuvem.js). Formato: { i, e, m, g, t } (g = até 3 metas: ids do catálogo ou "c:texto", ver metas.js; m = a meta única antiga, que vira a 1ª de g; t = quando mudou; o mais recente ganha).
 import { chave as chaveAluno } from './chave-aluno.js';
-import { bloqueada } from './palavras-bloqueadas.js';
+import { bloqueada, MSG_LINGUAGEM } from './palavras-bloqueadas.js';
+import * as MT from './metas.js';
 const KEY = 'bt-inicio-perfil';
 export const CHAVE_NUVEM = 'beaterista-inicio-perfil';
 /** Os campos e as opções de cada um. A primeira letra do campo (i, e, m) é a chave guardada. */
@@ -22,7 +23,12 @@ export function checarLivre(k, raw) {
 }
 /** O valor serve? Opções da lista sempre; texto livre nos campos `livre`. Nunca confia no que vem de fora. */
 export const valido = (k, v) => { const c = CAMPOS.find((x) => x.k === k); if (!c) return ''; if (c.opcoes.includes(v)) return v; return c.livre ? limpaLivre(v, c.max) : ''; };
-const limpa = (o) => { const r = { t: Number(o && o.t) || 0 }; for (const c of CAMPOS) r[c.k] = valido(c.k, o && o[c.k]); return r; };
+export const limpaMeta = (t) => limpaLivre(t, MT.MAX_TEXTO);
+const limpa = (o) => {
+  const r = { t: Number(o && o.t) || 0 }; for (const c of CAMPOS) r[c.k] = valido(c.k, o && o[c.k]);
+  r.g = MT.limpaLista(o && o.g !== undefined ? o.g : MT.daMetaAntiga(r.m), limpaMeta); // quem só tinha a meta antiga mantém ela como 1ª meta
+  return r;
+};
 const chave = () => chaveAluno(KEY);
 const lsLer = () => { try { return localStorage.getItem(chave()); } catch { return null; } };
 const lsGravar = (v) => { try { localStorage.setItem(chave(), v); } catch { /* sem armazenamento */ } };
@@ -33,5 +39,16 @@ export function gravar(k, v) {
   const o = ler(); o[k] = valido(k, v); o.t = Date.now(); lsGravar(JSON.stringify(o));
   import('./progresso-nuvem.js').then((m) => m.enviar()).catch(() => { /* sem internet: sobe depois */ });
 }
-export const paraNuvem = () => { const o = ler(); return o.i || o.e || o.m || o.t ? o : undefined; };
+export const paraNuvem = () => { const o = ler(); return o.i || o.e || o.m || o.g.length || o.t ? o : undefined; };
 export function daNuvem(n) { if (!n || typeof n !== 'object') return; const novo = limpa(n); if (novo.t > ler().t) lsGravar(JSON.stringify(novo)); }
+
+/** As metas de agora: [{ g (guardada), texto, personalizada }], até 3. */
+export const metas = () => ler().g.map((g) => ({ g, texto: MT.textoDe(g), personalizada: MT.ehPersonalizada(g) }));
+/** Guarda a lista de metas (só o que vale: até 3, sem repetir, texto livre sem palavras que não podem). */
+export function gravarMetas(lista) { const o = ler(); o.g = MT.limpaLista(lista, limpaMeta); o.t = Date.now(); lsGravar(JSON.stringify(o)); import('./progresso-nuvem.js').then((m) => m.enviar()).catch(() => { /* sem internet: sobe depois */ }); }
+/** Confere uma meta personalizada: { valor, erro }. */
+export function checarMeta(raw) {
+  const t = limpaTexto(raw, MT.MAX_TEXTO); if (!t) return { valor: '', erro: 'escreva a sua meta antes.' };
+  if (bloqueada(raw) || bloqueada(t)) return { valor: '', erro: MSG_LINGUAGEM };
+  return { valor: t, erro: '' };
+}
