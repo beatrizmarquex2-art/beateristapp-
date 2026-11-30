@@ -9,7 +9,7 @@ import { dragSort } from '../dragsort.js';
 import { attachFesta } from '../jogos/festa.js';
 import { soundOn, setSound } from '../jogos/base.js';
 import { silence } from '../audio.js';
-import { salaAtual, esquecerSala, PAUSA_TIPOS, PAUSA_RESP } from '../jogos/online.js';
+import { salaAtual, esquecerSala, PAUSA_TIPOS, PAUSA_RESP, REACOES } from '../jogos/online.js';
 import { abrirPerfil } from '../jogos/perfil-sala.js';
 import { montarFalas } from '../jogos/falas-sala.js';
 import * as CODE from '../codigo.js';
@@ -63,7 +63,7 @@ const GAMES = [
   ['rudimentos', 'Rudimentix', '@rudimentix.webp', rudimentos, 'toque os padrões das mãos: E e D · 11 fases'],
   ['paulrush', 'Paul Rush', '@paul_rush.webp', paulrush, 'corra em 3 pistas, desvie e escolha a resposta musical certa · 12 fases'],
   ['genius', 'Eco do Paul', '@eco_do_paul.webp', genius, 'o Paul toca, você repete · cada rodada ganha 1 nota · xilofone, piano, bateria e violão'],
-  ['treino', 'Treino livre', '@treino_livre.webp', treino, 'jogue à vontade os jogos da Fuga e do Figurix · sem trilha e sem estrela'],
+  ['treino', 'Treino livre', '@treino_livre.webp', treino, 'jogue à vontade os jogos da Fuga · cada rodada completa vale 1 ★'],
   ['copia', 'Copia Aí', 'copia.svg', copia, 'o Paul toca, você copia · a melodia cresce'],
   ['paultavivo', 'pauLta ao Vivo', 'pauta-vivo.svg', paultavivo, 'leia a nota e toque de verdade'],
   ['groove', 'Eco de Groove', 'groove.svg', groove, 'repita a levada do Paul · bumbo, caixa e chimbal'],
@@ -318,7 +318,7 @@ function game(host, entry) {
   // faixa "na sala": um chip com o nome de cada outra pessoa; tocar abre o perfil dela (foto e 3 favoritos, se ela ligou "mostrar meu perfil na sala")
   const faixa = h('div', { class: 'jg-seg ps-faixa', role: 'group', 'aria-label': 'quem está na sala', hidden: true });
   const desenhaFaixa = () => { const s = salaAtual(); const c = s && s.conn; if (!c) { faixa.hidden = true; return; } const ns = c.nomes(); const outros = ns.map((_, i) => i).filter((i) => i !== c.me); if (!outros.length) { faixa.hidden = true; return; }
-    faixa.replaceChildren(...outros.map((i) => { const n = c.nomeDe(i, ns.length > 2 ? `jogador ${i + 1}` : 'o outro'); return h('button', { type: 'button', class: `ps-chip${c.perfilDe(i) ? ' tem' : ''}`, 'aria-label': `ver o perfil de ${n}`, onclick: () => abrirPerfil(n, c.perfilDe(i)) }, n, h('i', { 'aria-hidden': 'true' }, '›')); })); faixa.hidden = false; };
+    faixa.replaceChildren(...outros.map((i) => { const n = c.nomeDe(i, ns.length > 2 ? `jogador ${i + 1}` : 'o outro'); return h('button', { type: 'button', class: `ps-chip${c.perfilDe(i) ? ' tem' : ''}`, 'aria-label': `ver o perfil de ${n}`, onclick: () => abrirPerfil(n, c.perfilDe(i), { reacoes: REACOES, enviar: (id) => c.falar(`r:${id}`) }) }, n, h('i', { 'aria-hidden': 'true' }, '›')); })); faixa.hidden = false; };
   document.addEventListener('bt-perfis-sala', desenhaFaixa); document.addEventListener('bt-pausa-sala', desenhaFaixa);
   const falas = montarFalas(); // botão redondo do Paul + coluna de reações e avisos que chegam (só aparece dentro de sala por código)
   const btnPausa = h('button', { class: 'btn small ghost jg-pausa-btn', type: 'button', 'aria-label': 'pausar o jogo', onclick: pausar }, h('span', { 'aria-hidden': 'true' }, '⏸'), h('span', { class: 'jg-lbl' }, ' pausa'));
