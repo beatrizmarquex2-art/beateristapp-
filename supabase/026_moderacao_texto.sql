@@ -1,4 +1,4 @@
--- MODERAÇÃO DE TEXTO NO SERVIDOR (dez/2026) — NÃO APLICADA: só vale depois que a Bea autorizar rodar no projeto do Beaterista (beaterista-app).
+-- MODERAÇÃO DE TEXTO NO SERVIDOR (30/nov/2026) · migração 026 (a 025 já é a central de participação) — NÃO APLICADA: só vale depois que a Bea autorizar rodar no projeto do Beaterista (beaterista-app).
 -- Espelha js/palavras-bloqueadas.js: o app já confere no aparelho, aqui o banco recusa o texto mesmo se alguém burlar a tela.
 -- Pega palavras com número/símbolo no lugar de letra (p0rra), letras repetidas, espaço ou ponto no meio (p u t a) e as gírias/memes da lista.
 -- NÃO bloqueia números de verdade (67 bpm), nomes de artistas ou termos de música. O meme "67" só vale sozinho.

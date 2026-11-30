@@ -1,8 +1,9 @@
 // "Sobre mim" do passe (Início): instrumento, estilo favorito e meta. A pessoa escolhe em chips (sem digitar nada). Fica no aparelho (um conjunto por nome) e,
-// pra quem tem código, vai pra nuvem junto com o progresso (js/progresso-nuvem.js). Formato: { i, e, m, g, t } (g = até 3 metas: ids do catálogo ou "c:texto", ver metas.js; m = a meta única antiga, que vira a 1ª de g; t = quando mudou; o mais recente ganha).
+// pra quem tem código, vai pra nuvem junto com o progresso (js/progresso-nuvem.js). Formato: { i, e, m, g, s, t } (t = quando mudou; o mais recente ganha). `s` = até 3 estilos favoritos ("minha identidade musical", ver estilos-musicais.js); `e` = o 1º deles (campo antigo, continua valendo). `g` = até 3 metas (ids do catálogo ou "c:texto", ver metas.js); `m` = a meta única antiga, que vira a 1ª de `g`.
 import { chave as chaveAluno } from './chave-aluno.js';
 import { bloqueada, MSG_LINGUAGEM } from './palavras-bloqueadas.js';
 import * as MT from './metas.js';
+import { limpaLista as limpaEstilos, rotulo as rotuloEstilo } from './estilos-musicais.js';
 const KEY = 'bt-inicio-perfil';
 export const CHAVE_NUVEM = 'beaterista-inicio-perfil';
 /** Os campos e as opções de cada um. A primeira letra do campo (i, e, m) é a chave guardada. */
@@ -26,6 +27,7 @@ export const valido = (k, v) => { const c = CAMPOS.find((x) => x.k === k); if (!
 export const limpaMeta = (t) => limpaLivre(t, MT.MAX_TEXTO);
 const limpa = (o) => {
   const r = { t: Number(o && o.t) || 0 }; for (const c of CAMPOS) r[c.k] = valido(c.k, o && o[c.k]);
+  r.s = limpaEstilos(o && o.s); if (!r.s.length && r.e) { const x = limpaEstilos([r.e]); if (x.length) r.s = x; } // quem só tinha o "estilo" antigo: ele vira o 1º favorito
   r.g = MT.limpaLista(o && o.g !== undefined ? o.g : MT.daMetaAntiga(r.m), limpaMeta); // quem só tinha a meta antiga mantém ela como 1ª meta
   return r;
 };
@@ -34,13 +36,21 @@ const lsLer = () => { try { return localStorage.getItem(chave()); } catch { retu
 const lsGravar = (v) => { try { localStorage.setItem(chave(), v); } catch { /* sem armazenamento */ } };
 const ler = () => { try { return limpa(JSON.parse(lsLer() || 'null')); } catch { return limpa(null); } };
 /** { i, e, m } do aluno de agora ('' = ainda não escolheu). */
-export const perfil = () => { const { t: _t, ...resto } = ler(); return resto; };
+export const perfil = () => { const { t: _t, s: _s, ...resto } = ler(); return resto; };
+/** Os estilos favoritos de agora (até 3): ids oficiais ou "x:texto". */
+export const estilos = () => ler().s.slice();
+/** Troca os estilos favoritos (limpa, no máximo 3). O campo antigo `e` acompanha o 1º. Sobe pra nuvem junto com o progresso. */
+export function gravarEstilos(lista) {
+  const o = ler(); o.s = limpaEstilos(lista); o.e = o.s.length ? valido('e', rotuloEstilo(o.s[0])) : ''; o.t = Date.now(); lsGravar(JSON.stringify(o));
+  import('./progresso-nuvem.js').then((m) => m.enviar()).catch(() => { /* sem internet: sobe depois */ });
+  return o.s;
+}
 export function gravar(k, v) {
-  const o = ler(); o[k] = valido(k, v); o.t = Date.now(); lsGravar(JSON.stringify(o));
+  const o = ler(); o[k] = valido(k, v); if (k === 'e') o.s = o.e ? limpaEstilos([o.e]) : []; o.t = Date.now(); lsGravar(JSON.stringify(o)); // o estilo escolhido no passe vira o único favorito
   import('./progresso-nuvem.js').then((m) => m.enviar()).catch(() => { /* sem internet: sobe depois */ });
 }
-export const paraNuvem = () => { const o = ler(); return o.i || o.e || o.m || o.g.length || o.t ? o : undefined; };
-export function daNuvem(n) { if (!n || typeof n !== 'object') return; const novo = limpa(n); if (novo.t > ler().t) lsGravar(JSON.stringify(novo)); }
+export const paraNuvem = () => { const o = ler(); return o.i || o.e || o.m || o.s.length || o.g.length || o.t ? o : undefined; };
+export function daNuvem(n) { if (!n || typeof n !== 'object') return; const novo = limpa(n); if (novo.t > ler().t) { lsGravar(JSON.stringify(novo)); try { window.dispatchEvent(new CustomEvent('bt-perfil-nuvem')); } catch { /* fora do navegador */ } } }
 
 /** As metas de agora: [{ g (guardada), texto, personalizada }], até 3. */
 export const metas = () => ler().g.map((g) => ({ g, texto: MT.textoDe(g), personalizada: MT.ehPersonalizada(g) }));

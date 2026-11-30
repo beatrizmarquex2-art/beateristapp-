@@ -7,6 +7,8 @@ import * as D from '../figurinhas/dono.js';
 import * as FAV from '../inicio-fav.js';
 import * as PERF from '../inicio-perfil.js';
 import { limpaLista, textoDe } from '../metas.js';
+import * as ES from '../estilos-musicais.js';
+import { svgIcone } from '../estilos-icones.js';
 
 const KEY = 'bt-perfil-sala';
 export const ligado = () => D.lsLer(KEY) === '1';
@@ -31,8 +33,8 @@ export async function preparar() {
   let d = ''; try { const b = await D.metaLer('perfil-foto'); if (b) d = await miniatura(b); } catch { /* sem foto */ }
   if (d.length > MAX_D) d = '';
   const f = (() => { try { return FAV.favoritos().slice(0, 6).map((x) => String(x).slice(0, 40)); } catch { return []; } })();
-  const sobre = (() => { try { const o = PERF.perfil(); return { i: o.i, e: o.e, m: o.m, g: PERF.metas().map((x) => x.g) }; } catch { return {}; } })(); // instrumento, estilo e metas do passe
-  cache = f.length || d || sobre.i || sobre.e || sobre.m || (sobre.g || []).length ? { f, d, s: sobre } : null; return cache;
+  const sobre = (() => { try { const o = PERF.perfil(); return { i: o.i, e: o.e, m: o.m, g: PERF.metas().map((x) => x.g), st: PERF.estilos().map(ES.rotulo) }; } catch { return {}; } })(); // instrumento, estilo, meta do passe e os estilos favoritos (nomes)
+  cache = f.length || d || sobre.i || sobre.e || sobre.m || (sobre.g || []).length || (sobre.st && sobre.st.length) ? { f, d, s: sobre } : null; return cache;
 }
 /** O que mando agora (ou null se está desligado ou ainda não preparou). */
 export const meu = () => (ligado() ? cache : null);
@@ -43,7 +45,8 @@ export function limpa(p) {
   const d = typeof p.d === 'string' && p.d.length <= MAX_D && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.d) ? p.d : '';
   const so = {}; for (const c of PERF.CAMPOS) { const v = p.s && typeof p.s === 'object' ? p.s[c.k] : ''; so[c.k] = PERF.valido(c.k, v); } // só valores da lista (ou texto livre limpo, no estilo)
   so.g = limpaLista(p.s && p.s.g, PERF.limpaMeta); // até 3 metas (texto livre limpo e sem palavras que não podem)
-  return f.length || d || so.i || so.e || so.m || so.g.length ? { f, d, s: so } : null;
+  so.st = ES.limpaLista((p.s && Array.isArray(p.s.st) ? p.s.st : []).map(ES.itemDeRotulo)).map(ES.rotulo); // estilos favoritos: só oficiais ou texto próprio que passa na moderação, no máximo 3
+  return f.length || d || so.i || so.e || so.m || so.g.length || so.st.length ? { f, d, s: so } : null;
 }
 
 let catCache = null;
@@ -66,6 +69,7 @@ export function abrirPerfil(nome, perfil, reagir = null) {
     p.f.forEach((n) => favs.append(h('div', { class: 'ps-fav' }, h('b', { class: 'ps-fav-foto' }, h('i', {}, '♪')), h('small', {}, n))));
     const etiquetas = PERF.CAMPOS.filter((c) => c.k !== 'm' && p.s && p.s[c.k]).map((c) => h('em', { class: 'ps-pill' }, `${c.nome}: ${p.s[c.k]}`));
     if (etiquetas.length) raiz.append(h('div', { class: 'ps-pills' }, ...etiquetas));
+    if (p.s && p.s.st && p.s.st.length) raiz.append(h('ul', { class: 'ps-estilos', 'aria-label': 'estilos musicais favoritos' }, ...p.s.st.map((nome) => { const ic = h('span', { 'aria-hidden': 'true' }); ic.innerHTML = svgIcone(ES.iconeDe(ES.itemDeRotulo(nome)), 22); return h('li', {}, ic, h('em', {}, nome)); })));
     const metas = ((p.s && p.s.g) || []).map(textoDe).filter(Boolean);
     if (metas.length) raiz.append(h('p', { class: 'ps-lab' }, 'metas'), h('div', { class: 'ps-pills ps-metas' }, ...metas.map((t) => h('em', { class: 'ps-pill ps-meta' }, t))));
     raiz.append(h('p', { class: 'ps-lab' }, p.f.length ? `no repertório de ${nome}` : 'ainda sem favoritos'), favs);
