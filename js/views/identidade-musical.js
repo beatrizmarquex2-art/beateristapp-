@@ -53,7 +53,7 @@ export function secao() {
     h('div', { class: 'im-grade' }, ...lista.map(([id, rot]) => { const b = h('button', { type: 'button', class: 'im-op', role: 'checkbox', 'aria-checked': 'false', 'aria-label': rot, onclick: () => alterna(id) }, h('span', { class: 'im-op-t' }, rot), svgEl(SVG_OK, 'im-ck')); botoes.set(id, b); return b; }))));
 
   // estilo escrito pela própria pessoa (moderado como o resto da plataforma)
-  const campo = h('input', { class: 'field im-campo', type: 'text', maxlength: MAX_CUSTOM, autocomplete: 'off', placeholder: `meu estilo (até ${MAX_CUSTOM} letras)`, 'aria-label': 'adicionar um estilo meu' });
+  const campo = h('input', { class: 'field im-campo', type: 'text', maxlength: MAX_CUSTOM, autocomplete: 'off', placeholder: 'meu estilo', 'aria-label': 'adicionar um estilo meu' });
   const add = () => {
     erro.textContent = ''; msg.textContent = '';
     const r = checarCustom(campo.value); if (r.erro) { erro.textContent = r.erro; return; }
