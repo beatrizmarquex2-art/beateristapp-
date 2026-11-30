@@ -37,7 +37,7 @@ export function secao() {
   function atualiza() {
     cont.replaceChildren(`escolha até ${MAX_ESTILOS} · `, h('b', {}, `${sel.length} de ${MAX_ESTILOS}`));
     for (const [id, b] of botoes) { const on = tem(id); b.setAttribute('aria-checked', String(on)); b.classList.toggle('on', on); b.classList.toggle('cheio', !on && sel.length >= MAX_ESTILOS); }
-    escolhidos.replaceChildren(...sel.map((it) => h('li', { class: 'im-chip tem' }, iconeEl(it, 22), h('span', {}, rotulo(it)),
+    escolhidos.replaceChildren(...sel.map((it) => h('li', { class: 'im-chip tem' }, h('span', {}, rotulo(it)),
       h('button', { type: 'button', class: 'im-x', 'aria-label': `tirar ${rotulo(it)}`, onclick: () => { sel = sel.filter((x) => x !== it); msg.textContent = ''; erro.textContent = ''; atualiza(); } }, svgEl(SVG_X, 'im-x-ic')))));
     escolhidos.hidden = !sel.length;
     salvar.disabled = !mudou(); salvar.setAttribute('aria-disabled', String(!mudou()));
@@ -50,7 +50,7 @@ export function secao() {
     atualiza();
   }
   const grupos = GRUPOS.map(([nome, lista]) => h('fieldset', { class: 'im-grupo' }, h('legend', {}, nome),
-    h('div', { class: 'im-grade' }, ...lista.map(([id, rot]) => { const b = h('button', { type: 'button', class: 'im-op', role: 'checkbox', 'aria-checked': 'false', 'aria-label': rot, onclick: () => alterna(id) }, iconeEl(id, 40), h('span', { class: 'im-op-t' }, rot), svgEl(SVG_OK, 'im-ck')); botoes.set(id, b); return b; }))));
+    h('div', { class: 'im-grade' }, ...lista.map(([id, rot]) => { const b = h('button', { type: 'button', class: 'im-op', role: 'checkbox', 'aria-checked': 'false', 'aria-label': rot, onclick: () => alterna(id) }, h('span', { class: 'im-op-t' }, rot), svgEl(SVG_OK, 'im-ck')); botoes.set(id, b); return b; }))));
 
   // estilo escrito pela própria pessoa (moderado como o resto da plataforma)
   const campo = h('input', { class: 'field im-campo', type: 'text', maxlength: MAX_CUSTOM, autocomplete: 'off', placeholder: `meu estilo (até ${MAX_CUSTOM} letras)`, 'aria-label': 'adicionar um estilo meu' });
@@ -62,7 +62,7 @@ export function secao() {
     sel = [...sel, r.item]; campo.value = ''; atualiza();
   };
   campo.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
-  const custom = h('div', { class: 'im-custom' }, iconeEl('outro', 36), campo, h('button', { type: 'button', class: 'btn small im-add', onclick: add }, 'adicionar'));
+  const custom = h('div', { class: 'im-custom' }, campo, h('button', { type: 'button', class: 'btn small im-add', onclick: add }, 'adicionar'));
 
   function sugestoesDaPessoa() {
     const s = sugestoes(PERF.estilos()); sugEl.replaceChildren(); if (!s) return;
