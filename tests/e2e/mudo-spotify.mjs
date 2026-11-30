@@ -12,8 +12,10 @@ for (let i = 0; i < 4; i++) { await p.mouse.click(200, 300 + i * 40); await slee
 check('mudo: a sessão de áudio fica em "ambient" (mistura com o Spotify)', (await p.evaluate(() => navigator.audioSession.type)) === 'ambient', await p.evaluate(() => navigator.audioSession.type));
 check('mudo: nunca pede "playback" e não toca o áudio de fundo (que segura o celular)', !(await p.evaluate(() => window.__tipos)).includes('playback') && (await p.evaluate(() => window.__plays)) === 0, JSON.stringify(await p.evaluate(() => [window.__tipos, window.__plays])));
 // liga o som: volta ao "playback" (som sai mesmo no silencioso) e toca o áudio mudo de fundo
-await p.evaluate(async () => { const A = await import('/js/audio.js'); A.setMuted(false); A.audio(); }); await p.mouse.click(200, 300); await sleep(400);
-check('som ligado: sessão "playback" e áudio de fundo tocando', (await p.evaluate(() => navigator.audioSession.type)) === 'playback' && (await p.evaluate(() => window.__plays)) >= 1, await p.evaluate(() => navigator.audioSession.type));
+check('PADRÃO: "misturar com o Spotify" já vem ligado (ninguém precisa ir nos ajustes)', await p.evaluate(async () => (await import('/js/audio.js')).misturaLigada()) === true);
+// "tocar mesmo no silencioso" = misturar DESLIGADO (o jogo toca no silencioso; o Spotify pausa)
+await p.evaluate(async () => { const A = await import('/js/audio.js'); A.setMistura(false); A.setMuted(false); A.audio(); }); await p.mouse.click(200, 300); await sleep(400);
+check('som ligado (misturar desligado): sessão "playback" e áudio de fundo tocando', (await p.evaluate(() => navigator.audioSession.type)) === 'playback' && (await p.evaluate(() => window.__plays)) >= 1, await p.evaluate(() => navigator.audioSession.type));
 // silencia de novo: solta a sessão e pausa o áudio de fundo
 const pausasAntes = await p.evaluate(() => window.__pauses);
 await p.evaluate(async () => { const A = await import('/js/audio.js'); A.setMuted(true); }); await sleep(300);
