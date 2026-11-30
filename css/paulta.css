@@ -140,3 +140,10 @@
 .pl-run:is([data-tema="palco"],[data-tema="minimal"],[data-tema="arcade"]) .pl-result .kx-star:not(.on){color:#8e96a8}
 /* botões "jogar de novo" e "mapa de fases" legíveis nos escuros */
 .pl-run:is([data-tema="palco"],[data-tema="minimal"],[data-tema="arcade"]) .pl-result .kx-botrow .kd-chip{background:#fff1cf!important;color:#15233b!important;border:2px solid #15233b!important}
+
+/* mundos trancados da pauLta: continuam "apagados", mas o texto (nome do mundo e "faltam 3 ★…") dá pra ler */
+.kx-g.pl-locked{opacity:.9;filter:grayscale(.65)}
+.kx-arc .kx-g.pl-locked .kx-gt,.kx-g.pl-locked .kx-gt{color:#1b1818!important}
+.kx-arc .kx-g.pl-locked .kx-gm,.kx-g.pl-locked .kx-gm{color:#3a1f25!important;font-weight:800}
+/* aviso "concluindo as aulas lá você ganha estrela" no fundo escuro */
+.pl-run .pl-aulinha small{color:#e9efff!important;opacity:1!important}
