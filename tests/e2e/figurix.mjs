@@ -28,7 +28,7 @@ check('fase 1 concluída com 3 estrelas (sem erro)', /concluída/.test(await pag
 await page.getByRole('button', { name: 'ver o mapa' }).click(); await page.waitForSelector('.mp-node');
 // fase 3: monte a colcheia
 await abre(2); await page.waitForSelector('.fx-peca');
-check('fase 3: pede pra montar a colcheia', /monte a colcheia/.test(await page.textContent('.fx-q')));
+check('fase 3: pede pra montar a semínima', /monte a semínima/.test(await page.textContent('.fx-q')));
 await page.getByRole('button', { name: 'não preenchida', exact: true }).click(); await page.getByRole('button', { name: 'sem haste', exact: true }).click(); await page.getByRole('button', { name: '2 colchetes' }).click(); await page.getByRole('button', { name: 'conferir' }).click(); await sleep(200);
 check('montou errado: peças erradas ficam vermelhas e conta erro', (await page.locator('.fx-peca.no').count()) >= 1 && (await page.evaluate(() => window.__figurix.erros)) === 1);
 await page.getByRole('button', { name: 'preenchida', exact: true }).click(); await page.getByRole('button', { name: 'com haste', exact: true }).click(); await page.getByRole('button', { name: '1 colchete' }).click(); await page.getByRole('button', { name: 'conferir' }).click(); await sleep(1500);
@@ -37,7 +37,7 @@ await mapa();
 // fase 4: ligar 3
 await abre(3); await page.waitForSelector('.fx-lig');
 check('fase 4: 3 figuras e 3 nomes', (await page.locator('.fx-lig:not(.nome)').count()) === 3 && (await page.locator('.fx-lig.nome').count()) === 3);
-for (const f of await page.locator('.fx-lig:not(.nome)').evaluateAll((e) => e.map((x) => x.dataset.f))) { await page.locator(`.fx-lig[data-f="${f}"]`).click(); await page.locator(`.fx-lig.nome[data-n="${f}"]`).click(); await sleep(150); }
+for (let rod = 0; rod < 3; rod++) { for (const f of await page.locator('.fx-lig:not(.nome)').evaluateAll((e) => e.map((x) => x.dataset.f))) { await page.locator(`.fx-lig[data-f="${f}"]`).click(); await page.locator(`.fx-lig.nome[data-n="${f}"]`).click(); await sleep(150); } await sleep(1100); }
 await sleep(1200);
 check('ligou tudo: fase concluída', /concluída/.test(await page.textContent('.jg-figurix')));
 await page.getByRole('button', { name: 'ver o mapa' }).click(); await page.waitForSelector('.mp-node');

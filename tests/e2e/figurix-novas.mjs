@@ -12,7 +12,7 @@ const nivel = (tipo, nv) => PHASES.find((p) => p.tipo === tipo && p.nivel === nv
 const concluida = async () => { await sleep(1400); return /concluída/.test(await page.textContent('.jg-figurix')); };
 // ligar por valor (nível 4 = tipo "valor")
 let n = nivel('ligar', 4); await abre(n);
-for (const f of await page.locator('.fx-lig:not(.nome)').evaluateAll((e) => e.map((x) => x.dataset.f))) { await page.locator(`.fx-lig[data-f="${f}"]`).click(); await page.locator(`.fx-lig.nome[data-n="${f}"]`).click(); await sleep(120); }
+for (let rod = 0; rod < 3; rod++) { for (const f of await page.locator('.fx-lig:not(.nome)').evaluateAll((e) => e.map((x) => x.dataset.f))) { await page.locator(`.fx-lig[data-f="${f}"]`).click(); await page.locator(`.fx-lig.nome[data-n="${f}"]`).click(); await sleep(120); } await sleep(1100); }
 check(`fase ${n} (ligar figura ↔ quanto vale): ligou tudo`, await concluida());
 // (a memória agora tem 3 formatos: veja figurix-jogos-novos.mjs)
 // monte a figura (nível 6: semifusa com 4 colchetes etc.)
