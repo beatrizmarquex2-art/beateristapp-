@@ -107,4 +107,7 @@ test('maratona: trechos emendados sem buraco nem sobreposição, e cada um é pa
   }
 });
 
-test('paul rush não dá mais giro (só o check-in de 7 dias)', () => { assert.equal(L.giroDoMundo(3, true).ganha, false); });
+test('giro épico só ao terminar os 12 níveis; fase passada dá +3 ★', () => {
+  assert.equal(L.giroFinal([1, 2, 3]).ganha, false); const todas = Array.from({ length: 12 }, (_, i) => i + 1); const g = L.giroFinal(todas); assert.equal(g.ganha, true); assert.equal(g.id, 'epico:rushfim'); assert.equal(L.giroFinal(todas.slice(1)).ganha, false);
+  assert.equal(L.estrelasDaPartida(8, 1, true).total, 23); assert.equal(L.estrelasDaPartida(8, 1, false).total, 20); assert.equal(L.estrelasDaPartida(0, 0.3, true).bonus, 3);
+});

@@ -34,7 +34,7 @@ await rush('_bot', true); await rush('_acelera', 3);
 await page.waitForFunction(() => document.querySelector('.jg-rush').__rush._estado().tela === 'fim', null, { timeout: 60000 });
 e = await R(); check('fase 1 terminou completa (sem bater)', e.motivo === 'completo' && e.vidas >= 1, JSON.stringify(e));
 check('pontos, combo e estrelas na pista', e.score > 100 && e.comboMax >= 3 && e.estCol <= 8 && e.estCol >= 6, JSON.stringify(e));
-check('estrelas da partida: no máximo 20', e.est.total <= 20 && e.est.total >= 14, JSON.stringify(e.est));
+check('estrelas da partida: no máximo 20', e.est.total <= 23 && e.est.total >= 14, JSON.stringify(e.est));
 await page.waitForFunction(() => document.querySelector('.jg-rush').__rush._estado().giro, null, { timeout: 8000 });
 e = await R(); check('fase 1 concluída: SEM giro (só ao concluir um mundo)', e.giro && e.giro.ganha === false, JSON.stringify(e.giro));
 check('estrelas valeram (com código)', e.pago && e.pago.ganhou === e.est.total, JSON.stringify(e.pago));
@@ -49,7 +49,7 @@ await page.click('.rs-fase[data-fase="1"]'); await rush('_bot', false); await ru
 await page.waitForFunction(() => document.querySelector('.jg-rush').__rush._estado().tela === 'fim', null, { timeout: 60000 });
 e = await R(); check('modo 1 vida: bateu e acabou antes do fim', e.motivo === 'bateu' && e.vidas <= 0, JSON.stringify(e));
 await page.waitForFunction(() => document.querySelector('.jg-rush').__rush._estado().giro, null, { timeout: 8000 });
-e = await R(); check('bateu antes da metade: sem giro novo', e.giro && e.giro.ganha === false && e.giro.motivo === 'progresso', JSON.stringify(e.giro));
+e = await R(); check('bateu antes da metade: sem giro novo', e.giro && e.giro.ganha === false && e.giro.motivo === 'semana', JSON.stringify(e.giro));
 check('fim por batida: Tentar novamente e Voltar aos jogos', (await page.locator('.rs-b', { hasText: 'Tentar novamente' }).count()) === 1 && (await page.locator('.rs-b.rs-sair', { hasText: 'Voltar aos jogos' }).count()) === 1);
 check('artes da Bea carregadas (obstáculos e poses do Paul)', await page.evaluate(async () => { const ok = async (u) => { const r = await fetch(u); return r.ok; }; const n = ['barreira', 'caixas', 'caixasom', 'cones', 'portico', 'rampa', 'buraco', 'arco', 'grade', 'case', 'muro', 'pneus'].map((x) => `obst-${x}`).concat(['paul-pulando', 'paul-agachado', 'paul-costas']); return (await Promise.all(n.map((x) => ok(`assets/jogos/rush/${x}.webp`)))).every(Boolean); }));
 await page.click('.rs-b.rs-sair'); await sleep(400); check('sair volta pra lista de jogos', /#\/jogos$/.test(await page.evaluate(() => location.hash)), await page.evaluate(() => location.hash));
