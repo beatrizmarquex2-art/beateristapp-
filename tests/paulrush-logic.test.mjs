@@ -107,7 +107,4 @@ test('maratona: trechos emendados sem buraco nem sobreposição, e cada um é pa
   }
 });
 
-test('giro raro: só ao concluir um mundo (fase 3, 6, 9, 12 terminada), 1 id por mundo', () => {
-  assert.equal(L.giroDoMundo(1, true).ganha, false); assert.equal(L.giroDoMundo(3, false).ganha, false); assert.equal(L.giroDoMundo(2, true).ganha, false);
-  const a = L.giroDoMundo(3, true), b = L.giroDoMundo(6, true); assert.equal(a.ganha, true); assert.notEqual(a.id, b.id); assert.equal(a.id, L.giroDoMundo(3, true).id);
-});
+test('paul rush não dá mais giro (só o check-in de 7 dias)', () => { assert.equal(L.giroDoMundo(3, true).ganha, false); });
