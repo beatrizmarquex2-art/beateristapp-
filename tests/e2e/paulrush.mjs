@@ -36,11 +36,10 @@ e = await R(); check('fase 1 terminou completa (sem bater)', e.motivo === 'compl
 check('pontos, combo e estrelas na pista', e.score > 100 && e.comboMax >= 3 && e.estCol <= 8 && e.estCol >= 6, JSON.stringify(e));
 check('estrelas da partida: no máximo 20', e.est.total <= 20 && e.est.total >= 14, JSON.stringify(e.est));
 await page.waitForFunction(() => document.querySelector('.jg-rush').__rush._estado().giro, null, { timeout: 8000 });
-e = await R(); check('giro especial entregue (1)', e.giro && e.giro.ganha === true, JSON.stringify(e.giro));
+e = await R(); check('fase 1 concluída: SEM giro (só ao concluir um mundo)', e.giro && e.giro.ganha === false, JSON.stringify(e.giro));
 check('estrelas valeram (com código)', e.pago && e.pago.ganhou === e.est.total, JSON.stringify(e.pago));
 await page.screenshot({ path: SH('paulrush-fim') });
 check('tela de fim: pontuação, estrelas, combo, recomeçar e sair', (await page.locator('.rs-r').count()) === 4 && (await page.locator('.rs-b', { hasText: 'recomeçar' }).count()) === 1 && (await page.locator('.rs-b.rs-sair').count()) === 1);
-check('giro aparece como pacote épico no álbum do aluno', await page.evaluate(async () => { const R = await import('./js/figurinhas/rewards.js'); return Object.keys(R.stateOf().packs || R.stateOf().pacotes || {}).concat(JSON.stringify(R.stateOf()).match(/epico:rush[0-9n]+/g) || []).some((k) => /epico:rush/.test(k)); }));
 // fase 2 abriu
 await page.click('.rs-b:has-text("fases")'); await sleep(300);
 check('concluir a fase 1 abre a fase 2', (await page.locator('.rs-fase:not(.trav)').count()) === 2);
