@@ -253,7 +253,7 @@ export function vitrine(secao_ = '', { abrirCodigo, inicio = '#/inicio' } = {}) 
     h('ul', {}, h('li', {}, AVISO_DIGITAL), h('li', {}, 'o passe: 12 meses de acesso, pagamento único por pix ou cartão, direto no link de pagamento (sem precisar do WhatsApp). os materiais são vendidos à parte, cada um na sua página da Hotmart.'), h('li', {}, CONTATO)),
     h('a', { class: 'ljv-link', href: '#/jogos/relatorio' }, 'ver o que cada jogo desenvolve ›'));
   const prem = premios(); // só quem tem o passe (código válido) vê os prêmios; quem não tem vê o Passe à venda
-  const nav = [...(prem ? [['premios', 'Bônus']] : []), ['lendarias', 'Lendárias'], ['acesso', 'Passe'], ['gratis', 'Grátis']];
+  const nav = [...(prem ? [['premios', 'Brindes']] : []), ['lendarias', 'Lendárias'], ['acesso', 'Passe'], ['gratis', 'Grátis']];
   const topo = h('div', { class: 'ljv-topo' },
     h('div', { class: 'ljv-topo-l' }, h('a', { class: 'ljv-link', href: inicio }, '‹ voltar ao início'), h('button', { type: 'button', class: 'ljv-link', onclick: () => (abrirCodigo ? abrirCodigo() : toast('digite o código no fim da página')) }, 'já tenho um código')),
     h('nav', { class: 'ljv-nav', 'aria-label': 'seções da lojinha' }, ...nav.map(([id, t]) => h('button', { type: 'button', onclick: () => { if (id === 'premios') abrirAba('premios'); if (id === 'lendarias') abrirAba('robo'); if (id === 'acesso' && prem) { abrirAba('passe'); return; } rolar(document.getElementById(`lj-${id}`)); } }, t))));
@@ -263,7 +263,7 @@ export function vitrine(secao_ = '', { abrirCodigo, inicio = '#/inicio' } = {}) 
   const painelPrem = prem ? h('div', { class: 'ljv-painel-aba', id: 'lj-aba-premios', role: 'tabpanel', hidden: true }, prem) : null; // 3ª aba, só pra quem tem o passe
   const painelPasse = prem ? h('div', { class: 'ljv-painel-aba', id: 'lj-aba-passe', role: 'tabpanel', hidden: true }, convidar(), hero(), passe()) : null; // 4ª aba, só pra quem já tem o passe: adquirir de novo + compartilhar
   const lend = lendarias(); // só aparece na aba Robôterista Ensina (só o combo do Robôterista libera essas figurinhas)
-  const ABAS = [['comece', 'Comece por aqui', painelComece], ['robo', 'Robôterista Ensina', painelRobo], ...(prem ? [['premios', 'Bônus', painelPrem], ['passe', 'Passe', painelPasse]] : [])];
+  const ABAS = [['comece', 'Comece por aqui', painelComece], ['robo', 'Robôterista Ensina', painelRobo], ...(prem ? [['premios', 'Brindes', painelPrem], ['passe', 'Passe', painelPasse]] : [])];
   const botoes = ABAS.map(([id, t]) => h('button', { type: 'button', class: 'ljv-aba', role: 'tab', 'data-aba': id, onclick: () => abrirAba(id) }, t));
   function abrirAba(id) { lend.hidden = id !== 'robo'; /* as lendárias vêm só com o combo do Robôterista */ ABAS.forEach(([k, , p], i) => { const on = k === id; p.hidden = !on; botoes[i].classList.toggle('on', on); botoes[i].setAttribute('aria-selected', String(on)); }); }
   const abasEl = h('div', { class: 'ljv-abas', role: 'tablist', 'aria-label': 'escolha por onde começar' }, ...botoes);
