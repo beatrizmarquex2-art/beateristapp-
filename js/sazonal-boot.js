@@ -39,11 +39,9 @@
   raiz.BtSazonal = api;
   try {
     var est = estacaoDe(new Date()); if (!est || !est.carrega) return; var q = /[?&]sazonal=(\w+)/.exec(raiz.location.search); if (q && q[1] === 'off') return;
-    var img = new Image(); // só troca se a arte existir (arquivo ausente = fica a tela original, sem buraco)
-    img.onload = function () {
-      var d = raiz.document.documentElement; d.setAttribute('data-sazonal', est.id);
-      d.style.setProperty('--saz-img', 'url("' + img.src + '")'); // endereço completo: o CSS fica em css/ e resolveria o relativo errado 
-    };
-    img.src = 'assets/sazonal/' + est.id + '.webp';
+    // liga NA HORA (1ª pintura, inclusive pra quem nunca entrou e ainda não tem nada no cache); se o arquivo não existir, volta pra tela original
+    var d = raiz.document.documentElement, src = new URL('assets/sazonal/' + est.id + '.webp', raiz.document.baseURI).href; // endereço completo: o CSS fica em css/ e resolveria o relativo errado
+    d.setAttribute('data-sazonal', est.id); d.style.setProperty('--saz-img', 'url("' + src + '")');
+    var img = new Image(); img.onerror = function () { d.removeAttribute('data-sazonal'); d.style.removeProperty('--saz-img'); }; img.src = src;
   } catch (e) { /* sem calendário: tela original */ }
 })(typeof window !== 'undefined' ? window : null);
