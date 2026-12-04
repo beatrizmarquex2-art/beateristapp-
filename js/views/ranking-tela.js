@@ -47,7 +47,7 @@ export function mount(view, { semBanner = false } = {}) {
     const lista = p.resto.length ? h('div', { class: 'rk-top10' }, IMG('selo-top10', 'rk-selo', 30, 30), h('b', {}, 'top 10')) : null;
     const lista2 = p.resto.length ? h('ol', { class: 'rk-lista', start: 4 }, ...p.resto.map((x) => h('li', { class: souEu(x.nome) ? 'eu' : '' }, h('span', { class: 'rk-pos' }, `${x.pos}º`), h('span', { class: 'rk-nm' }, x.nome), h('b', {}, textoUnidade(c, x.pontos))))) : null;
     const dentro = [...p.top3, ...p.resto].some((x) => souEu(x.nome));
-    corpo.replaceChildren(pod, lista, lista2, per() === 'mes' && (c.id === 'figurinhas' || c.id === 'estudos') ? h('p', { class: 'rk-fora' }, 'o ranking do mês conta o mês inteiro e atualiza na hora que alguém pontua.') : null, !dentro && eu > 0 && EV.aparecer() ? h('p', { class: 'rk-fora' }, 'você ainda não está entre os 10. continua que chega lá!') : null);
+    corpo.replaceChildren(pod, lista, lista2, null, !dentro && eu > 0 && EV.aparecer() ? h('p', { class: 'rk-fora' }, 'você ainda não está entre os 10. continua que chega lá!') : null);
   }
   // ao vivo: enquanto a tela está aberta e visível, busca o quadro de novo a cada 20 s e repinta sem piscar (sem 'carregando…')
   const ao_vivo = setInterval(() => {

@@ -5,7 +5,7 @@ const errs = []; page.on('pageerror', (e) => errs.push(String(e).slice(0, 200)))
 const enviados = [];
 await ctx.route('**/rest/v1/rpc/aluno_acesso', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"tipo":"aluno"}' }));
 await ctx.route('**/rest/v1/rpc/aluno_codigo_ok', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: 'true' }));
-await ctx.route('**/rest/v1/rpc/ranking_top_codigo', (r) => { const b = JSON.parse(r.request().postData() || '{}').p_board || ''; const rows = /rk\|mundos/.test(b) ? [{ nome: 'Ana C.', score: 3, eu: false }, { nome: 'Beto S.', score: 2, eu: false }, { nome: 'Caio M.', score: 1, eu: false }] : /rk\|figurinhas\|\d{4}-\d{2}/.test(b) ? [{ nome: 'Duda L.', score: 12, eu: false }, { nome: 'Teste A.', score: 9, eu: true }, { nome: 'Edu F.', score: 8, eu: false }, { nome: 'Fabi R.', score: 5, eu: false }] : []; r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(rows) }); });
+await ctx.route('**/rest/v1/rpc/ranking_top_codigo', (r) => { const b = JSON.parse(r.request().postData() || '{}').p_board || ''; const rows = /rk\|mundos/.test(b) ? [{ nome: 'Ana C.', score: 3, eu: false }, { nome: 'Beto S.', score: 2, eu: false }, { nome: 'Caio M.', score: 1, eu: false }] : /rk\|figurinhas\|geral/.test(b) ? [{ nome: 'Duda L.', score: 12, eu: false }, { nome: 'Teste A.', score: 9, eu: true }, { nome: 'Edu F.', score: 8, eu: false }, { nome: 'Fabi R.', score: 5, eu: false }] : []; r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(rows) }); });
 await ctx.route('**/rest/v1/rpc/ranking_enviar', (r) => { enviados.push(JSON.parse(r.request().postData() || '{}')); r.fulfill({ status: 200, contentType: 'application/json', body: 'null' }); });
 await page.addInitScript(() => { try { localStorage.setItem('beaterista-aluno-nome', 'Teste Aluno'); localStorage.setItem('beaterista-aluno-codigo', 'TESTE1'); localStorage.setItem('bt-mute', '1'); localStorage.setItem('beaterista-estudos-vistos', JSON.stringify(['a', 'b', 'c'])); } catch { /* ok */ } });
 await page.goto(`${url}/aluno.html#/ranking`); await sleep(2500);
@@ -17,8 +17,8 @@ check('mundos só tem "de sempre"', (await page.locator('.rk-abas button').count
 await page.screenshot({ path: SH('rank-mundos') });
 await page.click('.rk-seta[aria-label="próximo quadro"]'); await sleep(300); check('seta › vai pra "Chegou mais longe"', (await tit()) === 'Chegou mais longe');
 await page.click('.rk-seta[aria-label="próximo quadro"]'); await sleep(300); check('depois "Mais estrelas" (com este mês e de sempre)', (await tit()) === 'Mais estrelas' && (await page.locator('.rk-abas button').count()) === 2);
-await page.click('.rk-seta[aria-label="próximo quadro"]'); await sleep(1200); check('depois "Mais figurinhas", com este mês e de sempre', (await tit()) === 'Mais figurinhas' && (await page.locator('.rk-abas button').count()) === 2);
-check('figurinhas do mês: 1º Duda, lista do 4º (Fabi) e o aluno destacado', /Duda L\./.test(await page.textContent('.rk-lugar.l1')) && /4º/.test(await page.textContent('.rk-lista')) && (await page.locator('.rk-lugar.eu').count()) === 1);
+await page.click('.rk-seta[aria-label="próximo quadro"]'); await sleep(1200); check('depois "Mais figurinhas", só o total (de sempre)', (await tit()) === 'Mais figurinhas' && (await page.locator('.rk-abas button').count()) === 1);
+check('figurinhas no total: 1º Duda, lista do 4º (Fabi) e o aluno destacado', /Duda L\./.test(await page.textContent('.rk-lugar.l1')) && /4º/.test(await page.textContent('.rk-lista')) && (await page.locator('.rk-lugar.eu').count()) === 1);
 await page.screenshot({ path: SH('rank-figurinhas') });
 for (let k = 0; k < 6; k++) await page.click('.rk-seta[aria-label="quadro anterior"]'); await sleep(900);
 check('seta ‹ volta e dá a volta até "Eco do Paul"', (await tit()) === 'Eco do Paul');

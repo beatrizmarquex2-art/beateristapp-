@@ -27,9 +27,21 @@ test('pódio com 1º 2º 3º e o resto', () => {
 });
 test('setinhas dão a volta; categorias e unidades', () => {
   assert.equal(anda(0, -1), CATEGORIAS.length - 1); assert.equal(anda(CATEGORIAS.length - 1, 1), 0); assert.equal(textoUnidade(categoriaPorId('mundos'), 1), '1 mundo'); assert.equal(textoUnidade(categoriaPorId('mundos'), 3), '3 mundos'); assert.equal(categoriaPorId('x').id, 'mundos');
-  assert.deepEqual(CATEGORIAS.filter((c) => c.mensal).map((c) => c.id), ['estrelas', 'figurinhas', 'estudos']); assert.equal(CATEGORIAS.length, 8); assert.ok(CATEGORIAS.some((c) => c.id === 'paulrush' && !c.mensal)); assert.equal(CATEGORIAS[CATEGORIAS.length - 1].id, 'dias');
+  assert.deepEqual(CATEGORIAS.filter((c) => c.mensal).map((c) => c.id), ['estrelas']); assert.equal(CATEGORIAS.length, 8); assert.ok(CATEGORIAS.some((c) => c.id === 'paulrush' && !c.mensal)); assert.equal(CATEGORIAS[CATEGORIAS.length - 1].id, 'dias');
 });
 test('dias seguidos: conta até hoje (ou até ontem se hoje ainda não entrou)', () => {
   const h = new Date(2026, 10, 28); assert.equal(sequenciaDeDias(['2026-11-26', '2026-11-27', '2026-11-28'], h), 3); assert.equal(sequenciaDeDias(['2026-11-26', '2026-11-27'], h), 2);
   assert.equal(sequenciaDeDias(['2026-11-25', '2026-11-27', '2026-11-28'], h), 2); assert.equal(sequenciaDeDias(['2026-11-20'], h), 0); assert.equal(sequenciaDeDias(null, h), 0); assert.equal(sequenciaDeDias(['2026-12-31', '2027-01-01'], new Date(2027, 0, 1)), 2);
+});
+
+test('Figurix com chaves só de número: de 12 em 12 fases é um mundo', () => {
+  const est = {}; for (let n = 1; n <= 15; n++) est[n] = 3;
+  assert.deepEqual(progressoDeJogos({ figurix: { est } }), { fases: 15, mundos: 1 });
+  delete est[7]; assert.deepEqual(progressoDeJogos({ figurix: { est } }), { fases: 14, mundos: 0 });
+  for (let n = 1; n <= 24; n++) est[n] = 1; assert.deepEqual(progressoDeJogos({ figurix: { est } }), { fases: 24, mundos: 2 });
+});
+
+test('Paul Rush entra nos mundos (12 fases, 4 mundos de 3) e figurinhas/estudos são só o total', () => {
+  assert.deepEqual(progressoDeJogos({ paulrush: { concluidas: [1, 2, 3, 4, 5] } }), { fases: 5, mundos: 1 });
+  assert.equal(categoriaPorId('figurinhas').mensal, false); assert.equal(categoriaPorId('estudos').mensal, false);
 });
