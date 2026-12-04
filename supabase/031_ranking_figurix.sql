@@ -20,12 +20,12 @@ begin
         where e.key ~ '^[0-9]{1,3}$' and e.key::int >= 1 and jsonb_typeof(e.value) = 'number' and (e.value::text)::numeric >= 1),
       ok as (select k.code, k.jogo, k.m[1] as mundo, k.m[2]::int as n from kv k where k.m is not null and k.m[2]::int between 1 and 12
              union all select code, jogo, mundo, n from fx
-             union all -- Paul Rush: 12 fases em 4 mundos de 3 (fase 1-3 = mundo 1, …); dado em jogos.paulrush.concluidas (lista de fases)
-             select a.code, 'paulrush'::text, 'pr' || ceil((c.v)::int / 3.0)::int, (((c.v)::int - 1) % 3) + 1
+             union all -- Paul Rush: um único mundo de 12 fases (só conta como mundo quando as 12 estão feitas); dado em jogos.paulrush.concluidas (lista de fases)
+             select a.code, 'paulrush'::text, 'pr', (c.v)::int
                from public.aluno_progresso a cross join lateral jsonb_array_elements_text(case when jsonb_typeof(a.dados -> 'jogos' -> 'paulrush' -> 'concluidas') = 'array' then a.dados -> 'jogos' -> 'paulrush' -> 'concluidas' else '[]'::jsonb end) c(v)
                where c.v ~ '^[0-9]{1,2}$' and (c.v)::int between 1 and 12),
       por as (select o.code, o.jogo, o.mundo, count(distinct o.n)::int as c from ok o group by 1, 2, 3)
-      select p.code, (case when p_cat = 'mundos' then count(*) filter (where p.c >= case when p.jogo = 'paulrush' then 3 else 12 end) else sum(p.c) end)::integer from por p where public.fig_valido(p.code) is not null group by p.code;
+      select p.code, (case when p_cat = 'mundos' then count(*) filter (where p.c >= 12) else sum(p.c) end)::integer from por p where public.fig_valido(p.code) is not null group by p.code;
   elsif p_cat = 'estudos' then
     return query select a.code, (select coalesce(sum(case jsonb_typeof(o.value) when 'array' then jsonb_array_length(o.value) when 'object' then (select count(*) from jsonb_object_keys(o.value)) when 'number' then floor((o.value::text)::numeric) else 0 end), 0)
         from jsonb_each(case when jsonb_typeof(a.dados -> 'outros') = 'object' then a.dados -> 'outros' else '{}'::jsonb end) o

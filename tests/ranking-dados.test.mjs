@@ -41,7 +41,7 @@ test('Figurix com chaves só de número: de 12 em 12 fases é um mundo', () => {
   for (let n = 1; n <= 24; n++) est[n] = 1; assert.deepEqual(progressoDeJogos({ figurix: { est } }), { fases: 24, mundos: 2 });
 });
 
-test('Paul Rush entra nos mundos (12 fases, 4 mundos de 3) e figurinhas/estudos são só o total', () => {
-  assert.deepEqual(progressoDeJogos({ paulrush: { concluidas: [1, 2, 3, 4, 5] } }), { fases: 5, mundos: 1 });
+test('Paul Rush só vira mundo com as 12 fases e figurinhas/estudos são só o total', () => {
+  assert.deepEqual(progressoDeJogos({ paulrush: { concluidas: [1, 2, 3, 4, 5] } }), { fases: 5, mundos: 0 }); assert.deepEqual(progressoDeJogos({ paulrush: { concluidas: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] } }), { fases: 12, mundos: 1 });
   assert.equal(categoriaPorId('figurinhas').mensal, false); assert.equal(categoriaPorId('estudos').mensal, false);
 });
