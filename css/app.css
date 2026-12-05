@@ -841,6 +841,20 @@ input.switch:checked { background: var(--accent); border-color: transparent; } i
 html[data-mic="on"] .statusbar::after { content: "🎙 microfone ligado"; position: absolute; left: 50%; translate: -50% 0; top: 100%; padding: 2px 10px; font: 700 12px var(--body); color: #fff; background: var(--accent); white-space: nowrap; }
 .statusbar { position: relative; }
 .ov-rec { justify-self: center; }
+/* afinador de cordas (aba "cordas" do estúdio de ouvido) */
+.ov-cordas { gap: 10px; } .ov-cordas > .ov-pieces { margin-top: 6px; } .ov-strcard, .ov-forkcard { display: grid; gap: 10px; }
+.ov-strs { display: grid; grid-template-columns: repeat(auto-fit, minmax(82px, 1fr)); gap: 8px; } .ov-strs[hidden] { display: none; }
+.ov-str { display: grid; justify-items: center; gap: 1px; padding: 10px 4px 8px; background: var(--field); border: 2px solid #1b1818; box-shadow: 3px 3px 0 #1b1818; color: var(--ink); cursor: pointer; transition: transform .12s, box-shadow .12s; }
+.ov-str:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #1b1818; }
+.ov-str small { font: 700 11px var(--body); color: var(--muted); } .ov-str b { font: 400 26px/1.1 var(--display); } .ov-str em { font: 700 12px var(--body); font-style: normal; color: var(--accent); } .ov-str span { font: 600 11px var(--body); color: var(--muted); }
+.ov-str.hit { background: var(--accent); color: #fff; } .ov-str.hit small, .ov-str.hit em, .ov-str.hit span { color: #fff; }
+.ov-str.ring { animation: blip .35s ease-out; }
+.ov-seq { grid-column: 1 / -1; }
+.ov-fork { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: center; text-align: left; padding: 10px 14px; background: var(--field); border: 2px solid #1b1818; box-shadow: 3px 3px 0 #1b1818; color: var(--ink); cursor: pointer; }
+.ov-fork b { grid-row: 1 / 3; font: 400 44px/1 var(--display); color: var(--accent); } .ov-fork em { font: 700 14px var(--body); font-style: normal; } .ov-fork small { font: 600 13px var(--body); color: var(--muted); }
+.ov-fork.on { background: #1b1818; color: #fff; } .ov-fork.on small, .ov-fork.on em { color: #fff; } .ov-fork.on b { color: #ffd13f; }
+.ov-a4 { align-items: center; margin: 0; } .ov-a4-l { font: 700 13px var(--body); color: var(--muted); }
+
 
 /* voltar */
 .top-back { margin-left: -6px; color: var(--ink); }

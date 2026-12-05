@@ -7,6 +7,7 @@ import * as P from '../pitch.js';
 import { audio, out as mainOut } from '../audio.js';
 import { banner, toast } from '../ui.js';
 import { guideTab } from './tuneguide.js';
+import { cordasTab } from './cordas.js';
 import { getMic, micMessage } from '../mic-access.js';
 
 const TUNE = 'tuning';
@@ -212,19 +213,20 @@ export function mount(host) {
   let mic = null, raf = 0, pane = null, gone = false, opening = false;
   const body = h('div');
   const tabs = h('nav', { class: 'chips lib-tabs bl-tabs', 'aria-label': 'Estúdio de ouvido' });
-  const TABS = [['afinador', 'afinador'], ['guia', 'guia de afinação'], ['bpm', 'contador de BPM'], ['cantarolar', 'cantarolou → nota']];
+  const TABS = [['afinador', 'afinador'], ['cordas', 'cordas (violão…)'], ['guia', 'guia de afinação'], ['bpm', 'contador de BPM'], ['cantarolar', 'cantarolou → nota']];
   const show = (id) => {
     store.upsert('setting', SET, { tab: id });
     tabs.replaceChildren(...TABS.map(([k, t]) => h('button', { type: 'button', class: `lib-tab${k === id ? ' on' : ''}`, 'aria-pressed': String(k === id), onclick: () => show(k) }, t)));
     if (!mic) return;
-    pane = id === 'afinador' ? tunerTab(mic) : id === 'guia' ? guideTab(mic) : id === 'bpm' ? bpmTab(mic) : humTab(mic);
+    if (pane && pane.stop) pane.stop(); // desliga o diapasão ao trocar de aba
+    pane = id === 'afinador' ? tunerTab(mic) : id === 'cordas' ? cordasTab(mic, { gauge }) : id === 'guia' ? guideTab(mic) : id === 'bpm' ? bpmTab(mic) : humTab(mic);
     body.replaceChildren(pane);
   };
   const loop = () => { if (gone || !mic) return; const buf = mic.read(); pane && pane.frame && pane.frame(buf, mic.ctx.currentTime, mic.sr); raf = requestAnimationFrame(loop); };
   const ask = () => body.replaceChildren(h('section', { class: 'card pad ov-ask' },
     h('img', { class: 'ov-ask-art', src: 'assets/mural/drum.svg', alt: '' }),
     h('h2', { class: 'tag' }, 'por que o microfone?'),
-    h('p', {}, 'para ouvir o tambor (afinador), os seus ataques (BPM) e a sua voz (notas). o som é analisado aqui no celular, ao vivo: nada é gravado em arquivo nem enviado pra internet.'),
+    h('p', {}, 'para ouvir o tambor ou a corda (afinador), os seus ataques (BPM) e a sua voz (notas). o som é analisado aqui no celular, ao vivo: nada é gravado em arquivo nem enviado pra internet.'),
     h('p', { class: 'muted' }, 'o microfone desliga sozinho quando você sai desta tela.'),
     h('button', { class: 'btn primary wide', type: 'button', onclick: start }, 'ligar o microfone e o som')));
   async function start() {
@@ -241,7 +243,7 @@ export function mount(host) {
         h('button', { class: 'btn', type: 'button', onclick: start }, 'tentar de novo')));
     } finally { opening = false; }
   }
-  host.append(banner('Estúdio de Ouvido', 'um microfone, quatro ferramentas'), tabs, body);
+  host.append(banner('Estúdio de Ouvido', 'um microfone, cinco ferramentas'), tabs, body);
   show(cfg().tab); ask();
-  return () => { gone = true; cancelAnimationFrame(raf); if (mic) mic.stop(); mic = null; };
+  return () => { gone = true; cancelAnimationFrame(raf); if (pane && pane.stop) pane.stop(); if (mic) mic.stop(); mic = null; };
 }
