@@ -16,7 +16,7 @@ await ctx.route('**/rest/v1/alunos_codigos**', async (r) => { const m = r.reques
   return r.fulfill({ status: 200, body: '[]' }); });
 await page.evaluate(() => { location.hash = '#/codigos'; }); await sleep(2200);
 const nav = await page.evaluate(() => [...document.querySelectorAll('nav a, .nav a, [role=navigation] a')].map((a) => a.textContent.trim()).filter(Boolean));
-check('barra de baixo: Início, Ritmos, Estudos, Códigos, Alunos', ['Início', 'Ritmos', 'Estudos', 'Códigos', 'Alunos'].every((t) => nav.some((n) => n.includes(t))) && !nav.some((n) => /Jogos|Criar ritmos/.test(n)), nav.join(' | '));
+check('barra de baixo: Início, Tocar, Estudos, Códigos, Alunos', ['Início', 'Tocar', 'Estudos', 'Códigos', 'Alunos'].every((t) => nav.some((n) => n.includes(t))) && !nav.some((n) => /Jogos|Criar ritmos/.test(n)), nav.join(' | '));
 const txt = await page.evaluate(() => document.body.innerText);
 check('card "novo código" com código automático (6 caracteres)', /novo código/i.test(txt) && (await page.evaluate(() => /^[A-Z0-9]{6}$/.test(document.querySelector('.cod-big')?.textContent || ''))));
 check('tipos e tempos pedidos', await page.evaluate(() => { const o = (l) => [...document.querySelectorAll(`[aria-label="${l}"] button`)].map((x) => x.textContent); return ['Alunos', 'Amigos', 'Marcas', 'Outros'].join() === o('Tipo do código').join() && ['1 dia', '3 dias', '7 dias', '1 mês', '3 meses', '6 meses', '1 ano'].join() === o('Tempo de acesso').join(); }));

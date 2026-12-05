@@ -7,7 +7,7 @@ import { sheet, toast } from './ui.js';
 export const NAV_KEY = 'setting-nav';
 export const NAV_DEFAULT = [
   ['#/inicio', 'home', 'Início'],
-  ['#/hub/ritmo', 'kit', 'Ritmos'],
+  ['#/hub/ritmo', 'kit', 'Tocar'],
   ['#/estudos', 'study', 'Estudos'],
   ['#/codigos', 'lock', 'Códigos'],
   ['#/jogos-alunos', 'bulb', 'Alunos'], // o site dos alunos, igualzinho ao que eles veem

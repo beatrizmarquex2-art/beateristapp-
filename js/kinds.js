@@ -6,7 +6,7 @@ export const KINDS = {
   midia: ['Na mídia', '#/kit/midia'], fotopro: ['Foto profissional', '#/kit/fotos'], poster: ['Mural', '#/mural'], post: ['Feed', '#/feed'],
   album: ['Álbum', '#/estudos/club'], clubpost: ['Clube', '#/estudos/club'], arsenal: ['Arsenal', '#/estudos/club'], reminder: ['Lembrete', '#/lembretes'],
   study: ['Estudo', '#/estudos'], gbpattern: ['Groovebox', '#/ferramentas'], ytloop: ['Loop', '#/ferramentas/loop'], ytlink: ['Ambiente', '#/ambiente'],
-  exercise: ['Exercício', '#/acentuacao'], plano: ['Plano', '#/planos'],
+  exercise: ['Exercício', '#/acentuacao'], plano: ['Plano', '#/planos'], tablatura: ['Tablatura', '#/biblioteca'],
 };
 const TITLE_KEYS = ['title', 'name', 'nome', 'titulo', 'song', 'text', 'label', 'body', 'script', 'url'];
 export function titleOf(d) {
