@@ -5,6 +5,8 @@ import * as store from '../store.js';
 import * as P from '../pitch.js';
 import * as S from '../strings.js';
 import { audio, out as mainOut } from '../audio.js';
+import { linhaRolar } from '../jogos/ouvido-ui.js';
+import { corNota, notaClara } from '../cores-notas.js';
 
 const SET = 'setting-ouvido';
 const cfg = () => ({ inst: 'violao', a4: 440, ...(store.get(SET) ? store.get(SET).data : {}) });
@@ -16,18 +18,18 @@ export function cordasTab(mic, { gauge }) {
   const g = gauge(); const recent = []; let lastSeen = -9; let mutedUntil = 0; let tick = 0; let fork = null; let hit = -1;
   const noteEl = h('strong', { class: 'ov-note' }, '—'); const subEl = h('small', { class: 'ov-sub' }, 'toque uma corda e deixe soar');
   const tell = h('p', { class: 'ov-tell', 'aria-live': 'polite' });
-  const chips = h('div', { class: 'chips lib-tabs ov-pieces' });
+  const chips = h('div', { class: 'ov-inst' });
   const strs = h('div', { class: 'ov-strs' }); const strNote = h('p', { class: 'pad-x lib-note ov-hint' });
-  const a4Row = h('div', { class: 'chips lib-tabs ov-a4' });
+  const a4Row = h('div', { class: 'ov-a4' });
   const forkBtn = h('button', { class: 'ov-fork', type: 'button', 'aria-pressed': 'false' });
   const buttons = [];
 
-  const idle = () => { recent.length = 0; hit = -1; noteEl.textContent = '—'; subEl.textContent = fork ? 'diapasão tocando… (o afinador espera)' : 'toque uma corda e deixe soar'; g.set(null); tell.textContent = ''; tell.className = 'ov-tell'; buttons.forEach((b) => b.classList.remove('hit')); };
+  const idle = () => { recent.length = 0; hit = -1; noteEl.textContent = '—'; noteEl.style.removeProperty('--nc'); subEl.textContent = fork ? 'diapasão tocando… (o afinador espera)' : 'toque uma corda e deixe soar'; g.set(null); tell.textContent = ''; tell.className = 'ov-tell'; buttons.forEach((b) => b.classList.remove('hit')); };
   const save = (p) => store.upsert('setting', SET, p);
 
   function drawChips() {
-    chips.replaceChildren(...S.INSTRUMENTS.map((i) => h('button', { type: 'button', class: `lib-tab${i.id === inst.id ? ' on' : ''}`, 'aria-pressed': String(i.id === inst.id), onclick: () => { inst = i; save({ inst: i.id }); idle(); drawChips(); drawStrings(); } }, i.label)));
-    a4Row.replaceChildren(h('span', { class: 'ov-a4-l' }, 'lá ='), ...S.A4_OPTIONS.map((hz) => h('button', { type: 'button', class: `lib-tab${hz === a4 ? ' on' : ''}`, 'aria-pressed': String(hz === a4), onclick: () => { a4 = hz; save({ a4 }); if (fork) startFork(); idle(); drawChips(); drawStrings(); paintFork(); } }, `${hz} Hz`)));
+    chips.replaceChildren(linhaRolar('instrumento', S.INSTRUMENTS.map((i) => [i.id, i.label]), inst.id, (id) => { inst = S.INSTRUMENTS.find((i) => i.id === id); save({ inst: id }); idle(); drawChips(); drawStrings(); }));
+    a4Row.replaceChildren(linhaRolar('lá de referência', S.A4_OPTIONS.map((hz) => [hz, `${hz} Hz`]), a4, (hz) => { a4 = hz; save({ a4 }); if (fork) startFork(); idle(); drawChips(); drawStrings(); paintFork(); }));
   }
   async function playString(midi, btn) {
     const ctx = audio(); try { await ctx.resume(); } catch { /* precisa de toque */ }
@@ -41,7 +43,7 @@ export function cordasTab(mic, { gauge }) {
   function drawStrings() {
     buttons.length = 0;
     strs.replaceChildren(...inst.strings.map((s) => { const nm = P.midiName(s.midi);
-      const b = h('button', { type: 'button', class: 'ov-str', 'aria-label': `Tocar corda ${s.n}, ${nm.solfa}`, onclick: () => playString(s.midi, b) },
+      const b = h('button', { type: 'button', class: `ov-str${notaClara(s.midi) ? ' clara' : ''}`, style: `--nc:${corNota(s.midi)}`, 'aria-label': `Tocar corda ${s.n}, ${nm.solfa}`, onclick: () => playString(s.midi, b) },
         h('small', {}, s.n), h('b', {}, nm.solfa), h('em', {}, nm.label), h('span', {}, `${P.freqOf(s.midi, a4).toFixed(1)} Hz`));
       buttons.push(b); return b; }),
       inst.strings.length ? h('button', { type: 'button', class: 'btn ov-seq', onclick: async () => { for (const [k, s] of inst.strings.entries()) { if (!strs.isConnected) break; await playString(s.midi, buttons[k]); await new Promise((r) => setTimeout(r, 750)); } } }, '▶ tocar todas em sequência') : null);
@@ -64,15 +66,15 @@ export function cordasTab(mic, { gauge }) {
   }
   function paintFork() {
     forkBtn.classList.toggle('on', !!fork); forkBtn.setAttribute('aria-pressed', String(!!fork));
-    forkBtn.replaceChildren(h('b', {}, 'lá'), h('em', {}, `A4 · ${a4} Hz`), h('small', {}, fork ? '■ tocando · toque para parar' : '▶ toque para ouvir o diapasão'));
+    forkBtn.style.setProperty('--nc', corNota(69)); forkBtn.replaceChildren(h('b', {}, 'lá'), h('em', {}, `A4 · ${a4} Hz`), h('small', {}, fork ? '■ tocando · toque para parar' : '▶ toque para ouvir o diapasão'));
   }
   forkBtn.addEventListener('click', () => { if (fork) stopFork(); else startFork(); idle(); paintFork(); });
 
   drawChips(); drawStrings(); paintFork(); idle();
-  const el = h('section', { class: 'ov-pane ov-cordas' }, chips,
+  const el = h('section', { class: 'ov-pane ov-cordas' }, h('div', { class: 'card pad ov-instcard' }, chips),
     h('div', { class: 'card pad ov-tuner' }, g, noteEl, subEl, tell),
     h('section', { class: 'card pad ov-strcard' }, h('h2', { class: 'tag' }, 'cordas'), strNote, strs),
-    h('section', { class: 'card pad ov-forkcard' }, h('h2', { class: 'tag' }, 'diapasão · lá de referência'), forkBtn, a4Row),
+    h('section', { class: 'card pad ov-forkcard' }, h('h2', { class: 'tag' }, 'diapasão em lá'), forkBtn, a4Row),
     h('p', { class: 'pad-x lib-note' }, 'toque uma corda solta de cada vez, em lugar quieto. no celular o alto-falante é pequeno: o grave aparece pelos harmônicos, e fone ou caixinha mostram melhor.'));
   el.stop = () => stopFork(true);
 
@@ -86,9 +88,9 @@ export function cordasTab(mic, { gauge }) {
     const n = P.noteOf(f, a4); let cents = n.cents; let ref = n.label;
     if (inst.strings.length) {
       const nr = S.nearestString(f, inst.strings, a4); cents = nr.cents; hit = inst.strings.indexOf(nr.s);
-      const nm = P.midiName(nr.s.midi); ref = nm.label;
+      const nm = P.midiName(nr.s.midi); ref = nm.label; noteEl.style.setProperty('--nc', corNota(nr.s.midi));
       noteEl.replaceChildren(nm.label, h('em', {}, ` ${nm.solfa}`)); subEl.textContent = `${nr.s.n} corda · você tocou ${f.toFixed(1)} Hz`;
-    } else { noteEl.replaceChildren(n.label, h('em', {}, ` ${n.solfa}`)); subEl.textContent = `${f.toFixed(1)} Hz`; }
+    } else { noteEl.style.setProperty('--nc', corNota(n.midi)); noteEl.replaceChildren(n.label, h('em', {}, ` ${n.solfa}`)); subEl.textContent = `${f.toFixed(1)} Hz`; }
     g.set(cents);
     buttons.forEach((b, k) => b.classList.toggle('hit', k === hit));
     if (Math.abs(cents) <= 5) { tell.textContent = `✓ afinada (${cents >= 0 ? '+' : ''}${cents} cents de ${ref})`; tell.className = 'ov-tell ok'; }
