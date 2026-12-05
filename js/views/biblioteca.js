@@ -15,6 +15,15 @@ import { getMic, micMessage } from '../mic-access.js';
 
 const KIND = 'tablatura';
 const SET = 'setting-biblioteca';
+/* ícones próprios (traço simples, herdam a cor do texto) */
+const IC = {
+  bateria: '<circle cx="12" cy="14" r="6"/><path d="M6 14v4M18 14v4M3 5l6 5M21 5l-6 5"/>',
+  violao: '<path d="M14 4l6 6M12 9l3 3M5 19a3.5 3.5 0 1 0 0-.01M8 14c1.5-2 4-3 6-1s1 4.5-1 6c-2.5 2-6 1.5-8-1"/><path d="M17 3l4 4"/>',
+  guitarra: '<path d="M15 3l6 6M13 8l3 3M4 20l3-3M9 11c3-2 5 0 5 2s1 3 3 3-1 4-5 4-7-3-6-6z"/>',
+  baixo: '<path d="M16 3l5 5M13 9l3 3M10 12c2.5-1 4 .5 4 2.5S17 18 15 19c-3 1.5-8 1-9-2s2.5-6 4-5z"/><path d="M7 16h.01M10 14h.01"/>',
+  completas: '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
+};
+const icon = (id) => { const w = document.createElement('span'); w.className = 'tb-ic'; w.innerHTML = `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[id] || IC.completas}</svg>`; return w; };
 const catNow = () => (store.get(SET) && store.get(SET).data.cat) || 'bateria';
 const svgEl = (tag, attrs = {}) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
 const docs = (cat) => store.list(KIND).filter((r) => r.data && (!cat || r.data.cat === cat)).sort((a, b) => (b.updated_at || 0) - (a.updated_at || 0));
@@ -33,19 +42,25 @@ function editSheet(rec, onDone) {
     const auto = h('button', { class: 'btn primary', type: 'button', onclick: () => { if (!text.value.trim()) { toast('cole a tablatura primeiro'); return; } text.value = T.autoSections(text.value, Number(nb.value)); upd(); toast('dividi em seções ✓'); } }, '✂ dividir em seções');
     const upd = () => { const p = T.parseTab(text.value, { cat: cat.value, perBeat: Number(per.value) }); info.textContent = p.events.length ? `li ${T.groups(p).length} momentos, ${p.slots} colunas${p.kind === 'drum' ? ' (bateria)' : ''}${p.sections.length ? `, ${p.sections.length} seções` : ''} · ${p.perBeat} traços por batida` : 'ainda não achei nenhuma nota. cole as linhas da tablatura (com | e traços).'; };
     [text, cat, per].forEach((e) => e.addEventListener('input', upd)); upd();
-    const ex = h('button', { class: 'btn ghost small', type: 'button', onclick: () => { const e = T.EXEMPLOS[cat.value]; title.value = title.value || e.title; bpm.value = String(e.bpm); text.value = e.text; upd(); } }, 'colocar um exemplo');
+    const ex = h('button', { class: 'btn ghost small', type: 'button', onclick: () => { const e = T.EXEMPLOS[cat.value]; title.value = title.value || e.title; bpm.value = String(e.bpm); text.value = e.text; upd(); } }, 'exemplo');
     /* chips no lugar dos menus: a escolha continua nos <select> (escondidos) */
     const chips = (sel, opts, aria) => { const row = h('div', { class: 'tb-chips', role: 'radiogroup', 'aria-label': aria }); const paint = () => row.querySelectorAll('button').forEach((b) => { const on = b.dataset.v === sel.value; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
       opts.forEach(([v, l]) => row.append(h('button', { type: 'button', role: 'radio', class: 'vv-chip', 'data-v': String(v), onclick: () => { sel.value = String(v); sel.dispatchEvent(new Event('input')); paint(); } }, l))); paint(); return row; };
     [cat, per, nb].forEach((e) => { e.hidden = true; });
     const step = (dv) => () => { bpm.value = String(Math.max(30, Math.min(240, (Number(bpm.value) || 90) + dv))); };
     const stepper = h('div', { class: 'tb-stepper' }, h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'diminuir andamento', onclick: step(-5) }, '−'), bpm, h('span', { class: 'tb-unit' }, 'bpm'), h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'aumentar andamento', onclick: step(5) }, '+'));
-    const lab = (t, sub) => h('div', { class: 'tb-lab' }, h('b', {}, t), sub ? h('small', {}, sub) : null);
+    const lab = (t) => h('div', { class: 'tb-lab' }, h('b', {}, t));
+    const tiles = h('div', { class: 'tb-tiles', role: 'radiogroup', 'aria-label': 'Categoria' });
+    const paintT = () => tiles.querySelectorAll('button').forEach((b) => { const on = b.dataset.v === cat.value; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
+    T.CATS.forEach(([v, l]) => tiles.append(h('button', { type: 'button', role: 'radio', 'data-v': v, onclick: () => { cat.value = v; cat.dispatchEvent(new Event('input')); paintT(); } }, icon(v), h('span', {}, l.replace(/ \(bateria\)/, '').replace('ritmos / solos', 'bateria')))));
+    paintT();
     return h('div', { class: 'sheet-body tb-edit' },
-      h('section', { class: 'tb-blk c1' }, lab('1 · o que é', 'nome e categoria'), title, cat, chips(cat, T.CATS.map(([v, l]) => [v, l.replace(/ \(bateria\)/, '')]), 'Categoria')),
-      h('section', { class: 'tb-blk c2' }, lab('2 · andamento', 'velocidade da música e como os traços contam'), stepper, per, chips(per, [[0, 'auto'], [1, '1 por batida'], [2, '2'], [3, '3'], [4, '4'], [6, '6'], [8, '8']], 'Traços por batida')),
-      h('section', { class: 'tb-blk c3' }, lab('3 · cole a tablatura', 'como está no site, com as linhas e os traços'), text, info),
-      h('section', { class: 'tb-blk c4' }, lab('4 · seções', 'quebra em pedaços pra estudar aos poucos'), nb, chips(nb, [2, 3, 4, 6, 8].map((v) => [v, `${v} compassos`]), 'Compassos por seção'), auto),
+      tiles, cat, per, nb,
+      h('label', { class: 'tb-f' }, h('span', {}, 'nome'), title),
+      h('label', { class: 'tb-f' }, h('span', {}, 'cole a tablatura'), text), info,
+      h('details', { class: 'tb-adv' }, h('summary', {}, 'ajustes · andamento e seções'),
+        h('div', { class: 'tb-advin' }, lab('andamento', null), stepper, lab('traços por batida', null), chips(per, [[0, 'auto'], [1, '1'], [2, '2'], [3, '3'], [4, '4'], [6, '6'], [8, '8']], 'Traços por batida'),
+          lab('dividir em seções', null), chips(nb, [2, 3, 4, 6, 8].map((v) => [v, `${v} compassos`]), 'Compassos por seção'), auto)),
       h('div', { class: 'tb-actions' }, ex,
         rec ? h('button', { class: 'btn ghost', type: 'button', onclick: async () => { if (!(await confirmSheet('Apagar tablatura?', `“${d.title}” vai para a lixeira (30 dias).`, 'Apagar'))) return; await store.remove(rec.id); toast('tablatura apagada'); close(); location.hash = '#/biblioteca'; } }, 'apagar') : null,
         h('button', { class: 'btn primary', type: 'button', onclick: async () => {
@@ -63,7 +78,7 @@ function mountList(host) {
   const draw = () => {
     top.replaceChildren(linhaRolar('categoria', T.CATS.map(([id, l]) => [id, `${l} (${docs(id).length})`]), cat, (id) => { cat = id; store.upsert('setting', SET, { cat }); draw(); }));
     const items = docs(cat);
-    list.replaceChildren(...(items.length ? items.map((r) => h('a', { class: 'card pad tb-item', href: `#/biblioteca/${r.id}` },
+    list.replaceChildren(...(items.length ? items.map((r) => h('a', { class: 'card pad tb-item', href: `#/biblioteca/${r.id}` }, icon(r.data.cat),
       h('b', {}, r.data.title), h('small', {}, `${T.catLabel(r.data.cat)} · ${r.data.bpm} bpm${r.data.best != null ? ` · melhor ${r.data.best}%` : ''}`), h('span', { class: 'tb-go' }, '▶'))) :
       [h('div', { class: 'card pad tb-vazio' }, h('p', {}, `nada em “${T.catLabel(cat)}” ainda.`), h('p', { class: 'muted' }, 'cole uma tablatura ou comece por um exemplo pra ver como funciona.'),
         h('button', { class: 'btn', type: 'button', onclick: async () => { const e = T.EXEMPLOS[cat]; await store.upsert(KIND, null, { title: e.title, cat, bpm: e.bpm, perBeat: 0, text: e.text }); draw(); } }, 'colocar um exemplo'))]));
