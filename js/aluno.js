@@ -4,7 +4,8 @@ import './polyfills.js'; // iPhones antigos (sem crypto.randomUUID, .at etc.): t
 import { h, icon, uid } from './util.js';
 import { misturaOption, MISTURA_AJUDA, soundButton, musicButton } from './sound-btn.js';
 import { iconeTopo } from './top-icons.js';
-import { atualizarButton } from './atualizar-btn.js';
+import { atualizarButton, atualizarAgora } from './atualizar-btn.js';
+import { statusVersao } from './versao.js';
 import * as store from './store.js';
 import * as P from './kids/progress.js';
 import * as RK from './ranking.js';
@@ -27,15 +28,23 @@ import { ganhou as ganhouEstrela } from './jogos/estrelas-jogo.js';
 /** Meta do dia dos Estudos: cada meta nova vale 1 ★ e fechar as 3 do dia vale +3 ★ (limite de 30 ★ por dia no jogo "estudos"; só com código). */
 /** Rodapé do Início (antes ficava no Perfil): mostra a versão do app e tem o botão "atualizar agora" (apaga a cópia guardada e baixa de novo; o código do aluno e o progresso ficam). */
 function versaoApp() {
-  const v = h('b', {}, '…'); const msg = h('p', { class: 'muted', role: 'status' });
-  try { caches.keys().then((ks) => { const k = ks.filter((x) => /^beaterista-v\d+/.test(x)).sort().pop(); v.textContent = k ? k.replace('beaterista-', '') : 'sem cópia'; }); } catch { v.textContent = '?'; }
+  const v = h('b', {}, '…'); const msg = h('p', { class: 'muted', role: 'status' }); const aviso = h('p', { class: 'al-versao-nova', hidden: true });
+  statusVersao().then((st) => { v.textContent = st.guardada ? `v${st.guardada}` : 'sem cópia'; if (st.velha) { aviso.hidden = false; aviso.textContent = `tem versão nova (v${st.site}): toque em atualizar agora`; } else if (st.guardada && st.site) { aviso.hidden = false; aviso.textContent = '✔ você está na versão mais nova'; aviso.classList.add('ok'); } else if (st.guardada) { aviso.hidden = false; aviso.textContent = 'sem internet: não deu pra conferir se tem versão nova'; } }).catch(() => { v.textContent = '?'; });
   const atualizar = async () => {
     msg.textContent = 'atualizando…';
     try { const regs = (await navigator.serviceWorker.getRegistrations()) || []; await Promise.all(regs.map((r) => r.unregister())); } catch { /* sem service worker */ }
     try { const ks = await caches.keys(); await Promise.all(ks.map((k) => caches.delete(k))); } catch { /* sem cache */ }
     location.reload();
   };
-  return h('section', { class: 'card pad al-versao' }, h('p', {}, 'versão do app: ', v), h('button', { class: 'btn small', type: 'button', onclick: atualizar }, '🔄 atualizar agora'), msg);
+  return h('section', { class: 'card pad al-versao' }, h('p', {}, 'versão do app: ', v), aviso, h('button', { class: 'btn small', type: 'button', onclick: atualizar }, '🔄 atualizar agora'), msg);
+}
+/** PC: etiqueta da versão no canto da barra de cima; vira botão amarelo "nova versão" quando o site tem número maior. */
+function versaoPc() {
+  if (document.getElementById('pc-versao')) return;
+  const b = h('button', { type: 'button', id: 'pc-versao', class: 'pc-versao', title: 'versão do app neste aparelho', 'aria-label': 'versão do app' }, '');
+  document.body.append(b);
+  const conferir = () => statusVersao().then((st) => { if (!st.guardada) { b.hidden = true; return; } b.hidden = false; b.classList.toggle('velha', st.velha); b.textContent = st.velha ? `↻ nova versão v${st.site}` : `v${st.guardada}`; b.title = st.velha ? `você está na v${st.guardada}; a mais nova é a v${st.site}. toque pra atualizar` : (st.site ? 'você está na versão mais nova' : 'versão do app neste aparelho'); b.onclick = st.velha ? () => { b.disabled = true; atualizarAgora(); } : null; }).catch(() => {});
+  conferir(); setInterval(conferir, 5 * 60 * 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) conferir(); });
 }
 function marcarEstudo(id) {
   const antes = META.ler().feitas.length; const s = META.marcar(id);
@@ -492,7 +501,7 @@ function shell(name) {
     h('button', { type: 'button', class: 'btn small ghost al-opt', 'aria-label': 'opções: trocar aluno, compartilhar jogo, sair', title: 'opções', onclick: () => opcoes(name) }, iconeTopo('engrenagem')));
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch { /* sem pedido de armazenamento fixo */ } // pede pro navegador não apagar o nome e o código salvos
   app.replaceChildren(h('div', { class: 'topwrap' }, head), view, nav);
-  ladosPc();
+  ladosPc(); versaoPc();
 
   // "voltar para ___": quem sai de uma área sem querer (toca na barra de baixo, num atalho...) vê no topo o caminho de volta pro lugar onde estava
   let atual = null; let voltarA = null; let voltouNaFaixa = false;
