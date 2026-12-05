@@ -1218,3 +1218,36 @@ html.en-on .login.en-main { padding: 0; margin: 0; max-width: none; background: 
 .in-barra { display: grid; grid-template-columns: minmax(90px, 36%) 1fr 34px; gap: 8px; align-items: center; margin: 6px 0; font-size: 13.5px; } .in-barra i { display: block; height: 14px; background: #d6283a; min-width: 4px; } .in-barra em { font-style: normal; font-weight: 800; text-align: right; }
 .in-abas { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; } .in-aba { flex: none; min-height: 44px; padding: 8px 14px; font: 800 14px/1 var(--body, system-ui); border: 2px solid var(--ink, #1b1818); background: var(--card, #fff); cursor: pointer; } .in-aba.on { background: #f2c230; box-shadow: 0 3px 0 rgb(0 0 0 / .4); }
 .in-item { display: grid; gap: 6px; } .in-item p { margin: 0; } .in-pub { border-color: #1a8a46; } .in-oculto { opacity: .6; }
+
+/* ===== PC (tela larga com mouse, 15/dez/2026): barra de cima com o logo do Beaterista Play + abas reais, e painéis nas laterais da coluna do meio ===== */
+.pc-lado { display: none; }
+@media (min-width: 1280px) and (pointer: fine) {
+  :root { --pc-topo: 68px; }
+  .bottom-nav { top: 0; bottom: auto; left: 0; right: 0; transform: none; width: 100%; max-width: none; height: var(--pc-topo); border-radius: 0; padding: 0 28px 0 230px; display: flex !important; justify-content: center; align-items: center; gap: 6px; background: #1d2b5c !important; color: #fff8e8; box-shadow: 0 4px 0 #c8102e, 0 10px 24px -10px rgb(0 0 0 / .5); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .bottom-nav::before { content: ""; position: absolute; left: 24px; top: 6px; bottom: 6px; width: 190px; background: url(../assets/logo-beaterista-play.webp) left center / contain no-repeat; }
+  html body .bottom-nav .nav-item { flex-direction: row; gap: 8px; min-height: 0; padding: 10px 18px; border-radius: 999px; color: #fff8e8 !important; font-size: 16px; width: auto; flex: 0 0 auto; background: transparent; }
+  html body .bottom-nav .nav-item span { font-size: 16px; font-weight: 800; }
+  html body .bottom-nav .nav-item svg, html body .bottom-nav .nav-item img { filter: none; }
+  .bottom-nav .nav-item:hover { background: rgb(255 255 255 / .14) !important; }
+  html body .bottom-nav .nav-item.on { background: #f6c93b !important; color: #1d2b5c !important; } .bottom-nav .nav-item.on::after { display: none; }
+  #app { padding-top: calc(var(--pc-topo) + 8px); padding-bottom: 60px; }
+  .voltar-jogos, .voltar-origem { left: calc(50% - 440px - 70px); }
+  .pc-lado { display: flex; flex-direction: column; align-items: center; gap: 14px; position: fixed; top: calc(var(--pc-topo) + 24px); width: min(310px, calc(50vw - 440px - 36px)); z-index: 2; }
+  .pc-esq { left: 24px; } .pc-dir { right: 24px; }
+  .pc-lado img { width: 100%; height: auto; display: block; filter: drop-shadow(0 6px 8px rgb(0 0 0 / .22)); }
+  .pc-art { display: block; width: 100%; transition: transform .15s; } .pc-art:hover { transform: translateY(-3px) rotate(-.6deg); } .pc-art.locked { opacity: .75; }
+  .pc-cq { position: relative; container-type: inline-size; }
+  .pc-tx { position: absolute; display: flex; flex-direction: column; justify-content: center; color: #1d2b5c; font-family: var(--body); font-weight: 700; line-height: 1.22; overflow: hidden; }
+  .pc-tx b { display: block; font-weight: 800; } .pc-tx span { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+  .pc-tx-dica { left: 40%; top: 33%; width: 46%; height: 28%; transform: rotate(-1.6deg); font-size: clamp(9px, 3.7cqw, 14px); } .pc-tx-dica b { font-size: 1.25em; } .pc-tx-dica span { -webkit-line-clamp: 3; }
+  .pc-tx-titulo { left: 27%; top: 11%; width: 60%; height: 15%; justify-content: center; align-items: center; text-align: center; color: #fff; font-size: clamp(11px, 5.6cqw, 21px); font-weight: 800; transform: rotate(-1.8deg); }
+  .pc-tx-voce { left: 49%; top: 30%; width: 43%; height: 9%; font-size: clamp(10px, 4.4cqw, 17px); font-weight: 800; transform: rotate(-.5deg); }
+  .pc-tx-curio { left: 49%; top: 43%; width: 43%; height: 36%; font-size: clamp(8.5px, 3.3cqw, 13px); font-weight: 600; justify-content: flex-start; } .pc-tx-curio span { -webkit-line-clamp: 6; }
+  .pc-afin { width: 72%; }
+  .pc-btn { box-sizing: border-box; border: 0; display: flex; align-items: center; justify-content: center; gap: 10px; width: 80%; padding: 14px 10px; border-radius: 18px !important; background: #fff7e6; color: #1d2b5c; font: 800 18px var(--body); text-decoration: none; box-shadow: 0 0 0 3px #1d2b5c, 0 6px 0 3px #f6c93b; overflow: hidden; } .pc-btn:hover { transform: translateY(-2px); }
+  /* fundos de PC (artes da Bea): papel com fita no geral, confete em Estudos/Álbum/Lojinha, noite dentro de jogo e aula */
+  html[data-aba] body.aluno { background: #fbeedd url(../assets/pc/fundo-papel.webp) center top / cover no-repeat fixed; }
+  html[data-aba="estudos"] body.aluno, html[data-aba="album"] body.aluno, html[data-aba="lojinha"] body.aluno { background-image: url(../assets/pc/fundo-confete.webp); }
+  html.em-jogo[data-aba] body.aluno { background: #121a4a url(../assets/pc/fundo-noite.webp) center / cover no-repeat fixed; }
+  html[data-aba] #decor { display: none; }
+}
