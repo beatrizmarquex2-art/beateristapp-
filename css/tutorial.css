@@ -52,3 +52,4 @@ html.em-jogo .tut-q { display: none; }
 .tut-rever { display: block; margin: 18px auto 6px; padding: 0; border: 0; background: none; cursor: pointer; } .tut-rever img { height: 64px; width: auto; display: block; filter: drop-shadow(0 3px 0 rgb(0 0 0 / .3)); } .tut-rever:hover img { transform: translateY(-2px) rotate(-1deg); } .tut-rever:focus-visible { outline: 3px solid #f6c93b; outline-offset: 4px; border-radius: 12px; }
 
 .tut-tt { display: flex; align-items: center; gap: 8px; min-width: 0; } .tut-ic { height: 34px; width: auto; flex: none; filter: drop-shadow(0 2px 0 rgb(0 0 0 / .2)); }
+@media (min-width: 1700px) and (pointer: fine) { .tut-q { right: calc(50% - 440px - 64px); bottom: 170px; } }
