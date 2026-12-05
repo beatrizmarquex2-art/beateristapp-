@@ -6,6 +6,7 @@ import * as sync from '../sync.js';
 import * as photos from '../photos-sync.js';
 import { banner, toast, confirmSheet } from '../ui.js';
 import { getEstilo, applyEstilo } from '../campanha/tema.js';
+import { versaoCard } from '../versao-card.js';
 
 /** Visual dos jogos: Normal (colorido, com o Paul e os adesivos) ou Minimalista (sério, sem enfeites). Todo mundo começa no Normal; a escolha fica no aparelho. */
 function visualOption() {
@@ -90,6 +91,7 @@ export function mount(host, { onSignedOut }) {
         if (!ok) return;
         await auth.signOut(); await store.wipe(); onSignedOut();
       } }, 'sair e apagar dados deste aparelho')),
+    versaoCard(),
     h('p', { class: 'muted center' }, `Beaterista · ${APP_VERSION}`));
   const off = sync.onSync(drawSync);
   const off2 = store.subscribe(() => drawSync());
