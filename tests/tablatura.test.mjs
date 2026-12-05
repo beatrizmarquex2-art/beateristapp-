@@ -62,3 +62,12 @@ test('o detector do app acerta as notas que a própria tablatura toca (corda rea
   const sr = 44100; const p = parseTab('e|0-5-|\nB|----|\nG|----|\nD|----|\nA|----|\nE|----|');
   for (const e of p.events) { const f = freqOf(e.midi); const r = detectPitch(pluck(f, sr).slice(4000, 8096), sr, { min: 60, max: 700 }); assert.equal(matchNote(r.freq, e.midi), 'ok'); }
 });
+
+test('autoSections: divide a cada N compassos, é idempotente e mantém as notas', async () => {
+  const T = await import('../js/tablatura.js');
+  const tab = 'e|0-1-|2-3-|4-5-|6-7-|8-9-|\nB|----|----|----|----|----|\nG|----|----|----|----|----|\nD|----|----|----|----|----|\nA|----|----|----|----|----|\nE|----|----|----|----|----|';
+  const a = T.autoSections(tab, 2); const p = T.parseTab(a);
+  assert.equal(p.sections.length, 3);
+  assert.equal(T.autoSections(a, 2), a);
+  assert.deepEqual(p.events.map((e) => e.fret), T.parseTab(tab).events.map((e) => e.fret));
+});

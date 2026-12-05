@@ -31,12 +31,14 @@ function editSheet(rec, onDone) {
     const info = h('p', { class: 'muted tb-info', 'aria-live': 'polite' });
     const upd = () => { const p = T.parseTab(text.value, { cat: cat.value, perBeat: Number(per.value) }); info.textContent = p.events.length ? `li ${T.groups(p).length} momentos, ${p.slots} colunas${p.kind === 'drum' ? ' (bateria)' : ''}${p.sections.length ? `, ${p.sections.length} seções` : ''} · ${p.perBeat} traços por batida` : 'ainda não achei nenhuma nota. cole as linhas da tablatura (com | e traços).'; };
     [text, cat, per].forEach((e) => e.addEventListener('input', upd)); upd();
+    const nb = h('select', { 'aria-label': 'Compassos por seção' }, [2, 3, 4, 6, 8].map((v) => h('option', { value: String(v), selected: v === 4 }, `${v} compassos`)));
+    const auto = h('button', { class: 'btn ghost small', type: 'button', onclick: () => { if (!text.value.trim()) { toast('cole a tablatura primeiro'); return; } text.value = T.autoSections(text.value, Number(nb.value)); upd(); toast('dividi em seções ✓'); } }, 'dividir em seções');
     const ex = h('button', { class: 'btn ghost small', type: 'button', onclick: () => { const e = T.EXEMPLOS[cat.value]; title.value = title.value || e.title; bpm.value = String(e.bpm); text.value = e.text; upd(); } }, 'colocar um exemplo');
     return h('div', { class: 'sheet-body tb-edit' },
       h('label', { class: 'field' }, h('span', {}, 'nome'), title), h('label', { class: 'field' }, h('span', {}, 'categoria'), cat),
       h('div', { class: 'row' }, h('label', { class: 'field' }, h('span', {}, 'andamento (bpm)'), bpm), h('label', { class: 'field' }, h('span', {}, 'traços por batida'), per)),
       h('label', { class: 'field' }, h('span', {}, 'tablatura'), text), info,
-      h('div', { class: 'row end' }, ex,
+      h('div', { class: 'row' }, auto, nb), h('div', { class: 'row end' }, ex,
         rec ? h('button', { class: 'btn ghost', type: 'button', onclick: async () => { if (!(await confirmSheet('Apagar tablatura?', `“${d.title}” vai para a lixeira (30 dias).`, 'Apagar'))) return; await store.remove(rec.id); toast('tablatura apagada'); close(); location.hash = '#/biblioteca'; } }, 'apagar') : null,
         h('button', { class: 'btn primary', type: 'button', onclick: async () => {
           const p = T.parseTab(text.value, { cat: cat.value }); if (!p.events.length) { toast('cole uma tablatura com notas primeiro'); return; }

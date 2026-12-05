@@ -68,6 +68,35 @@ export function parseTab(text, { cat = 'violao', perBeat = 0 } = {}) {
 }
 
 /** Tempo (s) de cada coluna. */
+/* Divide a tablatura em seções de N compassos, inserindo marcadores [trecho 1], [trecho 2]…
+ * Refaz sempre do zero (tira os [trecho N] antigos); marcadores seus ([Intro], [Solo]) ficam. */
+export function autoSections(text, n = 4) {
+  n = Math.max(1, Math.floor(n) || 4);
+  const items = []; let run = []; let joinNext = false;
+  const endRun = () => { // um bloco de linhas seguidas pode ter vários sistemas (a primeira corda se repete)
+    if (!run.length) return; const rows = run.map(split); const groups = []; let g = [];
+    rows.forEach((r, idx) => { if (idx > 0 && r.label === rows[0].label && g.length > 1) { groups.push(g); g = []; } g.push(r); }); groups.push(g);
+    groups.forEach((rs, gi) => { const prev = items[items.length - 1]; if (gi === 0 && joinNext && prev && prev.rows && prev.rows.length === rs.length) prev.rows.forEach((r, x) => { r.body += rs[x].body; }); else items.push({ rows: rs }); });
+    run = []; joinNext = false;
+  };
+  for (const l of String(text || '').replace(/\r/g, '').split('\n')) {
+    if (/^\s*\[trecho \d+\]\s*$/i.test(l)) { endRun(); joinNext = true; continue; }
+    if (isTab(l)) { run.push(l); continue; } endRun(); joinNext = false; items.push({ line: l });
+  }
+  endRun();
+  const out = []; let k = 0;
+  for (const it of items) {
+    if (!it.rows) { out.push(it.line); continue; }
+    const rows = it.rows; const w = Math.max(...rows.map((r) => r.body.length));
+    const cols = []; for (let j = 0; j < w; j++) if (rows.filter((r) => r.body[j] === '|').length >= Math.ceil(rows.length * 0.6)) cols.push(j);
+    const cuts = [0]; let c = 0; for (const j of cols) { if (j === 0) continue; c++; if (c % n === 0 && j < w - 1) cuts.push(j + 1); } cuts.push(w);
+    for (let a = 0; a < cuts.length - 1; a++) {
+      const x = cuts[a]; const y = cuts[a + 1]; if (y - x < 2) continue; k++; out.push(`[trecho ${k}]`);
+      rows.forEach((r) => { const part = r.body.slice(x, y).padEnd(y - x, '-'); out.push(`${r.label}|${part}${part.endsWith('|') ? '' : '|'}`); });
+    }
+  }
+  return out.join('\n').replace(/\n{3,}/g, '\n\n');
+}
 export const stepSec = (bpm, perBeat, speed = 1) => 60 / (Number(bpm) * speed) / perBeat;
 /** Grupos por coluna (acordes), só com eventos tocáveis (sem abafados). */
 export function groups(parsed) {
