@@ -662,7 +662,8 @@ self.addEventListener('install', (e) => {
   // o essencial entra todo ou nada; as artes dos jogos entram uma a uma (se uma falhar, as outras ficam e o app instala do mesmo jeito)
   e.waitUntil(caches.open(VERSION).then(async (c) => {
     await c.addAll(SHELL); self.skipWaiting();
-    await Promise.allSettled(EXTRA.map((u) => c.add(u)));
+    // as artes entram aos poucos (6 por vez): baixar mais de mil de uma vez travava o iPad e a rede da escola a cada atualização
+    const fila = EXTRA.slice(); await Promise.all(Array.from({ length: 6 }, async () => { while (fila.length) { try { await c.add(fila.shift()); } catch { /* uma falha não derruba as outras */ } } }));
   }));
 });
 
