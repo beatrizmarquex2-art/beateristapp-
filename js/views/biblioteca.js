@@ -29,16 +29,24 @@ function editSheet(rec, onDone) {
     const per = h('select', { 'aria-label': 'Traços por batida' }, [[0, 'automático'], [1, '1 (semínimas)'], [2, '2 (colcheias)'], [3, '3 (tercinas)'], [4, '4 (semicolcheias)'], [6, '6'], [8, '8']].map(([v, l]) => h('option', { value: String(v), selected: v === d.perBeat }, l)));
     const text = h('textarea', { rows: '11', class: 'tb-area', spellcheck: 'false', placeholder: 'cole a tablatura aqui, assim:\n\ne|-----0-----3-----|\nB|---1-----1-------|\nG|-0-----0---------|\nD|-----------------|\nA|-----------------|\nE|-----------------|\n\npra bateria:\nHH|x-x-x-x-x-x-x-x-|\nSD|----o-------o---|\nBD|o-------o-------|\n\n(linhas [Intro] ou [Solo] viram marcadores)', 'aria-label': 'Tablatura' }); text.value = d.text;
     const info = h('p', { class: 'muted tb-info', 'aria-live': 'polite' });
+    const nb = h('select', { 'aria-label': 'Compassos por seção' }, [2, 3, 4, 6, 8].map((v) => h('option', { value: String(v), selected: v === 4 }, `${v} compassos`)));
+    const auto = h('button', { class: 'btn primary', type: 'button', onclick: () => { if (!text.value.trim()) { toast('cole a tablatura primeiro'); return; } text.value = T.autoSections(text.value, Number(nb.value)); upd(); toast('dividi em seções ✓'); } }, '✂ dividir em seções');
     const upd = () => { const p = T.parseTab(text.value, { cat: cat.value, perBeat: Number(per.value) }); info.textContent = p.events.length ? `li ${T.groups(p).length} momentos, ${p.slots} colunas${p.kind === 'drum' ? ' (bateria)' : ''}${p.sections.length ? `, ${p.sections.length} seções` : ''} · ${p.perBeat} traços por batida` : 'ainda não achei nenhuma nota. cole as linhas da tablatura (com | e traços).'; };
     [text, cat, per].forEach((e) => e.addEventListener('input', upd)); upd();
-    const nb = h('select', { 'aria-label': 'Compassos por seção' }, [2, 3, 4, 6, 8].map((v) => h('option', { value: String(v), selected: v === 4 }, `${v} compassos`)));
-    const auto = h('button', { class: 'btn ghost small', type: 'button', onclick: () => { if (!text.value.trim()) { toast('cole a tablatura primeiro'); return; } text.value = T.autoSections(text.value, Number(nb.value)); upd(); toast('dividi em seções ✓'); } }, 'dividir em seções');
     const ex = h('button', { class: 'btn ghost small', type: 'button', onclick: () => { const e = T.EXEMPLOS[cat.value]; title.value = title.value || e.title; bpm.value = String(e.bpm); text.value = e.text; upd(); } }, 'colocar um exemplo');
+    /* chips no lugar dos menus: a escolha continua nos <select> (escondidos) */
+    const chips = (sel, opts, aria) => { const row = h('div', { class: 'tb-chips', role: 'radiogroup', 'aria-label': aria }); const paint = () => row.querySelectorAll('button').forEach((b) => { const on = b.dataset.v === sel.value; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
+      opts.forEach(([v, l]) => row.append(h('button', { type: 'button', role: 'radio', class: 'vv-chip', 'data-v': String(v), onclick: () => { sel.value = String(v); sel.dispatchEvent(new Event('input')); paint(); } }, l))); paint(); return row; };
+    [cat, per, nb].forEach((e) => { e.hidden = true; });
+    const step = (dv) => () => { bpm.value = String(Math.max(30, Math.min(240, (Number(bpm.value) || 90) + dv))); };
+    const stepper = h('div', { class: 'tb-stepper' }, h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'diminuir andamento', onclick: step(-5) }, '−'), bpm, h('span', { class: 'tb-unit' }, 'bpm'), h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'aumentar andamento', onclick: step(5) }, '+'));
+    const lab = (t, sub) => h('div', { class: 'tb-lab' }, h('b', {}, t), sub ? h('small', {}, sub) : null);
     return h('div', { class: 'sheet-body tb-edit' },
-      h('label', { class: 'field' }, h('span', {}, 'nome'), title), h('label', { class: 'field' }, h('span', {}, 'categoria'), cat),
-      h('div', { class: 'row' }, h('label', { class: 'field' }, h('span', {}, 'andamento (bpm)'), bpm), h('label', { class: 'field' }, h('span', {}, 'traços por batida'), per)),
-      h('label', { class: 'field' }, h('span', {}, 'tablatura'), text), info,
-      h('div', { class: 'row' }, auto, nb), h('div', { class: 'row end' }, ex,
+      h('section', { class: 'tb-blk c1' }, lab('1 · o que é', 'nome e categoria'), title, cat, chips(cat, T.CATS.map(([v, l]) => [v, l.replace(/ \(bateria\)/, '')]), 'Categoria')),
+      h('section', { class: 'tb-blk c2' }, lab('2 · andamento', 'velocidade da música e como os traços contam'), stepper, per, chips(per, [[0, 'auto'], [1, '1 por batida'], [2, '2'], [3, '3'], [4, '4'], [6, '6'], [8, '8']], 'Traços por batida')),
+      h('section', { class: 'tb-blk c3' }, lab('3 · cole a tablatura', 'como está no site, com as linhas e os traços'), text, info),
+      h('section', { class: 'tb-blk c4' }, lab('4 · seções', 'quebra em pedaços pra estudar aos poucos'), nb, chips(nb, [2, 3, 4, 6, 8].map((v) => [v, `${v} compassos`]), 'Compassos por seção'), auto),
+      h('div', { class: 'tb-actions' }, ex,
         rec ? h('button', { class: 'btn ghost', type: 'button', onclick: async () => { if (!(await confirmSheet('Apagar tablatura?', `“${d.title}” vai para a lixeira (30 dias).`, 'Apagar'))) return; await store.remove(rec.id); toast('tablatura apagada'); close(); location.hash = '#/biblioteca'; } }, 'apagar') : null,
         h('button', { class: 'btn primary', type: 'button', onclick: async () => {
           const p = T.parseTab(text.value, { cat: cat.value }); if (!p.events.length) { toast('cole uma tablatura com notas primeiro'); return; }
