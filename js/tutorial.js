@@ -32,7 +32,7 @@ export function abrir({ aba = null, temInicio = true, aoFechar = () => {} } = {}
   const bVai = h('button', { type: 'button', class: 'tut-b tut-vai', onclick: () => (i >= passos.length - 1 ? fechar(true) : ir(i + 1)) }, 'Continuar ›');
   const bPula = h('button', { type: 'button', class: 'tut-pula', onclick: () => fechar(false) }, 'Pular tutorial');
   const balao = h('div', { class: 'tut-balao' }, h('div', { class: 'tut-topo' }, h('span', { class: 'tut-tt' }, icone, titulo), cont), texto, leitor, h('div', { class: 'tut-bts' }, bVolta, bVai));
-  const luz = h('div', { class: 'tut-luz', 'aria-hidden': 'true' }); const seta = h('div', { class: 'tut-seta', 'aria-hidden': 'true' }, '▼');
+  const luz = h('div', { class: 'tut-luz', 'aria-hidden': 'true' }); const seta = h('img', { class: 'tut-seta', alt: '', draggable: 'false', src: 'assets/tutorial/seta-vermelha.webp', 'aria-hidden': 'true' });
   const caixa = h('div', { class: 'tut-caixa' }, pose, balao);
   const el = h('div', { id: 'tut', class: 'tut', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Conheça o Play' }, luz, seta, caixa, bPula);
   document.body.append(el); document.body.classList.add('tut-aberto'); aberto = el; requestAnimationFrame(() => el.classList.add('on'));
@@ -41,8 +41,8 @@ export function abrir({ aba = null, temInicio = true, aoFechar = () => {} } = {}
     el.classList.remove('sem-alvo'); const r = alvo.getBoundingClientRect(); const p = 8;
     luz.style.cssText = `left:${Math.max(0, r.left - p)}px;top:${Math.max(0, r.top - p)}px;width:${r.width + p * 2}px;height:${r.height + p * 2}px`;
     const meio = r.top + r.height / 2; const baixo = meio > innerHeight * 0.55; // alvo embaixo: o balão vai pra cima; alvo em cima: balão embaixo
-    caixa.classList.toggle('em-cima', baixo); seta.hidden = false; seta.textContent = baixo ? '▼' : '▲';
-    seta.style.cssText = `left:${Math.min(innerWidth - 24, Math.max(24, r.left + r.width / 2))}px;top:${baixo ? r.top - 40 : r.bottom + 10}px`;
+    caixa.classList.toggle('em-cima', baixo); seta.hidden = false;
+    seta.style.cssText = `left:${Math.min(innerWidth - 40, Math.max(40, r.left + r.width / 2))}px;top:${baixo ? r.top - 34 : r.bottom + 34}px;--rot:${baixo ? 90 : -90}deg`; // a setinha da Bea aponta pro elemento
   };
   let alvoAtual = null; const remede = () => pinta(alvoAtual);
   addEventListener('resize', remede); addEventListener('scroll', remede, true);
