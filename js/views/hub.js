@@ -1,14 +1,13 @@
-// Páginas "juntas": reúnem ferramentas parecidas num lugar só (Criar ritmos, Tempo, Anotar). As ferramentas continuam as mesmas.
+// Páginas "juntas": reúnem ferramentas parecidas num lugar só (Tocar, Tempo, Anotar). As ferramentas continuam as mesmas.
 import { h, icon } from '../util.js';
 import { banner } from '../ui.js';
 import { paulDica } from '../paul-dicas.js';
 
 export const HUBS = {
-  ritmo: { title: 'Criar ritmos', ic: 'kit', blurb: 'montar, tocar e escrever ritmo', items: [
+  ritmo: { title: 'Tocar', ic: 'kit', blurb: 'montar, escrever e estudar o que você toca', items: [
     ['#/beatlab', 'kit', 'Beat Lab', 'monta o ritmo numa grade e escuta'],
-    ['#/toque', 'kit', 'Bateria de Toque', 'toca na tela e grava o que você tocou'],
-    ['#/ferramentas/groovebox', 'kit', 'Groovebox', 'pads de bateria e percussão'],
     ['#/partitura', 'staff', 'Montar Partitura', 'escreve compasso por compasso'],
+    ['#/biblioteca', 'note', 'Biblioteca', 'tablaturas, ritmos e solos: rola, toca e te escuta'],
   ] },
   tempo: { title: 'Tempo', ic: 'timer', blurb: 'pulso, andamento e precisão', items: [
     ['#/metronomo', 'metro', 'Metrônomo', 'clique, subdivisões e acentos'],

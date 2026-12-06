@@ -28,7 +28,7 @@ const MENU_BEA = [
     ['foco', [['#/foco', 'timer', 'Cronômetro de Foco'], ['#/ambiente', 'mic', 'Estúdio de Ambiente']]],
   ]],
   ['tocar', 'tocar', [
-    ['', [['#/hub/ritmo', 'kit', 'Criar ritmos'], ['#/toque', 'kit', 'Bateria'], ['#/violao', 'note', 'Cordas'], ['#/piano', 'note', 'Teclas'], ['#/xilofone', 'note', 'Percussão'], ['#/hub/tempo', 'timer', 'Tempo'], ['#/repertorio', 'note', 'Repertório']]],
+    ['', [['#/hub/ritmo', 'kit', 'Tocar'], ['#/toque', 'kit', 'Bateria'], ['#/violao', 'note', 'Cordas'], ['#/piano', 'note', 'Teclas'], ['#/xilofone', 'note', 'Percussão'], ['#/hub/tempo', 'timer', 'Tempo'], ['#/repertorio', 'note', 'Repertório']]],
     ['útil', [['#/metronomo', 'metro', 'Metrônomo'], ['#/ouvido', 'mic', 'Afinador'], ['#/foco', 'timer', 'Timer']]],
     ['ferramentas', [['#/ferramentas/loop', 'note', 'Play-along em loop'], ['#/ferramentas/mapa', 'staff', 'Mapa da música']]],
   ]],
@@ -61,7 +61,7 @@ const MENU_B = [
     ['', [['#/dicionario', 'book', 'Dicionário Musical']]],
   ]],
   ['tocar', 'tocar', [
-    ['', [['#/ferramentas', 'metro', 'Todas as ferramentas'], ['#/hub/ritmo', 'kit', 'Criar ritmos'], ['#/hub/tempo', 'timer', 'Tempo']]],
+    ['', [['#/ferramentas', 'metro', 'Todas as ferramentas'], ['#/hub/ritmo', 'kit', 'Tocar'], ['#/hub/tempo', 'timer', 'Tempo']]],
   ]],
   ['aulas', 'aulas', [
     ['', [['#/beaterista', 'drummer', 'Alunos'], ['#/codigos', 'lock', 'Códigos'], ['#/planos', 'study', 'Planos dos Alunos'], ['#/ata', 'note', 'Ata de reunião'], ['#/ferramentas/roleta', 'star', 'Roleta da aula'], ['#/setlist', 'note', 'Setlist']]],
@@ -187,7 +187,7 @@ export function openMenu() {
     h('div', { class: 'drawer-head' }, h('img', { src: 'assets/icons/tambor-menu.png', alt: '', width: 36, height: 36 }), h('strong', { class: 'drawer-brand' }, SP === 'beaterista' ? h('img', { src: 'assets/logo-menu-beaterista.webp', alt: 'Beaterista', height: 52 }) : h('img', { src: 'assets/logo-512.png', alt: 'Escola de Música Beaterista', height: 56 })), editBtn,
       h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Fechar menu', onclick: close }, icon('x', 22))),
     h('div', { class: 'drawer-search' }, search),
-    h('div', { class: 'drawer-pins' }, ...[['#/hub/ritmo', 'kit', 'Criar ritmos'], ['#/hub/tempo', 'timer', 'Tempo']].map(([href, ic, label]) => h('a', { href, class: 'drawer-pin', onclick: close }, icon(ic, 18), label))),
+    h('div', { class: 'drawer-pins' }, ...[['#/hub/ritmo', 'kit', 'Tocar'], ['#/hub/tempo', 'timer', 'Tempo']].map(([href, ic, label]) => h('a', { href, class: 'drawer-pin', onclick: close }, icon(ic, 18), label))),
     tabs, list);
   draw();
   back.addEventListener('click', (e) => { if (e.target === back) close(); });

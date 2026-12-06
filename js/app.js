@@ -60,6 +60,7 @@ import * as rankingTabela from './views/ranking-tabela.js';
 import * as jogosAlunos from './views/jogos-alunos.js';
 import { remember } from './recent.js';
 import * as repertorio from './views/repertorio.js';
+import * as biblioteca from './views/biblioteca.js';
 import * as lembretes from './views/lembretes.js';
 import * as ferramentas from './views/ferramentas.js';
 import * as dicionario from './views/dicionario.js';
@@ -90,7 +91,7 @@ let ticker = null;
 let started = false;
 
 const NAV = [...NAV_DEFAULT]; // as 4 abas de baixo (a Bea pode trocar: navbar.js)
-const RITMO = ['beatlab', 'toque', 'partitura', 'groovebox'];
+const RITMO = ['beatlab', 'toque', 'partitura', 'groovebox', 'biblioteca'];
 const VISUAL_C = new Set(['codigos', 'beaterista', 'acessos', 'resgates', 'inteligencia', 'ranking-tabela', 'planos', 'album-alunos', 'ata', 'ajustes', 'checklist', 'arquivos', 'notas', 'ideias', 'setlist', 'anotacoes']); // telas com o visual C (css/app.css, no fim)
 /** A aba de baixo "acesa" pra tela atual: Criar ritmos vale também pro Beat Lab, Bateria de Toque etc. */
 const navOn = (href, r) => {
@@ -336,6 +337,7 @@ function shell() {
       case 'jogos-alunos': c = jogosAlunos.mount(view); break;
       case 'kids': c = kids.mount(view, r.parts); break;
       case 'repertorio': c = repertorio.mount(view); break;
+      case 'biblioteca': c = biblioteca.mount(view, r.parts); break;
       case 'lembretes': c = lembretes.mount(view); break;
       case 'ferramentas': c = ferramentas.mount(view, r.parts); break;
       case 'dicionario': c = dicionario.mount(view, r.parts); break;
