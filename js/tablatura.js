@@ -28,7 +28,7 @@ function openMidi(label, def) { // corda solta pelo nome na linha (e B G D A E, 
  * Lê o texto. Devolve { kind: 'str'|'drum', labels, nLines, slots, bars, events, sections, perBeat }.
  * events: { slot, line, fret?, midi?, voice?, accent? } (slot = coluna de tempo, contando só colunas que não são barra).
  */
-export function parseTab(text, { cat = 'violao', perBeat = 0 } = {}) {
+export function parseTab(text, { cat = 'violao', perBeat = 0, capo = 0 } = {}) {
   const lines = String(text || '').replace(/\r/g, '').split('\n');
   const blocks = []; let cur = null; const pending = [];
   for (const raw of lines) {
@@ -55,7 +55,7 @@ export function parseTab(text, { cat = 'violao', perBeat = 0 } = {}) {
       for (let j = 0; j < r.body.length; j++) {
         if (map[j] < 0) continue; const ch = r.body[j];
         if (kind === 'drum') { if (/[xXoO*]/.test(ch)) events.push({ slot: map[j], line: li, voice: v === 'hh' && ch === 'o' ? 'ho' : v, accent: ch === 'X' || ch === 'O' }); continue; }
-        if (/\d/.test(ch) && !(j > 0 && /\d/.test(r.body[j - 1]) && map[j - 1] >= 0)) { let k = j; while (/\d/.test(r.body[k + 1] || '')) k++; const fret = Number(r.body.slice(j, k + 1)); if (fret <= 30) events.push({ slot: map[j], line: li, fret, midi: open + fret }); }
+        if (/\d/.test(ch) && !(j > 0 && /\d/.test(r.body[j - 1]) && map[j - 1] >= 0)) { let k = j; while (/\d/.test(r.body[k + 1] || '')) k++; const fret = Number(r.body.slice(j, k + 1)); if (fret <= 30) events.push({ slot: map[j], line: li, fret, midi: open + fret + capo }); }
         else if (/[xX]/.test(ch)) events.push({ slot: map[j], line: li, fret: 'x', muted: true });
       }
     });

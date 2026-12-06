@@ -14,6 +14,7 @@ import { pluck } from '../strings.js';
 import { getMic, micMessage } from '../mic-access.js';
 import { estudo, savePdf, dropPdf } from './biblioteca-estudo.js';
 import { parseMidi } from '../midi.js';
+import { lerArquivo } from '../tabocr-app.js';
 
 const KIND = 'tablatura';
 const SET = 'setting-biblioteca';
@@ -27,7 +28,7 @@ const docs = (cat) => store.list(KIND).filter((r) => r.data && (!cat || r.data.c
 
 /* ---------- editor (folha) ---------- */
 function editSheet(rec, onDone) {
-  const d = { title: '', cat: catNow(), bpm: 90, perBeat: 0, text: '', yt: '', pdfName: '', ...(rec ? rec.data : {}) }; let novoPdf = null; let tiraPdf = false;
+  const d = { title: '', cat: catNow(), bpm: 90, perBeat: 0, capo: 0, text: '', yt: '', pdfName: '', ...(rec ? rec.data : {}) }; let novoPdf = null; let tiraPdf = false;
   sheet(rec ? 'Editar tablatura' : 'Nova tablatura', (close) => {
     const title = h('input', { type: 'text', value: d.title, placeholder: 'nome da música ou do solo', 'aria-label': 'Nome' });
     const cat = h('select', { 'aria-label': 'Categoria' }, T.CATS.map(([id, l]) => h('option', { value: id, selected: id === d.cat }, l)));
@@ -37,13 +38,14 @@ function editSheet(rec, onDone) {
     const info = h('p', { class: 'muted tb-info', 'aria-live': 'polite' });
     const nb = h('select', { 'aria-label': 'Compassos por seção' }, [2, 3, 4, 6, 8].map((v) => h('option', { value: String(v), selected: v === 4 }, `${v} compassos`)));
     const auto = h('button', { class: 'btn primary', type: 'button', onclick: () => { if (!text.value.trim()) { toast('cole a tablatura primeiro'); return; } text.value = T.autoSections(text.value, Number(nb.value)); upd(); toast('dividi em seções ✓'); } }, '✂ dividir em seções');
-    const upd = () => { const p = T.parseTab(text.value, { cat: cat.value, perBeat: Number(per.value) }); info.textContent = p.events.length ? `li ${T.groups(p).length} momentos, ${p.slots} colunas${p.kind === 'drum' ? ' (bateria)' : ''}${p.sections.length ? `, ${p.sections.length} seções` : ''} · ${p.perBeat} traços por batida` : 'ainda não achei nenhuma nota. cole as linhas da tablatura (com | e traços).'; };
-    [text, cat, per].forEach((e) => e.addEventListener('input', upd)); upd();
+    const capo = h('select', { 'aria-label': 'Capotraste', hidden: true }, Array.from({ length: 13 }, (_, i) => h('option', { value: String(i), selected: i === (Number(d.capo) || 0) }, i ? `capo ${i}` : 'sem capo')));
+    const upd = () => { const p = T.parseTab(text.value, { cat: cat.value, perBeat: Number(per.value), capo: Number(capo.value) }); info.textContent = p.events.length ? `li ${T.groups(p).length} momentos, ${p.slots} colunas${p.kind === 'drum' ? ' (bateria)' : ''}${p.sections.length ? `, ${p.sections.length} seções` : ''} · ${p.perBeat} traços por batida` : 'ainda não achei nenhuma nota. cole as linhas da tablatura (com | e traços).'; };
+    [text, cat, per, capo].forEach((e) => e.addEventListener('input', upd)); upd();
     const ex = h('button', { class: 'btn ghost small', type: 'button', onclick: () => { const e = T.EXEMPLOS[cat.value]; title.value = title.value || e.title; bpm.value = String(e.bpm); text.value = e.text; upd(); } }, 'exemplo');
     /* chips no lugar dos menus: a escolha continua nos <select> (escondidos) */
     const chips = (sel, opts, aria) => { const row = h('div', { class: 'tb-chips', role: 'radiogroup', 'aria-label': aria }); const paint = () => row.querySelectorAll('button').forEach((b) => { const on = b.dataset.v === sel.value; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
       opts.forEach(([v, l]) => row.append(h('button', { type: 'button', role: 'radio', class: 'vv-chip', 'data-v': String(v), onclick: () => { sel.value = String(v); sel.dispatchEvent(new Event('input')); paint(); } }, l))); paint(); return row; };
-    [cat, per, nb].forEach((e) => { e.hidden = true; });
+    [cat, per, nb, capo].forEach((e) => { e.hidden = true; });
     const step = (dv) => () => { bpm.value = String(Math.max(30, Math.min(240, (Number(bpm.value) || 90) + dv))); };
     const stepper = h('div', { class: 'tb-stepper' }, h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'diminuir andamento', onclick: step(-5) }, kimg('minus')), bpm, h('span', { class: 'tb-unit' }, 'bpm'), h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'aumentar andamento', onclick: step(5) }, kimg('plus')));
     const lab = (t) => h('div', { class: 'tb-lab' }, h('b', {}, t));
@@ -67,6 +69,25 @@ function editSheet(rec, onDone) {
       if (!title.value.trim()) title.value = f.name.replace(/\.(midi?|MIDI?)$/, ''); gen();
     });
     const midiBtn = h('button', { class: 'btn primary', type: 'button', onclick: () => midiIn.click() }, 'importar MIDI');
+    /* ler a tab de um PDF/imagem (OCR local, experimental): preenche o texto pra você conferir e corrigir */
+    const ocrInfo = h('small', { class: 'muted tb-ocr-info', 'aria-live': 'polite' }, 'ler a tablatura de um PDF ou print: o app acha as linhas e os números sozinho (experimental, confira depois).');
+    const ocrIn = h('input', { type: 'file', accept: 'application/pdf,image/*', hidden: true, 'aria-label': 'Ler tablatura de PDF ou imagem' });
+    const ocrBtn = h('button', { class: 'btn primary', type: 'button', onclick: () => ocrIn.click() }, 'ler a tab do PDF/imagem');
+    ocrIn.addEventListener('change', async () => {
+      const f = ocrIn.files && ocrIn.files[0]; ocrIn.value = ''; if (!f) return; if (f.size > 25 * 1048576) { toast('arquivo grande demais (máx. 25 MB)'); return; }
+      if (text.value.trim() && !(await confirmSheet('Trocar a tablatura?', 'o texto de agora vai ser substituído pelo que o app ler do arquivo.', 'Ler e trocar'))) return;
+      ocrBtn.disabled = true; ocrBtn.classList.add('busy');
+      try {
+        const r = await lerArquivo(f, { onStatus: (t) => { ocrInfo.textContent = t; } });
+        if (!r.notas) throw new Error('não consegui ler nenhum número nesse arquivo');
+        text.value = r.text; per.value = String(r.perBeat); per.dispatchEvent(new Event('input')); upd();
+        if (!title.value.trim()) title.value = f.name.replace(/\.[a-z0-9]+$/i, '').replace(/[_]+/g, ' ').slice(0, 60);
+        if (!d.pdfName && !novoPdf) { novoPdf = f; tiraPdf = false; fileName.textContent = f.name; rmPdf.hidden = false; }
+        ocrInfo.textContent = `li ${r.bars} compassos e ${r.notas} notas. confira com o PDF aberto do lado: o ritmo vem aproximado e alguma casa pode estar errada (é só editar o texto). se a música usa capotraste, marque em ajustes.${r.avisos.length ? ` avisos: ${r.avisos.slice(0, 3).join('; ')}.` : ''}`;
+        toast('li a tablatura ✓ confira antes de salvar');
+      } catch (e) { console.error(e); ocrInfo.textContent = String(e.message || 'não consegui ler esse arquivo').slice(0, 160); toast('não consegui ler esse arquivo'); }
+      finally { ocrBtn.disabled = false; ocrBtn.classList.remove('busy'); }
+    });
     const tiles = h('div', { class: 'tb-tiles', role: 'radiogroup', 'aria-label': 'Categoria' });
     const paintT = () => tiles.querySelectorAll('button').forEach((b) => { const on = b.dataset.v === cat.value; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
     T.CATS.forEach(([v, l]) => tiles.append(h('button', { type: 'button', role: 'radio', 'data-v': v, onclick: () => { cat.value = v; cat.dispatchEvent(new Event('input')); paintT(); } }, icon(v), h('span', {}, l.replace(/ \(bateria\)/, '').replace('ritmos / solos', 'bateria')))));
@@ -75,17 +96,17 @@ function editSheet(rec, onDone) {
       tiles, cat, per, nb,
       h('label', { class: 'tb-f' }, h('span', {}, 'nome'), title),
       h('label', { class: 'tb-f' }, h('span', {}, 'cole a tablatura (se tiver em texto)'), text), info,
-      h('section', { class: 'tb-f tb-estudo' }, h('span', {}, 'estudar com partitura e vídeo'), h('div', { class: 'tb-file' }, pick, fileName, rmPdf, fileIn), h('div', { class: 'tb-file' }, midiBtn, midiIn), midiTrack, midiGrid, midiInfo, h('label', { class: 'tb-f' }, yt),
+      h('section', { class: 'tb-f tb-estudo' }, h('span', {}, 'estudar com partitura e vídeo'), h('div', { class: 'tb-file' }, pick, fileName, rmPdf, fileIn), h('div', { class: 'tb-file' }, ocrBtn, ocrIn), ocrInfo, h('div', { class: 'tb-file' }, midiBtn, midiIn), midiTrack, midiGrid, midiInfo, h('label', { class: 'tb-f' }, yt),
         h('small', { class: 'muted' }, 'o PDF fica só neste aparelho (não vai pra nuvem nem pros alunos).')),
       h('details', { class: 'tb-adv' }, h('summary', {}, kimg('settings'), h('span', {}, 'ajustes · andamento e seções')),
-        h('div', { class: 'tb-advin' }, lab('andamento', null), stepper, lab('traços por batida', null), chips(per, [[0, 'auto'], [1, '1'], [2, '2'], [3, '3'], [4, '4'], [6, '6'], [8, '8']], 'Traços por batida'),
+        h('div', { class: 'tb-advin' }, lab('andamento', null), stepper, lab('capotraste (som mais agudo, casas iguais às do papel)', null), chips(capo, [[0, 'sem'], ...[1, 2, 3, 4, 5, 6, 7, 8].map((v) => [v, String(v)])], 'Capotraste'), lab('traços por batida', null), chips(per, [[0, 'auto'], [1, '1'], [2, '2'], [3, '3'], [4, '4'], [6, '6'], [8, '8']], 'Traços por batida'),
           lab('dividir em seções', null), chips(nb, [2, 3, 4, 6, 8].map((v) => [v, `${v} compassos`]), 'Compassos por seção'), auto)),
       h('div', { class: 'tb-actions' }, ex,
         rec ? h('button', { class: 'btn ghost', type: 'button', onclick: async () => { if (!(await confirmSheet('Apagar tablatura?', `“${d.title}” vai para a lixeira (30 dias).`, 'Apagar'))) return; await store.remove(rec.id); dropPdf(rec.id); toast('tablatura apagada'); close(); location.hash = '#/biblioteca'; } }, 'apagar') : null,
         h('button', { class: 'btn primary', type: 'button', onclick: async () => {
-          const p = T.parseTab(text.value, { cat: cat.value }); const temPdf = !!d.pdfName || !!novoPdf; if (!p.events.length && !temPdf && !yt.value.trim()) { toast('cole uma tablatura, anexe o PDF ou ponha o link do vídeo'); return; }
+          const p = T.parseTab(text.value, { cat: cat.value, capo: Number(capo.value) }); const temPdf = !!d.pdfName || !!novoPdf; if (!p.events.length && !temPdf && !yt.value.trim()) { toast('cole uma tablatura, anexe o PDF ou ponha o link do vídeo'); return; }
           if (yt.value.trim() && !/youtu/i.test(yt.value)) { toast('esse link não parece do YouTube'); return; }
-          const data = { ...(rec ? rec.data : {}), title: title.value.trim() || 'Sem nome', cat: cat.value, bpm: Math.max(30, Math.min(240, Number(bpm.value) || 90)), perBeat: Number(per.value), text: text.value, yt: yt.value.trim(), pdfName: novoPdf ? novoPdf.name : (tiraPdf ? '' : (d.pdfName || '')) };
+          const data = { ...(rec ? rec.data : {}), title: title.value.trim() || 'Sem nome', cat: cat.value, bpm: Math.max(30, Math.min(240, Number(bpm.value) || 90)), perBeat: Number(per.value), capo: Number(capo.value) || 0, text: text.value, yt: yt.value.trim(), pdfName: novoPdf ? novoPdf.name : (tiraPdf ? '' : (d.pdfName || '')) };
           const r = await store.upsert(KIND, rec ? rec.id : null, data); try { if (novoPdf) await savePdf(r.id, novoPdf); else if (tiraPdf && rec) await dropPdf(rec.id); } catch (e) { console.error(e); toast('não consegui guardar o PDF neste aparelho'); } store.upsert('setting', SET, { cat: data.cat }); toast('salvo na biblioteca ✓'); close(); onDone && onDone(r);
         } }, 'salvar')));
   });
@@ -125,7 +146,7 @@ function mountView(host, id) {
   if (!rec) { host.append(banner('Não achei', 'essa tablatura não existe'), h('p', { class: 'pad-x' }, h('a', { class: 'btn', href: '#/biblioteca' }, 'voltar à biblioteca'))); return () => {}; }
   const D = rec.data; let bpm = D.bpm || 90; let speed = 1; let mode = 'ouvir'; let count = true; let auto = true; let cursor = 0;
   if (!T.parseTab(D.text, { cat: D.cat, perBeat: D.perBeat || 0 }).events.length) return mountSoEstudo(host, rec);
-  const parsed = T.parseTab(D.text, { cat: D.cat, perBeat: D.perBeat || 0 }); const grp = T.groups(parsed); const drum = parsed.kind === 'drum';
+  const parsed = T.parseTab(D.text, { cat: D.cat, perBeat: D.perBeat || 0, capo: Number(D.capo) || 0 }); const grp = T.groups(parsed); const drum = parsed.kind === 'drum';
   const W = (parsed.slots + 2) * CW; const H = PAD * 2 + parsed.nLines * RH;
   /* desenho */
   const svg = svgEl('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, class: 'tb-svg', role: 'img', 'aria-label': `Tablatura: ${D.title}` });
@@ -245,7 +266,7 @@ function mountView(host, id) {
   play.addEventListener('click', () => { if (run) { cursor = Math.max(0, Math.floor(slotNow())); stop(); setHead(cursor); } else start(); });
   drawOpts(); setHead(0);
   host.append(h('div', { class: 'tb-wrap tb-view' },
-    h('a', { class: 'tb-voltar', href: '#/biblioteca' }, kimg('back'), h('span', {}, 'biblioteca')), banner(D.title, `${T.catLabel(D.cat)}${D.best != null ? ` · melhor ${D.best}%` : ''}`),
+    h('a', { class: 'tb-voltar', href: '#/biblioteca' }, kimg('back'), h('span', {}, 'biblioteca')), banner(D.title, `${T.catLabel(D.cat)}${D.capo ? ` · capo ${D.capo}` : ''}${D.best != null ? ` · melhor ${D.best}%` : ''}`),
     h('section', { class: 'card pad tb-card' }, board, h('div', { class: 'tb-bar2' }, restart, play, h('div', { class: 'tb-bpmbox' }, h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Mais devagar', onclick: () => bpmSet(-5) }, kimg('minus')), bpmOut, h('span', {}, 'bpm'), h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Mais rápido', onclick: () => bpmSet(5) }, kimg('plus')))), status, res),
     h('section', { class: 'card pad tb-opts' }, modes, spd, secs, h('div', { class: 'tb-sws' }, sw('rolagem automática', () => auto, (v) => { auto = v; }), sw('contagem de 4 tempos', () => count, (v) => { count = v; })),
       h('p', { class: 'muted tb-dica' }, 'ouvir: o app toca · tocar junto: você toca e o app confere pelo microfone · esperar eu: ele só avança quando você acerta a nota. toque numa coluna da tablatura pra escolher onde começar.')),
