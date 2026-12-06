@@ -14,7 +14,7 @@ import { pluck } from '../strings.js';
 import { getMic, micMessage } from '../mic-access.js';
 import { estudo, savePdf, dropPdf } from './biblioteca-estudo.js';
 import { parseMidi } from '../midi.js';
-import { lerArquivo } from '../tabocr-app.js';
+import { lerArquivo, fechar as fecharOcr } from '../tabocr-app.js';
 
 const KIND = 'tablatura';
 const SET = 'setting-biblioteca';
@@ -125,7 +125,26 @@ function mountList(host) {
         h('button', { class: 'btn', type: 'button', onclick: async () => { const e = T.EXEMPLOS[cat]; await store.upsert(KIND, null, { title: e.title, cat, bpm: e.bpm, perBeat: 0, text: e.text }); draw(); } }, 'colocar um exemplo'))]));
   };
   const add = h('button', { class: 'btn primary tb-add', type: 'button', onclick: () => editSheet(null, () => { cat = catNow(); draw(); }) }, '+ nova tablatura');
-  host.append(h('div', { class: 'tb-wrap' }, banner('Biblioteca', 'ritmos, solos e músicas pra estudar'), top, add, list));
+  /* importar vários PDFs de uma vez: uma música por arquivo, tab lida no aparelho, PDF anexado (só neste aparelho) */
+  const lote = h('div', { class: 'muted tb-lote', 'aria-live': 'polite' });
+  const loteIn = h('input', { type: 'file', accept: 'application/pdf,image/*', multiple: true, hidden: true, 'aria-label': 'Importar vários PDFs' });
+  const loteBtn = h('button', { class: 'btn ghost', type: 'button', onclick: () => loteIn.click() }, 'importar vários PDFs de uma vez');
+  loteIn.addEventListener('change', async () => {
+    const fs = [...(loteIn.files || [])]; loteIn.value = ''; if (!fs.length) return; loteBtn.disabled = true; let ok = 0; const falhas = [];
+    for (let i = 0; i < fs.length; i++) {
+      const f = fs[i]; const pre = `${i + 1}/${fs.length} · `; const nome = f.name.replace(/\.[a-z0-9]+$/i, '');
+      const title = nome.replace(/^[0-9a-f]{6,}-/i, '').replace(/[_]+/g, ' ').replace(/\s+(electric|overdriven|acoustic|clean|distortion)\s+guitar.*$/i, '').replace(/\s+tabs?\s+do\b.*$/i, '').replace(/\s+(guitar instrumental cover|fingerstyle guitar).*$/i, '').replace(/\s+/g, ' ').trim().slice(0, 70) || 'Sem nome';
+      const c = /bass|baixo/i.test(nome) ? 'baixo' : /acoustic|fingerstyle|violão|violao/i.test(nome) ? 'violao' : /electric|overdriven|distort|guitarra/i.test(nome) ? 'guitarra' : (['violao', 'guitarra', 'baixo'].includes(cat) ? cat : 'violao');
+      lote.textContent = `${pre}lendo “${title}”…`;
+      let text = ''; let perBeat = 0;
+      try { if (f.size > 25 * 1048576) throw new Error('grande demais'); const r = await lerArquivo(f, { onStatus: (t) => { lote.textContent = `${pre}${title}: ${t}`; } }); if (r.notas) { text = r.text; perBeat = r.perBeat; ok++; } else falhas.push(title); }
+      catch (e) { console.error(e); falhas.push(title); }
+      try { const rec = await store.upsert(KIND, null, { title, cat: c, bpm: 90, perBeat, capo: 0, text, yt: '', pdfName: f.name }); await savePdf(rec.id, f); } catch (e) { console.error(e); toast(`não guardei “${title}”`); }
+    }
+    await fecharOcr(); loteBtn.disabled = false; draw();
+    lote.textContent = `pronto: ${ok} de ${fs.length} com a tab lida.${falhas.length ? ` sem leitura (ficam só com o PDF): ${falhas.join(', ')}.` : ''} abra cada uma, confira e marque o capotraste e o andamento.`;
+  });
+  host.append(h('div', { class: 'tb-wrap' }, banner('Biblioteca', 'ritmos, solos e músicas pra estudar'), top, add, loteBtn, loteIn, lote, list));
   draw(); const off = store.subscribe(() => draw());
   return () => off();
 }

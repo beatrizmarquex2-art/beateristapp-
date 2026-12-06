@@ -2019,3 +2019,5 @@ html[data-sazonal] .boot::before { display: none; }
 .tb-edit .btn.busy{opacity:.65;pointer-events:none}
 .tb-edit .btn.busy::after{content:' …'}
 .tb-ocr-info{display:block;line-height:1.4}
+
+.tb-lote{font-size:.85rem;line-height:1.4;margin:.4rem 0}
