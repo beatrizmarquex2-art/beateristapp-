@@ -15,15 +15,9 @@ import { getMic, micMessage } from '../mic-access.js';
 
 const KIND = 'tablatura';
 const SET = 'setting-biblioteca';
-/* ícones próprios (traço simples, herdam a cor do texto) */
-const IC = {
-  bateria: '<circle cx="12" cy="14" r="6"/><path d="M6 14v4M18 14v4M3 5l6 5M21 5l-6 5"/>',
-  violao: '<path d="M14 4l6 6M12 9l3 3M5 19a3.5 3.5 0 1 0 0-.01M8 14c1.5-2 4-3 6-1s1 4.5-1 6c-2.5 2-6 1.5-8-1"/><path d="M17 3l4 4"/>',
-  guitarra: '<path d="M15 3l6 6M13 8l3 3M4 20l3-3M9 11c3-2 5 0 5 2s1 3 3 3-1 4-5 4-7-3-6-6z"/>',
-  baixo: '<path d="M16 3l5 5M13 9l3 3M10 12c2.5-1 4 .5 4 2.5S17 18 15 19c-3 1.5-8 1-9-2s2.5-6 4-5z"/><path d="M7 16h.01M10 14h.01"/>',
-  completas: '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
-};
-const icon = (id) => { const w = document.createElement('span'); w.className = 'tb-ic'; w.innerHTML = `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[id] || IC.completas}</svg>`; return w; };
+/* ícones: os mesmos assets do Paul e da loja que já usamos nos jogos */
+const IMG = { bateria: 'jogos/paulbox/bateria.webp', violao: 'icones-loja/inst-guitarra.png', guitarra: 'jogos/paulbox/guitarra.webp', baixo: 'jogos/paulbox/baixo.webp', completas: 'jogos/paulbox/voz.webp' };
+const icon = (id) => h('span', { class: 'tb-ic' }, h('img', { src: `assets/${IMG[id] || IMG.completas}`, alt: '', loading: 'lazy', decoding: 'async', draggable: 'false' }));
 const catNow = () => (store.get(SET) && store.get(SET).data.cat) || 'bateria';
 const svgEl = (tag, attrs = {}) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
 const docs = (cat) => store.list(KIND).filter((r) => r.data && (!cat || r.data.cat === cat)).sort((a, b) => (b.updated_at || 0) - (a.updated_at || 0));
