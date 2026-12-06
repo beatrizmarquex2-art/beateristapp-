@@ -1965,3 +1965,37 @@ html[data-sazonal] .boot::before { display: none; }
 .tb-edit .tb-chips .vv-chip.on { background-image: url(../assets/mundo-ouvido/answer_selected.webp) !important; }
 .tb-edit .tb-stepper .icon-btn { width: 52px; height: 52px; padding: 0; background: none !important; border: 0 !important; box-shadow: none !important; display: grid; place-items: center; }
 .tb-edit .tb-stepper .icon-btn .tb-k { width: 50px; height: 50px; }
+
+/* editor moderno: superfícies suaves, cantos grandes, sem contorno grosso */
+.tb-edit { gap: 18px; padding: 8px 2px 0; }
+.tb-edit .tb-tiles { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 6px; margin: 0 -2px; scroll-snap-type: x proximity; }
+.tb-edit .tb-tiles::-webkit-scrollbar { display: none; }
+.tb-edit .tb-tiles button { flex: none; scroll-snap-align: start; display: grid; justify-items: center; gap: 6px; width: 68px; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; color: #6b7285 !important; font-size: 12px; font-weight: 700; }
+.tb-edit .tb-tiles button .tb-ic { width: 64px !important; height: 64px !important; border-radius: 50%; background: #f3efe8; padding: 6px; box-sizing: border-box; box-shadow: inset 0 0 0 2px transparent; transition: transform .15s, box-shadow .15s, background .15s; }
+.tb-edit .tb-tiles button.on { color: #16233d !important; }
+.tb-edit .tb-tiles button.on .tb-ic { background: #fff1c9; box-shadow: inset 0 0 0 3px #f2a20c, 0 6px 14px #f2a20c44; transform: translateY(-2px); }
+.tb-edit .tb-f > span { font: 700 12px/1 var(--body, system-ui); letter-spacing: .06em; color: #8b90a0; text-transform: uppercase; }
+.tb-edit .tb-f input[type=text] { background: #f3efe8 !important; border: 2px solid transparent !important; border-radius: 18px !important; padding: 16px 18px !important; font: 600 18px/1.2 var(--body, system-ui) !important; color: #16233d !important; transition: border-color .15s, background .15s; }
+.tb-edit .tb-f input[type=text]:focus { background: #fff !important; border-color: #17365b !important; }
+.tb-edit .tb-f .tb-area { background: #f3efe8 !important; border: 2px solid transparent !important; border-radius: 20px !important; padding: 16px 18px !important; filter: none; min-height: 210px; color: #16233d !important; font-size: 13px; transition: border-color .15s, background .15s; }
+.tb-edit .tb-f .tb-area:focus { background: #fff !important; border-color: #17365b !important; outline: none; }
+.tb-edit .tb-info { display: inline-block; align-self: start; background: #e3f3ef; color: #0f5a52; border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 700; }
+.tb-edit .tb-adv > summary { background: #f3efe8 !important; color: #16233d !important; box-shadow: none !important; border-radius: 999px; padding: 6px 16px 6px 8px; }
+.tb-edit .tb-adv[open] > summary { background: #17365b !important; color: #fff !important; }
+.tb-edit .tb-adv > summary .tb-k { background: #fff; border-radius: 50%; padding: 4px; box-sizing: border-box; width: 34px; height: 34px; }
+.tb-edit .tb-advin { background: #faf7f2; border-radius: 22px; padding: 16px !important; margin-top: 10px; gap: 14px; }
+.tb-edit .tb-lab b { font: 700 12px/1 var(--body, system-ui); letter-spacing: .06em; color: #8b90a0; }
+.tb-edit .tb-stepper { justify-content: space-between; background: #fff; border-radius: 20px; padding: 8px 10px; box-shadow: 0 1px 0 #0001; }
+.tb-edit .tb-stepper input { border: 0 !important; background: none !important; color: #16233d !important; font: 800 34px/1 var(--body, system-ui) !important; width: 110px; }
+.tb-edit .tb-stepper .icon-btn { width: 46px; height: 46px; border-radius: 50% !important; background: #f3efe8 !important; display: grid; place-items: center; }
+.tb-edit .tb-stepper .icon-btn .tb-k { width: 26px; height: 26px; }
+.tb-edit .tb-stepper .tb-unit { font-weight: 700; color: #8b90a0; }
+.tb-edit .tb-chips .vv-chip { background: #fff !important; box-shadow: none !important; border: 2px solid #e8e2d6 !important; border-radius: 999px !important; min-height: 40px; padding: 4px 16px; font-weight: 700; color: #16233d !important; }
+.tb-edit .tb-chips .vv-chip.on { background: #17365b !important; border-color: #17365b !important; color: #fff !important; }
+.tb-edit .tb-adv .btn.primary { background: #fff1c9 !important; border: 0 !important; border-image: none !important; color: #8a4b00 !important; border-radius: 999px !important; min-height: 46px; font: 800 15px/1 var(--body, system-ui); text-transform: none; box-shadow: none !important; justify-self: start; }
+.tb-edit .tb-actions { background: linear-gradient(to top, var(--card, #fff) 78%, transparent); padding-top: 14px; }
+.tb-edit .tb-actions .btn.primary:last-child { background: #8e1b2c !important; border: 0 !important; border-image: none !important; color: #fff !important; border-radius: 999px !important; min-height: 54px; font: 800 17px/1 var(--body, system-ui); text-transform: none; letter-spacing: 0; box-shadow: 0 10px 22px #8e1b2c55 !important; }
+.tb-edit .tb-actions .btn.ghost { color: #6b7285 !important; text-decoration: none; font-weight: 700; }
+.tb-edit .tb-tiles button .tb-ic { overflow: hidden; border-radius: 50% !important; } .tb-edit .tb-tiles button .tb-ic img { border-radius: 50%; }
+.tb-edit .tb-adv > summary { border-radius: 999px !important; overflow: hidden; display: inline-flex; width: auto; }
+.tb-edit .tb-adv > summary .tb-k { border-radius: 50% !important; }
