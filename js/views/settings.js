@@ -1,4 +1,6 @@
 import { h } from '../util.js';
+import { statusVersao } from '../versao.js';
+import { atualizarAgora } from '../atualizar-btn.js';
 import { misturaOption, MISTURA_AJUDA } from '../sound-btn.js';
 import * as store from '../store.js';
 import * as auth from '../auth.js';
@@ -6,7 +8,6 @@ import * as sync from '../sync.js';
 import * as photos from '../photos-sync.js';
 import { banner, toast, confirmSheet } from '../ui.js';
 import { getEstilo, applyEstilo } from '../campanha/tema.js';
-import { versaoCard } from '../versao-card.js';
 
 /** Visual dos jogos: Normal (colorido, com o Paul e os adesivos) ou Minimalista (sério, sem enfeites). Todo mundo começa no Normal; a escolha fica no aparelho. */
 function visualOption() {
@@ -91,9 +92,15 @@ export function mount(host, { onSignedOut }) {
         if (!ok) return;
         await auth.signOut(); await store.wipe(); onSignedOut();
       } }, 'sair e apagar dados deste aparelho')),
-    versaoCard(),
-    h('p', { class: 'muted center' }, `Beaterista · ${APP_VERSION}`));
+    versaoLinha());
   const off = sync.onSync(drawSync);
   const off2 = store.subscribe(() => drawSync());
   return () => { off(); off2(); offPhotos(); };
+}
+
+/** Rodapé das configurações: versão deste aparelho x versão mais nova do site; se for menor, aparece o botão de atualizar. */
+function versaoLinha() {
+  const t = h('span', {}, `Beaterista · ${APP_VERSION}`); const btn = h('button', { type: 'button', class: 'btn small', hidden: true, onclick: () => { btn.disabled = true; atualizarAgora(); } }, '🔄 atualizar agora');
+  statusVersao().then((st) => { if (!st.guardada) return; t.textContent = `Beaterista · v${st.guardada}${st.velha ? ` · tem a v${st.site} esperando` : (st.site ? ' · versão mais nova ✔' : '')}`; btn.hidden = !st.velha; }).catch(() => {});
+  return h('div', { class: 'muted center' }, h('p', {}, t), btn);
 }
