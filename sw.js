@@ -602,7 +602,7 @@ const EXTRA = [
   'assets/paul/stk/nota.webp',
   'assets/paul/stk/nota2.webp',
   'assets/paul/stk/onda.webp',
-  'assets/paul/stk/palheta.webp',
+  'assets/paul/stk/palheta.webp', 'assets/paul/stk/violao.webp',
   'assets/paul/stk/piano.webp',
   'assets/paul/stk/raio.webp',
   'assets/paul/stk/sorriso.webp',
