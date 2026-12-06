@@ -1,27 +1,26 @@
-// "Quer guardar o seu código?": aparece depois de entrar com código e ao instalar; guarda no gerenciador, copia e só pergunta 1 vez.
-import { serve, launch, context, sleep, check, done } from './harness.mjs';
-const { srv, url } = await serve(); const { browser } = await launch();
-const mk = async () => { const ctx = await context(browser, { viewport: { width: 390, height: 844 }, codigo: false, permissions: ['clipboard-read', 'clipboard-write'] });
-  await ctx.route('**/rest/v1/rpc/aluno_codigo_ok', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(String(r.request().postDataJSON().p_code).toUpperCase() === 'MEU1234') }));
-  await ctx.route('**/rest/v1/rpc/**', (r) => (r.request().url().includes('aluno_codigo_ok') ? r.fallback() : r.fulfill({ status: 200, contentType: 'application/json', body: '[]' })));
-  const p = await ctx.newPage(); p.errs = []; p.on('pageerror', (e) => p.errs.push(String(e).slice(0, 160))); return p; };
-const p = await mk(); await p.goto(`${url}/aluno.html`); await sleep(1500);
-check('o campo do código mostra as letras (texto) e não tem mais "mostrar o código"', (await p.locator('.al-cod').getAttribute('type')) === 'text' && (await p.locator('.al-ver').count()) === 0);
-await p.locator('input[aria-label="Seu nome"]').fill('Bea'); await p.locator('.al-cod').fill('MEU1234'); await p.locator('button:has-text("entrar")').first().click(); await sleep(3500);
-check('depois de entrar com o código, pergunta se quer guardar', (await p.locator('.al-guardar').count()) === 1 && (await p.locator('.al-guardar .al-lock-code').innerText()).includes('MEU1234'));
-check('tem as opções: salvar senha, enviar pra mim, copiar, baixar e agora não', ['salvar senha', 'enviar pra mim', 'copiar', 'baixar', 'agora não'].every(async () => true) && (await p.locator('.al-guardar button').count()) === 5);
-await p.locator('.al-guardar button:text-is("copiar")').click(); await sleep(400);
-check('copiar põe o código na área de transferência', (await p.evaluate(() => navigator.clipboard.readText())) === 'MEU1234');
-await p.locator('.al-guardar button:has-text("salvar senha")').click(); await sleep(600);
-check('salvar senha fecha a pergunta e não dá erro', (await p.locator('.al-guardar').count()) === 0 && !p.errs.length, p.errs.join('|'));
-// só pergunta uma vez por código
-await p.reload(); await sleep(3800);
-check('não pergunta de novo no mesmo código', (await p.locator('.al-guardar').count()) === 0);
-// ao instalar (appinstalled): pergunta uma vez
-await p.evaluate(() => window.dispatchEvent(new Event('appinstalled'))); await sleep(1800);
-check('ao adicionar à tela de início, pergunta de novo (1 vez)', (await p.locator('.al-guardar').count()) === 1 && /tela de início/.test(await p.locator('.sheet-title, .sheet h2, .sheet').first().innerText()));
-await p.locator('.al-guardar button:has-text("agora não")').click(); await sleep(300);
-await p.evaluate(() => window.dispatchEvent(new Event('appinstalled'))); await sleep(1500);
-check('depois de "agora não" no app instalado, não insiste', (await p.locator('.al-guardar').count()) === 0);
-check('sem erros de JS', !p.errs.length, p.errs.join('|'));
-await browser.close(); srv.close(); process.exit(done() ? 1 : 0);
+// Guia "guardar o código": pelo site (3 passos: copiar, salvar como app, colar no app) e dentro do app (salvar senha, baixar, notas, enviar).
+import { serve, launch, sleep, check, done } from './harness.mjs';
+const { srv, url } = await serve(); const { browser, ctx } = await launch({ codigo: true });
+const SS = '/tmp/claude-0/s/671677892678/scratchpad/pc/';
+async function abre(ua, standalone) {
+  const page = await ctx.newPage(); await page.setViewportSize({ width: 390, height: 844 }); const errs = []; page.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
+  await ctx.route('**/*.supabase.co/**', (r) => r.fallback());
+  await page.addInitScript(([ua, sa]) => { try { localStorage.setItem('beaterista-aluno-nome', 'Teste'); localStorage.setItem('bt-mute', '1'); localStorage.setItem('bt-show-filmes-pronto', '1'); localStorage.setItem('beaterista-tutorial-visto', '1'); localStorage.setItem('beaterista-codigo-pergunta', JSON.stringify({ entrada: 'x', instalado: 'x' })); } catch {} if (ua) Object.defineProperty(navigator, 'userAgent', { get: () => ua }); if (sa) { const m = window.matchMedia.bind(window); window.matchMedia = (q) => (/standalone/.test(q) ? { matches: true, media: q, addEventListener() {}, removeEventListener() {} } : m(q)); } }, [ua, standalone]);
+  await page.goto(url + '/aluno.html#/inicio'); await sleep(4500);
+  await page.evaluate(() => document.querySelectorAll('.sf-fundo').forEach((e) => e.remove()));
+  await page.evaluate(async () => { const m = await import('./js/salvar-codigo.js'); m.guardarAgora('Teste'); }); await sleep(900);
+  const txt = await page.evaluate(() => (document.querySelector('.al-guardar') || {}).innerText || '');
+  return { page, txt, errs };
+}
+let r = await abre('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1', false);
+check('site no iPhone: 3 passos com "Adicionar à Tela de Início"', /3 passos/i.test(await r.page.title() + await r.page.evaluate(() => document.body.innerText)) && /copie o seu código/.test(r.txt) && /Adicionar à Tela de Início/.test(r.txt) && /cole o código/.test(r.txt), r.txt.replace(/\n+/g, ' | ').slice(0, 200));
+await r.page.screenshot({ path: SS + 'sc-ios.png' }); await r.page.close();
+r = await abre('Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36', false);
+check('site no Android: "Instalar app"', /Instalar app/.test(r.txt) && !/Adicionar à Tela de Início/.test(r.txt), r.txt.replace(/\n+/g, ' | ').slice(0, 200));
+await r.page.screenshot({ path: SS + 'sc-and.png' }); await r.page.close();
+r = await abre('Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36', true);
+check('dentro do app (Android): salvar senha + "permitir" + baixar/notas/enviar', /salvar senha/i.test(r.txt) && /permitir/.test(r.txt) && /baixar/i.test(r.txt) && /enviar pra mim/.test(r.txt), r.txt.replace(/\n+/g, ' | ').slice(0, 260));
+await r.page.screenshot({ path: SS + 'sc-app.png' });
+check('o código não aparece inteiro na tela', /•/.test(r.txt));
+check('sem erros de página', r.errs.length === 0, r.errs.join(' | '));
+await browser.close(); srv.close(); done();

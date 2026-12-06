@@ -1255,3 +1255,9 @@ html.en-on .login.en-main { padding: 0; margin: 0; max-width: none; background: 
 }
 
 .al-versao-nova { margin: 4px 0 8px; font-weight: 700; color: #c8102e; } .al-versao-nova.ok { color: #1a8a46; }
+/* guia "guardar o código" em passos (salvar-codigo.js) */
+.al-passos{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.al-passo{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:2px solid #14111a22;border-radius:14px;background:#fff8}
+.al-passo-n{flex:none;width:28px;height:28px;border-radius:50%;background:#14111a;color:#fff;display:grid;place-items:center;font:800 14px/1 system-ui}
+.al-passo-c{display:grid;gap:6px;min-width:0;flex:1}.al-passo-c p{margin:0;font-size:14px;line-height:1.35}.sheet .al-guardar .al-passo-c b{font-size:15px}
+.sheet .al-guardar .al-lock-code{font-size:26px}
