@@ -97,6 +97,40 @@ export function autoSections(text, n = 4) {
   }
   return out.join('\n').replace(/\n{3,}/g, '\n\n');
 }
+/* MIDI → tablatura em texto. Cada passo da grade ocupa 2 colunas (cabe fret de 2 dígitos sem bagunçar o tempo),
+ * então o texto sai com perBeat = grade × 2. Assume 4/4. Vale pra melodia e acordes simples; bateria (canal 10) fica de fora. */
+const STR = { violao: [64, 59, 55, 50, 45, 40], guitarra: [64, 59, 55, 50, 45, 40], baixo: [43, 38, 33, 28], completa: [64, 59, 55, 50, 45, 40] };
+const LAB = { 6: ['e', 'B', 'G', 'D', 'A', 'E'], 4: ['G', 'D', 'A', 'E'] };
+export function midiTracks(midi) {
+  return midi.tracks.map((t, i) => ({ i, name: t.name || `faixa ${i + 1}`, n: t.notes.filter((x) => x.ch !== 9).length })).filter((t) => t.n > 0);
+}
+export function midiToTab(midi, { track = null, grid = 2, cat = 'violao', maxSlots = 6000 } = {}) {
+  const tun = STR[cat] || STR.violao; const nl = tun.length; const lo = tun[nl - 1]; const hi = tun[0] + 19;
+  const tr = track != null ? midi.tracks[track] : midi.tracks[(midiTracks(midi).sort((a, b) => b.n - a.n)[0] || { i: 0 }).i];
+  const bpm = Math.round(midi.bpm || 120); const step = 60 / bpm / grid; const per = 4 * grid; // passos por compasso
+  const bySlot = new Map();
+  for (const n of tr.notes) { if (n.ch === 9) continue; const sl = Math.round(n.t / step); if (sl >= maxSlots) break; let m = n.m; while (m < lo) m += 12; while (m > hi) m -= 12; if (!bySlot.has(sl)) bySlot.set(sl, new Set()); bySlot.get(sl).add(m); }
+  const cells = new Map(); let pos = 5; let last = 0;
+  for (const [sl, set] of [...bySlot].sort((a, b) => a[0] - b[0])) {
+    const ms = [...set].sort((a, b) => b - a).slice(0, nl); const used = new Set(); const row = [];
+    for (const m of ms) {
+      let best = null;
+      for (let i = 0; i < nl; i++) { if (used.has(i)) continue; const f = m - tun[i]; if (f < 0 || f > 19) continue; const cost = Math.abs(f - pos) + (f > 12 ? 4 : 0) + (f === 0 ? -1 : 0); if (!best || cost < best.cost) best = { i, f, cost }; }
+      if (best) { used.add(best.i); row.push(best); }
+    }
+    if (row.length) { cells.set(sl, row); pos = Math.round(row.reduce((a, r) => a + r.f, 0) / row.length) || pos; last = Math.max(last, sl); }
+  }
+  const bars = Math.max(1, Math.ceil((last + 1) / per)); const lines = (LAB[nl] || LAB[6]).map((l) => l + '|');
+  for (let b = 0; b < bars; b++) {
+    for (let li = 0; li < nl; li++) { let seg = ''; for (let k = 0; k < per; k++) { const c = (cells.get(b * per + k) || []).find((r) => r.i === li); const t = c ? String(c.f) : '-'; seg += t.padEnd(2, '-'); } lines[li] += seg + '|'; }
+  }
+  // quebra em linhas de 4 compassos (mais fácil de ler/colar), com [trecho N]
+  const per4 = 4; const out = []; const len = per * 2 + 1;
+  const bodies = lines.map((l) => l.slice(l.indexOf('|') + 1));
+  const labels = lines.map((l) => l.slice(0, l.indexOf('|')));
+  for (let b = 0; b < bars; b += per4) { out.push(`[trecho ${b / per4 + 1}]`); for (let li = 0; li < nl; li++) out.push(`${labels[li]}|${bodies[li].slice(b * len, (b + per4) * len)}`); }
+  return { text: out.join('\n'), bpm, perBeat: grid * 2, notes: [...cells.values()].reduce((a, r) => a + r.length, 0), bars };
+}
 export const stepSec = (bpm, perBeat, speed = 1) => 60 / (Number(bpm) * speed) / perBeat;
 /** Grupos por coluna (acordes), só com eventos tocáveis (sem abafados). */
 export function groups(parsed) {

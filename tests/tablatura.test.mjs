@@ -71,3 +71,27 @@ test('autoSections: divide a cada N compassos, é idempotente e mantém as notas
   assert.equal(T.autoSections(a, 2), a);
   assert.deepEqual(p.events.map((e) => e.fret), T.parseTab(tab).events.map((e) => e.fret));
 });
+
+test('midiToTab: MIDI vira tablatura que o leitor entende (notas e tempos batem)', async () => {
+  const { parseMidi } = await import('../js/midi.js');
+  const T = await import('../js/tablatura.js');
+  // MIDI de teste feito aqui: 120 bpm, ppq 480 → semínima = 0,5 s; notas E4, G4, A4 (uma por colcheia) e um acorde E3+B3
+  const ev = []; const add = (tick, m, on) => { ev.push(tick, on ? 0x90 : 0x80, m, on ? 90 : 0); };
+  const notes = [[0, 64], [240, 67], [480, 69], [720, 52], [720, 59]];
+  notes.forEach(([t, m]) => { add(t, m, true); add(t + 200, m, false); });
+  const rows = []; const vlq = (v) => { const o = [v & 0x7f]; while ((v >>= 7)) o.unshift((v & 0x7f) | 0x80); return o; };
+  const lst = []; for (let i = 0; i < ev.length; i += 4) lst.push({ t: ev[i], st: ev[i + 1], m: ev[i + 2], v: ev[i + 3] }); lst.sort((a, b) => a.t - b.t);
+  let prev = 0; lst.forEach((e) => { rows.push(...vlq(e.t - prev), e.st, e.m, e.v); prev = e.t; });
+  rows.push(0, 0xff, 0x2f, 0);
+  const hdr = [0x4d, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 0, 0, 1, 1, 0xe0]; const trk = [0x4d, 0x54, 0x72, 0x6b, 0, 0, (rows.length >> 8) & 255, rows.length & 255, ...rows];
+  const midi = parseMidi(new Uint8Array([...hdr, ...trk]));
+  const r = T.midiToTab(midi, { grid: 2, cat: 'violao' });
+  assert.equal(r.bpm, 120); assert.equal(r.perBeat, 4);
+  const p = T.parseTab(r.text, { cat: 'violao', perBeat: r.perBeat });
+  const ms = p.events.map((e) => e.midi).sort((a, b) => a - b);
+  assert.deepEqual(ms, [52, 59, 64, 67, 69]);
+  const sec = (e) => e.slot * T.stepSec(r.bpm, r.perBeat);
+  const e64 = p.events.find((e) => e.midi === 64); const e69 = p.events.find((e) => e.midi === 69); const e52 = p.events.find((e) => e.midi === 52);
+  assert.ok(Math.abs(sec(e64) - 0) < 0.01 && Math.abs(sec(e69) - 0.5) < 0.01 && Math.abs(sec(e52) - 0.75) < 0.01, `tempos ${sec(e64)} ${sec(e69)} ${sec(e52)}`);
+  assert.ok(p.sections.length >= 1);
+});

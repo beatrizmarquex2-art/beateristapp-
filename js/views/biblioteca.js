@@ -13,6 +13,7 @@ import * as P from '../pitch.js';
 import { pluck } from '../strings.js';
 import { getMic, micMessage } from '../mic-access.js';
 import { estudo, savePdf, dropPdf } from './biblioteca-estudo.js';
+import { parseMidi } from '../midi.js';
 
 const KIND = 'tablatura';
 const SET = 'setting-biblioteca';
@@ -52,6 +53,20 @@ function editSheet(rec, onDone) {
     const pick = h('button', { class: 'btn primary', type: 'button', onclick: () => fileIn.click() }, 'anexar PDF ou imagem');
     const rmPdf = h('button', { class: 'btn ghost', type: 'button', hidden: !d.pdfName, onclick: () => { novoPdf = null; tiraPdf = true; d.pdfName = ''; fileName.textContent = 'nenhum arquivo'; rmPdf.hidden = true; } }, 'tirar');
     fileIn.addEventListener('change', () => { const f = fileIn.files && fileIn.files[0]; if (!f) return; if (f.size > 25 * 1048576) { toast('arquivo grande demais (máx. 25 MB)'); return; } novoPdf = f; tiraPdf = false; fileName.textContent = f.name; rmPdf.hidden = false; });
+    /* importar MIDI: o app lê as notas e escreve a tablatura sozinho (sem precisar do YouTube) */
+    let midiNow = null; const midiTrack = h('select', { 'aria-label': 'Faixa do MIDI', hidden: true }); const midiGrid = h('select', { 'aria-label': 'Detalhe do ritmo', hidden: true }, h('option', { value: '2' }, 'ritmo: colcheias'), h('option', { value: '4' }, 'ritmo: semicolcheias'), h('option', { value: '1' }, 'ritmo: semínimas'));
+    const midiInfo = h('small', { class: 'muted' }, 'importar MIDI: o app lê as notas e monta a tablatura pra você.');
+    const midiIn = h('input', { type: 'file', accept: '.mid,.midi,audio/midi,audio/x-midi', hidden: true, 'aria-label': 'Importar arquivo MIDI' });
+    const gen = () => { if (!midiNow) return; try { const r = T.midiToTab(midiNow, { track: Number(midiTrack.value), grid: Number(midiGrid.value), cat: cat.value }); text.value = r.text; bpm.value = String(Math.max(30, Math.min(240, r.bpm))); per.value = String(r.perBeat); per.dispatchEvent(new Event('input')); upd(); midiInfo.textContent = `li ${r.notes} notas em ${r.bars} compassos · ${r.bpm} bpm. confira de ouvido; dá pra ajustar o texto.`; } catch (e) { console.error(e); toast('não consegui ler esse MIDI'); } };
+    midiTrack.addEventListener('change', gen); midiGrid.addEventListener('change', gen);
+    midiIn.addEventListener('change', async () => {
+      const f = midiIn.files && midiIn.files[0]; if (!f) return;
+      try { midiNow = parseMidi(new Uint8Array(await f.arrayBuffer())); } catch (e) { toast(String(e.message || 'esse arquivo não é MIDI').slice(0, 80)); return; }
+      const trs = T.midiTracks(midiNow); if (!trs.length) { toast('esse MIDI não tem notas de instrumento'); midiNow = null; return; }
+      trs.sort((a, b) => b.n - a.n); midiTrack.replaceChildren(...trs.map((t) => h('option', { value: String(t.i) }, `${t.name} · ${t.n} notas`))); midiTrack.hidden = trs.length < 2; midiGrid.hidden = false;
+      if (!title.value.trim()) title.value = f.name.replace(/\.(midi?|MIDI?)$/, ''); gen();
+    });
+    const midiBtn = h('button', { class: 'btn primary', type: 'button', onclick: () => midiIn.click() }, 'importar MIDI');
     const tiles = h('div', { class: 'tb-tiles', role: 'radiogroup', 'aria-label': 'Categoria' });
     const paintT = () => tiles.querySelectorAll('button').forEach((b) => { const on = b.dataset.v === cat.value; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
     T.CATS.forEach(([v, l]) => tiles.append(h('button', { type: 'button', role: 'radio', 'data-v': v, onclick: () => { cat.value = v; cat.dispatchEvent(new Event('input')); paintT(); } }, icon(v), h('span', {}, l.replace(/ \(bateria\)/, '').replace('ritmos / solos', 'bateria')))));
@@ -60,7 +75,7 @@ function editSheet(rec, onDone) {
       tiles, cat, per, nb,
       h('label', { class: 'tb-f' }, h('span', {}, 'nome'), title),
       h('label', { class: 'tb-f' }, h('span', {}, 'cole a tablatura (se tiver em texto)'), text), info,
-      h('section', { class: 'tb-f tb-estudo' }, h('span', {}, 'estudar com partitura e vídeo'), h('div', { class: 'tb-file' }, pick, fileName, rmPdf, fileIn), h('label', { class: 'tb-f' }, yt),
+      h('section', { class: 'tb-f tb-estudo' }, h('span', {}, 'estudar com partitura e vídeo'), h('div', { class: 'tb-file' }, pick, fileName, rmPdf, fileIn), h('div', { class: 'tb-file' }, midiBtn, midiIn), midiTrack, midiGrid, midiInfo, h('label', { class: 'tb-f' }, yt),
         h('small', { class: 'muted' }, 'o PDF fica só neste aparelho (não vai pra nuvem nem pros alunos).')),
       h('details', { class: 'tb-adv' }, h('summary', {}, kimg('settings'), h('span', {}, 'ajustes · andamento e seções')),
         h('div', { class: 'tb-advin' }, lab('andamento', null), stepper, lab('traços por batida', null), chips(per, [[0, 'auto'], [1, '1'], [2, '2'], [3, '3'], [4, '4'], [6, '6'], [8, '8']], 'Traços por batida'),
