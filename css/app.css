@@ -1999,3 +1999,19 @@ html[data-sazonal] .boot::before { display: none; }
 .tb-edit .tb-tiles button .tb-ic { overflow: hidden; border-radius: 50% !important; } .tb-edit .tb-tiles button .tb-ic img { border-radius: 50%; }
 .tb-edit .tb-adv > summary { border-radius: 999px !important; overflow: hidden; display: inline-flex; width: auto; }
 .tb-edit .tb-adv > summary .tb-k { border-radius: 50% !important; }
+
+/* estudar com partitura (PDF) + vídeo + ouvido */
+.tbs-wrap { display: grid; gap: 14px; min-width: 0; } .tbs-card { display: grid; gap: 10px; min-width: 0; }
+.tbs-bar { display: flex; align-items: center; gap: 8px; } .tbs-bar b { font: 400 20px/1 var(--display); flex: 1; } .tbs-bar output { font-weight: 800; color: #5b6275; font-size: 13px; }
+.tbs-vid { position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: 14px; overflow: hidden; } .tbs-yt { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.tbs-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .tbs-row.ab { gap: 6px; } .tbs-row.ab b { min-width: 38px; text-align: center; font-variant-numeric: tabular-nums; }
+.tbs-b { min-height: 44px; padding: 0 16px; border: 2px solid #17365b; border-radius: 999px !important; background: #fff; color: #17365b; font-weight: 800; } .tbs-b.big { background: #8e1b2c; border-color: #8e1b2c; color: #fff; flex: 1; } .tbs-b.on:not(.big) { background: #ffd166; }
+.tbs-sp { display: flex; gap: 6px; } .tbs-sp button { min-height: 40px; padding: 0 14px; border: 2px solid #e8e2d6; border-radius: 999px !important; background: #fff; font-weight: 700; color: #16233d; } .tbs-sp button.on { background: #17365b; color: #fff; border-color: #17365b; }
+.tbs-z { width: 40px; height: 40px; border-radius: 50% !important; border: 2px solid #17365b; background: #fff; color: #17365b; font-size: 22px; font-weight: 800; }
+.tbs-pages { max-height: 70vh; overflow: auto; -webkit-overflow-scrolling: touch; background: #ece7dc; border-radius: 14px; padding: 6px; display: grid; gap: 8px; justify-items: start; }
+.tbs-cv { display: block; background: #fff; border-radius: 6px; box-shadow: 0 2px 8px #0003; max-width: none; }
+.tbs-live { display: grid; justify-items: center; gap: 2px; background: #f3efe8; border-radius: 18px; padding: 14px; } .tbs-nota { font: 400 56px/1 var(--display); min-height: 56px; } .tbs-live small { color: #6b7285; font-weight: 700; }
+.tbs-nota-dica { font-size: 12.5px; margin: 0; }
+.tb-estudo { display: grid; gap: 8px; } .tb-file { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .tb-fname { font-weight: 700; color: #16233d; word-break: break-all; font-size: 14px; }
+.tb-estudo input[type=url] { width: 100%; box-sizing: border-box; background: #f3efe8; border: 2px solid transparent; border-radius: 18px; padding: 14px 16px; font-size: 16px; color: #16233d; } .tb-estudo input[type=url]:focus { background: #fff; border-color: #17365b; outline: none; }
+.tb-estudo .btn.primary { min-height: 44px !important; padding: 0 18px; font: 800 15px/1 var(--body) !important; text-transform: none !important; background: #fff1c9 !important; color: #8a4b00 !important; border: 0 !important; border-radius: 999px !important; box-shadow: none !important; }
