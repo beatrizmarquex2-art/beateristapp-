@@ -1,7 +1,12 @@
-// Textos e passos do tutorial "Conheça o Play" (separados do código e das imagens: dá pra mudar a fala sem mexer em mais nada).
+// Textos e passos do tutorial "Tutorial do Play" (separados do código e das imagens: dá pra mudar a fala sem mexer em mais nada).
 // aba: a aba onde o "?" do Paul abre só esses passos. alvo: seletores (o 1º que existir na tela é destacado); rota: tela onde o passo acontece.
 export const PASSOS = [
-  { id: 'boas-vindas', aba: null, titulo: 'Conheça o Play', pose: 'boas-vindas', animado: true, fala: 'Oi! Eu sou o Paul, o Robôterista! Vou te mostrar tudo o que você pode fazer por aqui. Vamos nessa?' },
+  // ---- apresentação completa (4 passos): o resto abaixo é usado pelo "?" de cada aba ----
+  { id: 'intro', curto: true, aba: null, titulo: 'Tutorial do Play', pose: 'boas-vindas', animado: true, alvo: ['.top-av-wrap', '.top-av'], fala: 'Oi! Eu sou o Paul, o Robôterista! Aqui você coloca sua foto ou escolhe um avatar. Quer aparecer no ranking? Essa escolha é sua!' },
+  { id: 'inicio-curto', curto: true, aba: null, titulo: 'Sua página inicial', icone: 'perfil', pose: 'apresentando', rota: '#/inicio', alvo: ['.in-passe'], fala: 'Aqui você acompanha seu perfil, suas metas, o ranking, o giro diário e as novidades.' },
+  { id: 'abas', curto: true, aba: null, titulo: 'As abas', pose: 'apontando', alvo: ['.bottom-nav'], fala: 'É só tocar em cada aba:', itens: [['jogos', 'Jogos', 'todos musicais'], ['estudos', 'Estudos', 'aulas e quizzes'], ['palco', 'Palco', 'hora de tocar'], ['album', 'Álbum', 'colecione artistas'], ['lojinha', 'Lojinha', 'materiais de imprimir']] },
+  { id: 'final-curto', curto: true, aba: null, titulo: 'Dá o Play!', pose: 'acenando', animado: true, fala: 'Pronto! Qualquer dúvida, toque no “?” com o meu rostinho em cada aba. Bora?', botao: 'DÁ O PLAY!' },
+  { id: 'boas-vindas', aba: null, titulo: 'Tutorial do Play', pose: 'boas-vindas', animado: true, fala: 'Oi! Eu sou o Paul, o Robôterista! Vou te mostrar tudo o que você pode fazer por aqui. Vamos nessa?' },
   { id: 'perfil', icone: 'perfil', aba: 'perfil', titulo: 'Personalize seu perfil', pose: 'apontando', alvo: ['.top-av-wrap', '.top-av'], fala: 'Aqui você pode adicionar sua foto ou escolher um avatar. Toque na sua foto pra personalizar!' },
   { id: 'privacidade', icone: 'perfil', aba: 'perfil', titulo: 'Quem vê você', pose: 'apontando', rota: '#/ranking', alvo: ['.rk-toggle'], fala: 'Se quiser que seu nome apareça para outros jogadores no ranking, é aqui que você liga ou desliga essa opção. A escolha é sua!' },
   { id: 'inicio-perfil', icone: 'perfil', aba: 'inicio', titulo: 'Página inicial: seu perfil', pose: 'apresentando', rota: '#/inicio', alvo: ['.in-passe'], fala: 'Aqui você acompanha seu perfil, com seu passe de aluno.' },

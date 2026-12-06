@@ -1,4 +1,4 @@
-// "Conheça o Play": apresentação guiada pelo Paul. Escurece a tela, destaca o elemento REAL de cada passo, balão com efeito de digitação,
+// "Tutorial do Play": apresentação guiada pelo Paul. Escurece a tela, destaca o elemento REAL de cada passo, balão com efeito de digitação,
 // progresso, Voltar / Continuar / Pular. Não mexe em rota, login nem funcionalidade: só navega pelas telas que já existem (e pode ser pulado a qualquer hora).
 import { h } from './util.js';
 import { PASSOS } from './tutorial-textos.js';
@@ -21,20 +21,20 @@ async function achar(sel) {
 /** Abre o tutorial. aba = null: apresentação inteira; aba = 'jogos' etc.: só os passos daquela aba. temInicio: a aba Início existe? */
 export function abrir({ aba = null, temInicio = true, aoFechar = () => {} } = {}) {
   if (aberto) return;
-  const passos = PASSOS.filter((p) => (aba ? p.aba === aba : true) && (temInicio || p.rota !== '#/inicio'));
+  const passos = PASSOS.filter((p) => (aba ? p.aba === aba && !p.curto : !!p.curto) && (temInicio || p.rota !== '#/inicio'));
   if (!passos.length) return;
   const completo = !aba; const antes = document.activeElement; const hashAntes = location.hash;
   let i = 0; let digitando = 0; let vivo = true;
   const pose = h('img', { class: 'tut-paul', alt: '', draggable: 'false', src: 'assets/tutorial/paul-boas-vindas.webp' });
   const titulo = h('b', { class: 'tut-titulo' }); const icone = h('img', { class: 'tut-ic', alt: '', draggable: 'false', hidden: true }); const texto = h('p', { class: 'tut-fala', 'aria-hidden': 'true' }); const leitor = h('span', { class: 'tut-leitor', role: 'status', 'aria-live': 'polite' });
-  const prog = h('div', { class: 'tut-prog', 'aria-hidden': 'true' }); const cont = h('small', { class: 'tut-cont' });
+  const lista = h('ul', { class: 'tut-lista' }); const prog = h('div', { class: 'tut-prog', 'aria-hidden': 'true' }); const cont = h('small', { class: 'tut-cont' });
   const bVolta = h('button', { type: 'button', class: 'tut-b tut-volta', onclick: () => ir(i - 1) }, '‹ Voltar');
   const bVai = h('button', { type: 'button', class: 'tut-b tut-vai', onclick: () => (i >= passos.length - 1 ? fechar(true) : ir(i + 1)) }, 'Continuar ›');
   const bPula = h('button', { type: 'button', class: 'tut-pula', onclick: () => fechar(false) }, 'Pular tutorial');
-  const balao = h('div', { class: 'tut-balao' }, h('div', { class: 'tut-topo' }, h('span', { class: 'tut-tt' }, icone, titulo), cont), texto, leitor, h('div', { class: 'tut-bts' }, bVolta, bVai));
+  const balao = h('div', { class: 'tut-balao' }, h('div', { class: 'tut-topo' }, h('span', { class: 'tut-tt' }, icone, titulo), cont), texto, lista, leitor, h('div', { class: 'tut-bts' }, bVolta, bVai));
   const luz = h('div', { class: 'tut-luz', 'aria-hidden': 'true' }); const seta = h('img', { class: 'tut-seta', alt: '', draggable: 'false', src: 'assets/tutorial/seta-vermelha.webp', 'aria-hidden': 'true' });
   const caixa = h('div', { class: 'tut-caixa' }, pose, balao);
-  const el = h('div', { id: 'tut', class: 'tut', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Conheça o Play' }, luz, seta, caixa, bPula);
+  const el = h('div', { id: 'tut', class: 'tut', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Tutorial do Play' }, luz, seta, caixa, bPula);
   document.body.append(el); document.body.classList.add('tut-aberto'); aberto = el; requestAnimationFrame(() => el.classList.add('on'));
   const pinta = (alvo) => {
     if (!alvo) { el.classList.add('sem-alvo'); luz.style.cssText = ''; seta.hidden = true; caixa.classList.remove('em-cima'); return; }
@@ -58,7 +58,7 @@ export function abrir({ aba = null, temInicio = true, aoFechar = () => {} } = {}
     if (!vivo) return;
     pose.src = p.animado && !reduz() ? 'assets/tutorial/paul-guia.webp' : `assets/tutorial/paul-${p.pose}.webp`; /* Paul animado só na abertura e no fim; sem movimento se a pessoa pediu menos animação */ titulo.textContent = p.titulo; if (p.icone) { icone.src = p.icone.startsWith('tab:') ? `assets/tabs/${p.icone.slice(4)}.webp` : `assets/tutorial/ic-${p.icone}.webp`; icone.hidden = false; } else icone.hidden = true; cont.textContent = `${i + 1} de ${passos.length}`;
     prog.replaceChildren(...passos.map((_, k) => h('i', { class: k < i ? 'f' : k === i ? 'a' : '' })));
-    bVolta.hidden = i === 0; bVai.textContent = p.botao || 'Continuar ›'; bVai.classList.toggle('final', !!p.botao);
+    lista.replaceChildren(...(p.itens || []).map(([ic, nome, desc]) => h('li', {}, h('img', { src: `assets/tabs/${ic}.webp`, alt: '', draggable: 'false' }), h('b', {}, nome), h('span', {}, desc)))); bVolta.hidden = i === 0; bVai.textContent = p.botao || 'Continuar ›'; bVai.classList.toggle('final', !!p.botao);
     alvoAtual = p.alvo ? await achar(p.alvo) : null; if (!vivo) return;
     if (alvoAtual && !alvoAtual.closest('.bottom-nav')) { try { alvoAtual.scrollIntoView({ block: 'center', behavior: reduz() ? 'auto' : 'smooth' }); } catch { /* ok */ } await sleep(reduz() ? 0 : 380); }
     pinta(alvoAtual); digita(p.fala); el.classList.remove('troca'); bVai.focus({ preventScroll: true });

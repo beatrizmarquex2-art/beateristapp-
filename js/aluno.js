@@ -452,7 +452,7 @@ function opcoes(name) {
     const bt = (rot, fn, cls = 'btn wide') => h('button', { type: 'button', class: cls, onclick: () => { close(); fn(); } }, rot);
     return h('div', { class: 'sheet-body al-opcoes' },
       h('p', { class: 'al-quem' }, h('b', {}, name), code ? h('span', {}, `código ${CODE.mascarar(code)}`) : h('span', {}, 'ainda sem código')),
-      bt('❓ Conheça o Play', () => TUT.abrir({ temInicio: INICIO_ON }), 'btn wide'), bt('👤 trocar aluno', trocarAluno), bt('↗ compartilhar jogo', compartilharJogo, 'btn wide primary'),
+      bt('❓ Tutorial do Play', () => TUT.abrir({ temInicio: INICIO_ON }), 'btn wide'), bt('👤 trocar aluno', trocarAluno), bt('↗ compartilhar jogo', compartilharJogo, 'btn wide primary'),
       code ? null : bt('🔑 tenho código', abrirCodigo),
       misturaOption('btn wide'), h('small', { class: 'muted' }, MISTURA_AJUDA),
       bt('🚪 sair', sairDoApp, 'btn wide ghost'),
@@ -562,7 +562,7 @@ function shell(name) {
     else if (r.name === 'estudos' && r.parts[0] === 'ouvido') c = ouvidoEstudoView(view);
     else if (r.name === 'estudos') { estudosView.reabrir = () => { view.replaceChildren(); estudosView(view); }; estudosView(view); }
     else if (r.name === 'erros') c = errosView(view);
-    else if (r.name === 'inicio' && INICIO_ON) { c = inicio.mount(view, { nome: getName() }); view.append(h('button', { type: 'button', class: 'tut-rever', 'aria-label': 'Conheça o Play: rever o tutorial', onclick: () => TUT.abrir({ temInicio: INICIO_ON }) }, h('img', { src: 'assets/tabs/tutorial.webp', alt: '', draggable: 'false' })), versaoApp()); } // a versão do app e o botão "atualizar agora" moraram no Perfil; agora ficam no fim do Início
+    else if (r.name === 'inicio' && INICIO_ON) { c = inicio.mount(view, { nome: getName() }); view.append(h('button', { type: 'button', class: 'tut-rever', 'aria-label': 'Tutorial do Play: rever o tutorial', onclick: () => TUT.abrir({ temInicio: INICIO_ON }) }, h('img', { src: 'assets/tabs/tutorial.webp', alt: '', draggable: 'false' })), versaoApp()); } // a versão do app e o botão "atualizar agora" moraram no Perfil; agora ficam no fim do Início
     else if (r.name === 'lojinha') c = lojinhaView(view, r.parts);
     else if (r.name === 'ritmo') c = ritmo.mount(view, { student: true, name: getName, parts: r.parts });
     else { location.hash = `#/${HOME}`; return; }
