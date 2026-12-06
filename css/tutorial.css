@@ -19,9 +19,9 @@
 .tut-fala { margin: 4px 0 6px; font-size: 15.5px; line-height: 1.38; font-weight: 600; min-height: 4.2em; }
 .tut-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .tut-prog { display: flex; gap: 4px; margin: 4px 0 10px; } .tut-prog i { flex: 1; height: 6px; border-radius: 3px; background: #e8dcc2; transition: background .25s; } .tut-prog i.f { background: #f6c93b; } .tut-prog i.a { background: #c8102e; }
-.tut-bts { display: flex; gap: 8px; justify-content: flex-end; }
-.tut-b { white-space: nowrap; border: 0; border-radius: 999px; padding: 11px 14px; min-height: 44px; font: 800 16px var(--body, system-ui); cursor: pointer; background: #e8dcc2; color: #1d2b5c; }
-.tut-vai { background: #1d2b5c; color: #fff8e8; box-shadow: 0 3px 0 #c8102e; } .tut-vai.final { background: #c8102e; font-size: 18px; letter-spacing: .03em; box-shadow: 0 3px 0 #1d2b5c; animation: tut-brilho2 1.4s ease-in-out infinite; }
+.tut-bts { display: flex; gap: 6px; justify-content: flex-end; }
+.tut-b { white-space: nowrap; border: 0; border-radius: 999px; padding: 7px 12px; min-height: 34px; font: 800 13.5px var(--body, system-ui); cursor: pointer; background: #e8dcc2; color: #1d2b5c; }
+.tut-vai { background: #1d2b5c; color: #fff8e8; box-shadow: 0 3px 0 #c8102e; } .tut-vai.final { background: #c8102e; font-size: 15px; padding: 8px 16px; letter-spacing: .03em; box-shadow: 0 3px 0 #1d2b5c; animation: tut-brilho2 1.4s ease-in-out infinite; }
 @keyframes tut-brilho2 { 50% { box-shadow: 0 3px 0 #1d2b5c, 0 0 18px 4px rgb(246 201 59 / .9); } }
 .tut-b:focus-visible, .tut-pula:focus-visible { outline: 3px solid #f6c93b; outline-offset: 2px; }
 .tut-pula { position: fixed; right: 14px; top: calc(12px + env(safe-area-inset-top, 0px)); z-index: 4; border: 0; border-radius: 999px; padding: 9px 14px; min-height: 40px; background: rgb(255 255 255 / .16); color: #fff; font: 800 14px var(--body, system-ui); cursor: pointer; backdrop-filter: blur(4px); }
