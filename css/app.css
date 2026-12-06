@@ -1926,3 +1926,24 @@ html[data-sazonal] .boot::before { display: none; }
 .tb-tiles button .tb-ic { width: 52px; height: 52px; }
 .tb-tiles button { padding: 8px 2px 8px; } .tb-tiles button.on { background: #fff3d1; color: #16233d; border-color: #8e1b2c; box-shadow: 0 3px 0 #8e1b2c; }
 .tb-item .tb-ic { background: #f6ecd8; padding: 3px; box-sizing: border-box; width: 48px !important; height: 48px !important; } .tb-item { grid-template-columns: 48px 1fr auto !important; }
+
+/* kit visual dos jogos (assets/palco + assets/mundo-ouvido): setas, botões e chips */
+.tb-k { width: 28px; height: 28px; display: block; pointer-events: none; flex: none; }
+.tb-wrap .btn.primary, .tb-actions .btn.primary:last-child, .tb-adv .btn.primary { background: url(../assets/mundo-ouvido/button_primary.webp) center / 100% 100% no-repeat !important; color: #fff !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; font: 400 19px/1 var(--display, 'Anton', sans-serif); letter-spacing: .03em; min-height: 56px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-transform: lowercase; }
+.tb-wrap .btn.primary:active, .tb-actions .btn.primary:active { transform: translateY(2px); }
+.tb-play.on { background-image: url(../assets/mundo-ouvido/button_selected.webp) !important; color: #16233d !important; }
+.tb-wrap .tb-chips .vv-chip, .tb-wrap .vv-chip { background: url(../assets/mundo-ouvido/answer_idle.webp) center / 100% 100% no-repeat !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; color: #16233d !important; min-height: 46px; padding: 8px 18px; font-weight: 800; }
+.tb-wrap .tb-chips .vv-chip.on, .tb-wrap .vv-chip.on { background-image: url(../assets/mundo-ouvido/answer_selected.webp) !important; }
+.tb-wrap .icon-btn, .tb-stepper .icon-btn, .tb-rew { width: 52px; height: 52px; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; display: grid; place-items: center; }
+.tb-wrap .icon-btn .tb-k, .tb-rew .tb-k { width: 48px; height: 48px; }
+.tb-wrap .btn.tb-rew { background: none !important; box-shadow: none !important; border: 0 !important; min-height: 52px; padding: 0; }
+.tb-voltar { display: inline-flex; align-items: center; gap: 8px; } .tb-voltar .tb-k { width: 40px; height: 40px; } .tb-voltar span { font-weight: 800; color: #8e1b2c; }
+.tb-actions .btn.ghost, .tb-edit-row .btn.ghost { background: none !important; border: 0 !important; box-shadow: none !important; color: #17365b !important; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; }
+.tb-edit-row .btn.ghost .tb-k { width: 32px; height: 32px; }
+.tb-tiles button { border: 0 !important; background: url(../assets/mundo-ouvido/card_blank.webp) center / 100% 100% no-repeat !important; box-shadow: none !important; border-radius: 0 !important; padding: 10px 4px !important; }
+.tb-tiles button.on { background-image: url(../assets/mundo-ouvido/answer_selected.webp) !important; }
+.tb-tiles button .tb-ic { width: 46px !important; height: 46px !important; }
+.tb-go { background: url(../assets/mundo-ouvido/icon_play.webp) center / contain no-repeat !important; border: 0 !important; box-shadow: none !important; color: transparent !important; width: 48px !important; height: 48px !important; border-radius: 0 !important; }
+.tb-wrap .btn.primary, .tb-actions .btn.primary:last-child, .tb-adv .btn.primary { min-height: 64px; padding: 0 22px; }
+.tb-play.on { background-image: url(../assets/mundo-ouvido/button_selected.webp) !important; }
+.tb-wrap .tb-chips .vv-chip, .tb-wrap .vv-chip { min-height: 48px; padding: 6px 20px; }

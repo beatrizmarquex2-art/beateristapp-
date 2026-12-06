@@ -17,6 +17,7 @@ const KIND = 'tablatura';
 const SET = 'setting-biblioteca';
 /* ícones: os mesmos assets do Paul e da loja que já usamos nos jogos */
 const IMG = { bateria: 'jogos/paulbox/bateria.webp', violao: 'icones-loja/inst-guitarra.png', guitarra: 'jogos/paulbox/guitarra.webp', baixo: 'jogos/paulbox/baixo.webp', completas: 'jogos/paulbox/voz.webp' };
+const kimg = (n, dir = 'palco') => h('img', { class: 'tb-k', src: `assets/${dir}/${n}.webp`, alt: '', draggable: 'false', decoding: 'async' });
 const icon = (id) => h('span', { class: 'tb-ic' }, h('img', { src: `assets/${IMG[id] || IMG.completas}`, alt: '', loading: 'lazy', decoding: 'async', draggable: 'false' }));
 const catNow = () => (store.get(SET) && store.get(SET).data.cat) || 'bateria';
 const svgEl = (tag, attrs = {}) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
@@ -42,7 +43,7 @@ function editSheet(rec, onDone) {
       opts.forEach(([v, l]) => row.append(h('button', { type: 'button', role: 'radio', class: 'vv-chip', 'data-v': String(v), onclick: () => { sel.value = String(v); sel.dispatchEvent(new Event('input')); paint(); } }, l))); paint(); return row; };
     [cat, per, nb].forEach((e) => { e.hidden = true; });
     const step = (dv) => () => { bpm.value = String(Math.max(30, Math.min(240, (Number(bpm.value) || 90) + dv))); };
-    const stepper = h('div', { class: 'tb-stepper' }, h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'diminuir andamento', onclick: step(-5) }, '−'), bpm, h('span', { class: 'tb-unit' }, 'bpm'), h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'aumentar andamento', onclick: step(5) }, '+'));
+    const stepper = h('div', { class: 'tb-stepper' }, h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'diminuir andamento', onclick: step(-5) }, kimg('minus')), bpm, h('span', { class: 'tb-unit' }, 'bpm'), h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'aumentar andamento', onclick: step(5) }, kimg('plus')));
     const lab = (t) => h('div', { class: 'tb-lab' }, h('b', {}, t));
     const tiles = h('div', { class: 'tb-tiles', role: 'radiogroup', 'aria-label': 'Categoria' });
     const paintT = () => tiles.querySelectorAll('button').forEach((b) => { const on = b.dataset.v === cat.value; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
@@ -111,8 +112,8 @@ function mountView(host, id) {
   const setHead = (slot) => { head.style.transform = `translateX(${slot * CW + CW / 2 - 1}px)`; if (auto) scroll.scrollLeft = Math.max(0, slot * CW - scroll.clientWidth * 0.35); };
   scroll.addEventListener('click', (ev) => { if (run) return; const r = content.getBoundingClientRect(); cursor = Math.max(0, Math.min(parsed.slots, Math.floor((ev.clientX - r.left) / CW))); setHead(cursor); });
   /* controles */
-  const play = h('button', { class: 'btn primary tb-play', type: 'button', 'aria-label': 'Tocar' }, '▶ tocar');
-  const restart = h('button', { class: 'btn ghost tb-rew', type: 'button', 'aria-label': 'Voltar ao começo', onclick: () => { stop(); cursor = 0; setHead(0); scroll.scrollLeft = 0; clearMarks(); res.replaceChildren(); } }, '⏮');
+  const play = h('button', { class: 'btn primary tb-play', type: 'button', 'aria-label': 'Tocar' }, kimg('play'), h('span', {}, 'tocar'));
+  const restart = h('button', { class: 'btn ghost tb-rew', type: 'button', 'aria-label': 'Voltar ao começo', onclick: () => { stop(); cursor = 0; setHead(0); scroll.scrollLeft = 0; clearMarks(); res.replaceChildren(); } }, kimg('icon_replay', 'mundo-ouvido'));
   const bpmOut = h('output', { class: 'tb-bpm' }, String(bpm));
   const bpmSet = (d) => { bpm = Math.max(30, Math.min(240, bpm + d)); bpmOut.textContent = String(bpm); if (run) { const at = slotNow(); stop(); cursor = Math.floor(at); start(); } };
   const spd = h('div', { class: 'tb-spd' }); const modes = h('div', { class: 'tb-modes' });
@@ -205,15 +206,15 @@ function mountView(host, id) {
     }; run.raf = requestAnimationFrame(tick);
   }
   function stop() { if (!run) return; clearInterval(run.timer); cancelAnimationFrame(run.raf); run = null; setPlay(false); status.textContent = ''; svg.querySelectorAll('.tb-n.now').forEach((n) => n.classList.remove('now')); closeMic(); }
-  function setPlay(on) { play.textContent = on ? '⏸ parar' : '▶ tocar'; play.classList.toggle('on', on); play.setAttribute('aria-label', on ? 'Parar' : 'Tocar'); }
+  function setPlay(on) { play.replaceChildren(kimg(on ? 'stop' : 'play'), h('span', {}, on ? 'parar' : 'tocar')); play.classList.toggle('on', on); play.setAttribute('aria-label', on ? 'Parar' : 'Tocar'); }
   play.addEventListener('click', () => { if (run) { cursor = Math.max(0, Math.floor(slotNow())); stop(); setHead(cursor); } else start(); });
   drawOpts(); setHead(0);
   host.append(h('div', { class: 'tb-wrap tb-view' },
-    h('a', { class: 'tb-voltar', href: '#/biblioteca' }, '‹ biblioteca'), banner(D.title, `${T.catLabel(D.cat)}${D.best != null ? ` · melhor ${D.best}%` : ''}`),
-    h('section', { class: 'card pad tb-card' }, board, h('div', { class: 'tb-bar2' }, restart, play, h('div', { class: 'tb-bpmbox' }, h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Mais devagar', onclick: () => bpmSet(-5) }, '−'), bpmOut, h('span', {}, 'bpm'), h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Mais rápido', onclick: () => bpmSet(5) }, '+'))), status, res),
+    h('a', { class: 'tb-voltar', href: '#/biblioteca' }, kimg('back'), h('span', {}, 'biblioteca')), banner(D.title, `${T.catLabel(D.cat)}${D.best != null ? ` · melhor ${D.best}%` : ''}`),
+    h('section', { class: 'card pad tb-card' }, board, h('div', { class: 'tb-bar2' }, restart, play, h('div', { class: 'tb-bpmbox' }, h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Mais devagar', onclick: () => bpmSet(-5) }, kimg('minus')), bpmOut, h('span', {}, 'bpm'), h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Mais rápido', onclick: () => bpmSet(5) }, kimg('plus')))), status, res),
     h('section', { class: 'card pad tb-opts' }, modes, spd, secs, h('div', { class: 'tb-sws' }, sw('rolagem automática', () => auto, (v) => { auto = v; }), sw('contagem de 4 tempos', () => count, (v) => { count = v; })),
       h('p', { class: 'muted tb-dica' }, 'ouvir: o app toca · tocar junto: você toca e o app confere pelo microfone · esperar eu: ele só avança quando você acerta a nota. toque numa coluna da tablatura pra escolher onde começar.')),
-    h('div', { class: 'row end tb-edit-row' }, h('button', { class: 'btn ghost', type: 'button', onclick: () => editSheet(rec, () => { location.reload(); }) }, '✎ editar tablatura'))));
+    h('div', { class: 'row end tb-edit-row' }, h('button', { class: 'btn ghost', type: 'button', onclick: () => editSheet(rec, () => { location.reload(); }) }, kimg('settings'), h('span', {}, 'editar tablatura')))));
   return () => { stop(); closeMic(); };
 }
 
