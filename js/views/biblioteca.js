@@ -53,7 +53,7 @@ function editSheet(rec, onDone) {
       tiles, cat, per, nb,
       h('label', { class: 'tb-f' }, h('span', {}, 'nome'), title),
       h('label', { class: 'tb-f' }, h('span', {}, 'cole a tablatura'), text), info,
-      h('details', { class: 'tb-adv' }, h('summary', {}, 'ajustes · andamento e seções'),
+      h('details', { class: 'tb-adv' }, h('summary', {}, kimg('settings'), h('span', {}, 'ajustes · andamento e seções')),
         h('div', { class: 'tb-advin' }, lab('andamento', null), stepper, lab('traços por batida', null), chips(per, [[0, 'auto'], [1, '1'], [2, '2'], [3, '3'], [4, '4'], [6, '6'], [8, '8']], 'Traços por batida'),
           lab('dividir em seções', null), chips(nb, [2, 3, 4, 6, 8].map((v) => [v, `${v} compassos`]), 'Compassos por seção'), auto)),
       h('div', { class: 'tb-actions' }, ex,

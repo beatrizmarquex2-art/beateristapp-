@@ -1947,3 +1947,21 @@ html[data-sazonal] .boot::before { display: none; }
 .tb-wrap .btn.primary, .tb-actions .btn.primary:last-child, .tb-adv .btn.primary { min-height: 64px; padding: 0 22px; }
 .tb-play.on { background-image: url(../assets/mundo-ouvido/button_selected.webp) !important; }
 .tb-wrap .tb-chips .vv-chip, .tb-wrap .vv-chip { min-height: 48px; padding: 6px 20px; }
+
+/* editor sem caixas quadradas: papel pra colar, nome solto, ajustes em botão do kit */
+.tb-f input[type=text] { background: none !important; border: 0 !important; border-bottom: 3px dashed #c9b98f !important; border-radius: 0 !important; padding: 6px 2px 8px !important; font: 400 26px/1.15 var(--display, 'Anton', sans-serif) !important; color: #8e1b2c !important; }
+.tb-f input[type=text]::placeholder { color: #c4b79a; }
+.tb-f input[type=text]:focus { border-bottom-color: #8e1b2c !important; }
+.tb-f .tb-area { background: url(../assets/palco/papel.webp) center / 100% 100% no-repeat !important; border: 0 !important; border-radius: 0 !important; color: #16233d !important; caret-color: #8e1b2c !important; padding: 26px 22px !important; min-height: 230px; font-size: 13px; filter: drop-shadow(0 4px 0 #17365b33); }
+.tb-f .tb-area::placeholder { color: #9aa0ad; }
+.tb-adv { border: 0 !important; background: none !important; }
+.tb-adv > summary { display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px 6px 6px; border-radius: 999px; background: #fff3d1; color: #17365b; font-weight: 800; box-shadow: 0 3px 0 #17365b; }
+.tb-adv > summary::after { content: none !important; } .tb-adv > summary .tb-k { width: 34px; height: 34px; }
+.tb-adv[open] > summary { box-shadow: 0 3px 0 #8e1b2c; background: #ffd166; }
+.tb-advin { padding: 14px 4px 4px; gap: 12px; }
+.tb-stepper input { background: none !important; border: 0 !important; border-bottom: 3px dashed #c9b98f !important; border-radius: 0 !important; color: #8e1b2c !important; }
+.tb-adv .btn.primary { align-self: start; min-height: 56px; }
+.tb-edit .tb-chips .vv-chip { background: url(../assets/mundo-ouvido/answer_idle.webp) center / 100% 100% no-repeat !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; color: #16233d !important; min-height: 48px; padding: 6px 20px; font-weight: 800; }
+.tb-edit .tb-chips .vv-chip.on { background-image: url(../assets/mundo-ouvido/answer_selected.webp) !important; }
+.tb-edit .tb-stepper .icon-btn { width: 52px; height: 52px; padding: 0; background: none !important; border: 0 !important; box-shadow: none !important; display: grid; place-items: center; }
+.tb-edit .tb-stepper .icon-btn .tb-k { width: 50px; height: 50px; }
