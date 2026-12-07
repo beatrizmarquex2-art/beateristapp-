@@ -170,6 +170,8 @@ export async function converterEmPasseAnual(code, ref = '') {
   catch (e) { if (e.semBanco) return converterEmPasseAnualLegado(c); throw e; }
 }
 /** Aluno que a professora cadastrou à mão (passe de aluno) passa a constar como matriculado. */
+/** Libera as lendárias da Lojinha (combo) pro código: o app do aluno entrega sozinho (função `lendarias_liberar`, só a conta da Bea executa). */
+export const liberarLendarias = (code) => rpcBea('lendarias_liberar', { p_code: norm(code) });
 export const marcarMatriculado = (code, obs = '') => rpcBea('matricula_marcar', { p_code: norm(code), p_obs: obs || null });
 /** Aparelhos registrados de um código. */
 export const aparelhosDoCodigo = (code) => rpcBea('codigo_aparelhos', { p_code: norm(code) });

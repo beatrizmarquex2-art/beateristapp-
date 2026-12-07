@@ -370,7 +370,22 @@ export function mount(host) {
       h('a', { class: 'btn primary', href: LINK_PIX, target: '_blank', rel: 'noopener' }, 'abrir a página do Pix'),
       h('button', { class: 'btn ghost', type: 'button', onclick: () => copy(LINK_PIX, 'link do Pix copiado') }, 'copiar link'),
       h('a', { class: 'btn small ghost', href: 'pix/', target: '_blank', rel: 'noopener' }, 'abrir aqui no app')));
-  host.append(banner('Códigos', 'gere, compartilhe e controle o acesso'), h('div', { class: 'pad-x', style: 'display:grid;gap:12px' }, pixCard, escolaCard, novoCard, listaCard, mais, leadsCard, showCard));
+  // liberar lendárias: a Bea digita o código do aluno que comprou o combo da Lojinha; o app do aluno entrega as lendárias sozinho
+  const lendIn = h('input', { type: 'text', inputmode: 'text', autocapitalize: 'characters', autocomplete: 'off', spellcheck: 'false', placeholder: 'código do aluno', 'aria-label': 'código do aluno', style: 'text-transform:uppercase;letter-spacing:.12em;flex:1;min-width:140px' });
+  const lendMsg = h('p', { class: 'muted', role: 'status' });
+  const lendBtn = h('button', { class: 'btn primary', type: 'button' }, 'liberar');
+  const liberar = async () => {
+    const c = CODE.norm(lendIn.value); if (c.length < 4) { lendMsg.textContent = 'digite o código do aluno.'; return; }
+    lendBtn.disabled = true; lendMsg.textContent = 'liberando…';
+    try { const r = await CODE.liberarLendarias(c); lendMsg.textContent = r && r.ja ? `${r.nome || c}: já estava liberado.` : `liberado ✓ ${r && r.nome ? r.nome : c} (${c}): as lendárias chegam sozinhas quando o aluno abrir o app.`; if (!(r && r.ja)) { lendIn.value = ''; toast('lendárias liberadas ✓'); } }
+    catch (e) { lendMsg.textContent = e.semBanco ? 'a função ainda não está no banco.' : /nao encontrado/.test(e.message) ? 'não achei esse código.' : /desativado/.test(e.message) ? 'esse código está desativado.' : /autorizado/.test(e.message) ? 'entre na sua conta da Bea pra liberar.' : `não deu (${e.message}).`; }
+    lendBtn.disabled = false;
+  };
+  lendBtn.addEventListener('click', liberar); lendIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') liberar(); });
+  const lendCard = h('section', { class: 'card pad cod-lend' }, h('b', {}, '⚡ liberar lendárias'),
+    h('p', { class: 'muted' }, 'quem comprou o combo da Lojinha: digite o código do aluno e toque em liberar. as 6 lendárias chegam sozinhas no app dele.'),
+    h('div', { class: 'row', style: 'flex-wrap:wrap;gap:8px' }, lendIn, lendBtn), lendMsg);
+  host.append(banner('Códigos', 'gere, compartilhe e controle o acesso'), h('div', { class: 'pad-x', style: 'display:grid;gap:12px' }, pixCard, lendCard, escolaCard, novoCard, listaCard, mais, leadsCard, showCard));
   let legado = null; mais.addEventListener('toggle', () => { if (mais.open && !legado) legado = montarLegado(mais.querySelector('.cod-mais-in'), { semBanner: true }); });
   desenhaNovo(); desenhaLista(); carrega().then(() => { if (!salvo && !list.some((x) => x.code === code)) return; });
   return () => { gone = true; if (typeof legado === 'function') legado(); };
