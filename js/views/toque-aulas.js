@@ -25,10 +25,12 @@ const txtEst = (n) => '★'.repeat(n) + '☆'.repeat(3 - n);
 const passosCard = () => h('div', { class: 'au-como' },
   h('b', { class: 'au-como-t' }, 'como funciona'),
   h('ol', { class: 'au-passos' },
-    h('li', { class: 'paul' }, h('i', {}, '1'), h('span', {}, h('b', {}, 'ouvir'), ': o Paul toca 1 compasso e acende as peças da bateria. só escute e olhe.')),
-    h('li', { class: 'vez' }, h('i', {}, '2'), h('span', {}, h('b', {}, 'tocar'), ': sua vez! toque o mesmo ritmo nas peças, no mesmo compasso.')),
-    h('li', { class: 'cont' }, h('i', {}, '3'), h('span', {}, h('b', {}, 'contagem'), ': 1 · 2 · 3 · 4 pra se preparar. aí volta pro 1: ouvir de novo.'))),
-  h('p', { class: 'au-como-r' }, 'a ordem é sempre ', h('b', {}, 'ouvir, tocar, contagem'), ', 3 vezes (começa com uma contagem). no fim aparece a nota: 60% = 1 ★, 80% = 2 ★, 90% = 3 ★.'));
+    h('li', { class: 'cont' }, h('i', {}, '1'), h('span', {}, h('b', {}, 'contagem'), ': 1 · 2 · 3 · 4 pra se preparar.')),
+    h('li', { class: 'paul' }, h('i', {}, '2'), h('span', {}, h('b', {}, 'ouvir'), ': o Paul toca 1 compasso e acende as peças da bateria. só escute e olhe.')),
+    h('li', { class: 'cont' }, h('i', {}, '3'), h('span', {}, h('b', {}, 'contagem'), ': mais um 1 · 2 · 3 · 4.')),
+    h('li', { class: 'vez' }, h('i', {}, '4'), h('span', {}, h('b', {}, 'tocar'), ': sua vez! toque o mesmo ritmo nas peças. depois volta pra contagem: são 3 vezes.'))),
+
+  h('p', { class: 'au-como-r' }, 'a ordem é sempre ', h('b', {}, 'contagem, ouvir o Paul, contagem, tocar você'), ', 3 vezes. no fim aparece a nota: 60% = 1 ★, 80% = 2 ★, 90% = 3 ★.'));
 
 export function aulasPainel(kit, { voltar } = {}) {
   const el = h('section', { class: 'card pad tk-panel bmr au-painel' });
@@ -56,9 +58,9 @@ export function aulasPainel(kit, { voltar } = {}) {
     const agora = (i) => cursores.forEach((c) => { c.hidden = i < 0; if (i >= 0) c.style.left = `${xDoPasso(a, i, W) * 100}%`; });
     agora(-1);
     const quem = h('b', { class: 'au-quem' }, 'pronto?');
-    const dots = h('div', { class: 'au-dots', 'aria-hidden': 'true' }, ...Array.from({ length: RODADAS }, (_, k) => h('span', { class: 'au-dot' }, h('i', { class: 'ouvir' }, 'O'), h('i', { class: 'tocar' }, 'T'), h('i', { class: 'conta' }, 'C'))));
+    const dots = h('div', { class: 'au-dots', 'aria-hidden': 'true' }, ...Array.from({ length: RODADAS }, (_, k) => h('span', { class: 'au-dot' }, h('i', { class: 'conta' }, 'C'), h('i', { class: 'ouvir' }, 'O'), h('i', { class: 'tocar' }, 'T'))));
     const conta = h('div', { class: 'au-conta', 'aria-hidden': 'true' }, ...[1, 2, 3, 4].map((n) => h('i', {}, String(n))));
-    const banner = h('div', { class: 'au-banner' }, quem, dots, h('small', { class: 'au-dots-leg' }, 'O ouvir · T tocar · C contagem'), conta);
+    const banner = h('div', { class: 'au-banner' }, quem, dots, h('small', { class: 'au-dots-leg' }, 'C contagem · O ouvir · T tocar'), conta);
     const marca = (k, fase) => { [...dots.children].forEach((d, i) => { d.classList.toggle('on', i === k); d.classList.toggle('feito', i < k); [...d.children].forEach((x) => x.classList.remove('agora')); }); if (k >= 0 && dots.children[k]) dots.children[k].querySelector(`.${fase}`).classList.add('agora'); };
     const bat = (i) => [...conta.children].forEach((x, k) => x.classList.toggle('on', k === i));
     marca(-1);
@@ -100,18 +102,19 @@ export function aulasPainel(kit, { voltar } = {}) {
       go.hidden = true; ouvirBtn.hidden = true; tempo.hidden = true; modos.hidden = true; micNota.hidden = true; res.replaceChildren(); taps.length = 0; estado = 'play'; if (kit.jogando) kit.jogando(true); if (kit.ver) kit.ver(); // jogando: some a linha de opções e a bateria + a partitura cabem juntas na tela
       const c = audio(); const q = 60 / bpm; const s = passoSeg(a, bpm); const t0 = c.currentTime + 0.4 + 4 * q; const bs = batidas(a, bpm); const vezes = [];
       for (let i = 0; i < 4; i++) { contagem0.push(t0 - (4 - i) * q); cliquesTodos.push(t0 - (4 - i) * q); click(t0 - (4 - i) * q, i === 0 ? 2 : 1, 0.5); em(t0 - (4 - i) * q, () => { quem.textContent = `conta: ${i + 1}`; quem.className = 'au-quem conta'; marca(-1); bat(i); msg.textContent = 'prepare-se… o Paul começa já'; }); }
-      for (let k = 0; k < RODADAS; k++) { // cada rodada: ouvir (o Paul) - tocar (você) - contagem (1 2 3 4, menos depois da última)
-        const paul = t0 + k * 12 * q; const vez = paul + 4 * q; const cont = vez + 4 * q; vezes.push(vez);
+      for (let k = 0; k < RODADAS; k++) { // cada rodada: [contagem] ouvir (o Paul) - contagem - tocar (você); a contagem da próxima rodada vem depois (menos na última)
+        const paul = t0 + k * 16 * q; const cont1 = paul + 4 * q; const vez = paul + 8 * q; const cont = vez + 4 * q; vezes.push(vez);
         em(paul - 0.05, () => { quem.textContent = `ouça o Paul · ${k + 1} de ${RODADAS}`; quem.className = 'au-quem paul'; marca(k, 'ouvir'); msg.textContent = 'só escute e olhe as peças que acendem. ainda não toque!'; kit.aoBater(null); });
         for (let i = 0; i < 4; i++) { cliquesTodos.push(paul + i * q, vez + i * q); click(paul + i * q, i === 0 ? 2 : 1, 0.16); click(vez + i * q, i === 0 ? 2 : 1, 0.16); em(paul + i * q, () => bat(i)); em(vez + i * q, () => bat(i)); }
         for (let i = 0; i < a.n; i++) { em(paul + i * s, () => agora(i)); em(vez + i * s, () => agora(i)); }
         for (const b of bs) { for (const id of PECA_DO_KIT[b.p].slice(0, 1)) { som(id, paul + b.t); em(paul + b.t - 0.02, () => kit.luz(id)); } }
+        for (let i = 0; i < 4; i++) { cliquesTodos.push(cont1 + i * q); click(cont1 + i * q, i === 0 ? 2 : 1, 0.5); em(cont1 + i * q - 0.02, () => { quem.textContent = `contagem: ${i + 1}`; quem.className = 'au-quem conta'; marca(k, 'conta'); bat(i); msg.textContent = 'prepare-se: agora é a sua vez'; kit.aoBater(null); }); }
         em(vez - 0.05, () => { quem.textContent = `sua vez: toque! · ${k + 1} de ${RODADAS}`; quem.className = 'au-quem vez'; marca(k, 'tocar'); msg.textContent = 'agora toque o mesmo ritmo na bateria!'; kit.aoBater((id, t) => taps.push({ t, p: AULA_DO_KIT[id] || '?' })); });
         em(vez + 4 * q + 0.05, () => { kit.aoBater(null); agora(-1); });
         if (k < RODADAS - 1) for (let i = 0; i < 4; i++) { cliquesTodos.push(cont + i * q); click(cont + i * q, i === 0 ? 2 : 1, 0.5); em(cont + i * q - 0.02, () => { quem.textContent = `contagem: ${i + 1}`; quem.className = 'au-quem conta'; marca(k, 'conta'); bat(i); msg.textContent = 'prepare-se: o Paul vai tocar de novo'; }); }
       }
       if (window.__aulaBat) { window.__aulaBat.vezes = vezes; window.__aulaBat.q = q; } // só pra teste
-      const total = t0 + ((RODADAS - 1) * 12 + 8) * q + 0.3;
+      const total = t0 + ((RODADAS - 1) * 16 + 12) * q + 0.3;
       timers.push(setTimeout(() => {
         if (gone || estado !== 'play') return;
         let porBar;

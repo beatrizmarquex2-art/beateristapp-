@@ -23,15 +23,15 @@ check('o controle de bpm muda o número', await page.evaluate(() => document.que
 await page.evaluate(() => document.querySelectorAll('.au-tempo .bl-step')[1].click());
 await page.evaluate(() => document.querySelector('.au-go').click());
 await espera(() => window.__aulaBat && window.__aulaBat.vezes && window.__aulaBat.vezes.length === 3);
+check('o Paul acende peças da bateria durante o exemplo', await (async () => { let viu = false; for (let i = 0; i < 150 && !viu; i++) { viu = await page.evaluate(() => !!document.querySelector('.tk-art [data-p].au-luz')); await sleep(40); } return viu; })());
 check('o cursor anda na partitura durante o exemplo', await (async () => { let xs = new Set(); for (let i = 0; i < 60; i++) { const v = await page.evaluate(() => { const c = document.querySelector('.au-cursor'); return c && !c.hidden ? c.style.left : ''; }); if (v) xs.add(v); await sleep(120); } return xs.size >= 3; })());
-check('o Paul acende peças da bateria durante o exemplo', await (async () => { let viu = false; for (let i = 0; i < 80 && !viu; i++) { viu = await page.evaluate(() => !!document.querySelector('.tk-art [data-p].au-luz')); await sleep(40); } return viu; })());
 await shot('3-paul');
 // toca certinho nas 3 rodadas (tempo absoluto = vez + passo)
 await page.evaluate(() => {
   const w = window.__aulaBat; const a = w.aula; const q = w.q; const s = q / (a.n === 8 ? 2 : 4); const P = { cr: [], ch: a.p.ch, cx: a.p.cx, bu: a.p.bu };
   for (const vez of w.vezes) for (const p of ['ch', 'cx', 'bu']) for (const i of P[p]) w.inject(i * s + vez, p);
 });
-await espera(() => document.querySelector('.au-res-n'), 40000);
+await espera(() => document.querySelector('.au-res-n'), 70000);
 check('resultado 100% e 3 estrelas', await page.evaluate(() => document.querySelector('.au-res-n').textContent === '100%' && /★★★/.test(document.querySelector('.au-res-est').textContent)));
 await shot('4-resultado');
 check('guardou a melhor nota', await page.evaluate(() => { const g = JSON.parse(localStorage.getItem(Object.keys(localStorage).find((k) => k.startsWith('beaterista-jogos'))) || '{}'); return g.games && g.games.aulabat && g.games.aulabat.est && g.games.aulabat.est.r05 === 100; }));
@@ -47,7 +47,7 @@ await page.evaluate(({ q, p, delta }) => {
   const toca = (id) => { const el = document.querySelector(`.tk-art [data-p="${id}"]`); const r = el.getBoundingClientRect(); el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 })); };
   delta.forEach((d) => { for (const k of ['t1', 't2', 'cx']) for (const i of p[k]) setTimeout(() => toca(KIT[k]), d + i * s * 1000); });
 }, plano);
-await espera(() => document.querySelector('.au-res-n'), 40000);
+await espera(() => document.querySelector('.au-res-n'), 70000);
 check('tocando tom 1, tom 2 e caixa de verdade: 100%', await page.evaluate(() => document.querySelector('.au-res-n').textContent === '100%'));
 /* ---------- o cajón não tem tom nem surdo: as aulas trocam pra acústica ---------- */
 await page.evaluate(() => [...document.querySelectorAll('.au-topo button')].find((b) => b.textContent.includes('aulas')).click());
