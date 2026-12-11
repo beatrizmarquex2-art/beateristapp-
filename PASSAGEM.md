@@ -1401,3 +1401,11 @@ No ar em jogos.beaterista.com.br: aba Estudos, Tocar com 4 instrumentos, figuras
 - **Aulas de bateria** (`js/views/toque-aulas.js`): ordem agora contagem, Paul toca, contagem, aluno toca, 3 vezes; 90% = 3 ★ (60/80/90; melodia continua 60/80/100); modo microfone (bateria de verdade): confere só o ritmo (`atribuiPecas`), descarta clique do metrônomo e desconta o atraso do aparelho.
 - **Toca Aqui / Rudimentix (microfone)**: o atraso medido no Juiz de Tempo nunca era aplicado (lia `Number(objeto)`); agora `js/kids/atraso.js` lê `lat.alto.ms`, aprende o atraso fixo do aparelho entre rodadas (`localStorage bt-atraso-auto`) e o clique pós-contagem ficou mais audível.
 - Testes: `node --test tests/*.test.mjs` (só falha o do giro épico, que já falhava antes); e2e `aulas-bateria` ok. NÃO rodados/consertados: e2e paulrush*, aulas-melodia (timeout), kit-toca-aqui/rudimentix (timeout, sem relação aparente).
+
+## Correções de iPhone/iPad/Samsung, Hero Drum, ranking e wallpaper (11/dez/2026, sw v1887)
+- **sw.js**: html/css/js/json agora são REDE PRIMEIRO (4 s de limite, depois a cópia salva). Antes a cópia salva ganhava e era trocada por trás: o aparelho podia ficar com js de uma versão e css de outra (tutorial solto na tela, ícones gigantes, mesa do Uno quebrada). Imagens/áudio continuam cópia-primeiro.
+- **Tutorial** (`js/tutorial.js`, `css/tutorial.css`): menor no celular; se o css não pegar, aplica layout mínimo direto e baixa o css de novo (`garanteCss`); nunca mais entra no fluxo da página.
+- **Hero Drum** (`assets/rhythm-games/rhythm-games.js`): áudio 'suspended'/'interrupted' do aparelho travava a contagem no 4; agora qualquer toque retoma o áudio, o jogo tenta sozinho e avisa (`rzVigia`); `rzTime` blindado contra NaN.
+- **Ranking**: mundos e fases do pauLta entram nos quadros "mundos terminados" e "chegou mais longe" (`js/ranking-envio.js`, `coletar`). O número sobe quando o aluno abre o app novo (o aparelho envia).
+- **Wallpaper no iPhone** (`js/views/premios.js`): abre a folha de compartilhar (Salvar imagem) em vez da pré-visualização do arquivo.
+- Não resolvido: "treino livre" com raio/coração gigantes (provável css velho; a regra de rede primeiro deve resolver) e o rasgo gráfico do Uno no Samsung (falha de renderização do aparelho, não achei causa no código).
