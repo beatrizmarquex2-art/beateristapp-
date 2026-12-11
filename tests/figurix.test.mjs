@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PHASES, FASES, CICLO, rapidaLenta, MONTES, peçasDe, confereMonte, paresLigar, paresPausa, mesmoPar, quizQ, ARVORE, opcoesArvore, itensTetris, estrelasFigurix, ids, rapidaLentaN, totalRL, totalQuiz, montesDe, ligarCfg, paresLigarN, memCfg, paresMem, mesmoParN, quizN, palavrasDe, grandeCaca, arvore, opcoesCabem, tetrisCfg, itensTetrisN } from '../js/jogos/figurix-logic.js';
+import { PHASES, FASES, CICLO, rapidaLenta, MONTES, peçasDe, confereMonte, paresLigar, paresPausa, mesmoPar, quizQ, ARVORE, opcoesArvore, itensTetris, estrelasFigurix, ids, rapidaLentaN, totalRL, totalQuiz, montesDe, montesRodada, ligarCfg, paresLigarN, memCfg, paresMem, mesmoParN, quizN, palavrasDe, grandeCaca, arvore, opcoesCabem, tetrisCfg, itensTetrisN } from '../js/jogos/figurix-logic.js';
 import { FIG_BY } from '../js/kids/figs.js';
 
 test('as 12 primeiras fases são as da Bea e depois vêm mais 50 (62 no total)', () => {
@@ -97,4 +97,19 @@ test('jogos novos: memória em 3 formatos, quem sumiu, quiz de instrumentos e fa
   for (const n of [1, 2, 3, 5, 7]) for (let i = 0; i < 60; i++) { const q = L.sumiuRodada(n); assert.ok(q.mostradas.includes(q.sumiu)); assert.ok(q.opcoes.includes(q.sumiu)); assert.equal(new Set(q.opcoes).size, q.opcoes.length); assert.equal(q.opcoes.length, n >= 5 ? 4 : 3); assert.equal(new Set(q.mostradas).size, q.mostradas.length); }
   for (const n of [1, 3, 6]) for (let i = 0; i < 60; i++) { const q = L.quizInstr(n); assert.ok(q.opcoes.includes(q.ok)); assert.equal(new Set(q.opcoes).size, q.opcoes.length); assert.ok(q.opcoes.every((x) => L.INSTR[x])); }
   assert.deepEqual([1, 4, 7, 9].map(L.detFase), [2, 8, 12, 12]); assert.ok(L.CICLO.includes('detetive')); assert.ok(L.previaSeg(1) > L.previaSeg(7));
+});
+
+test('monte a figura: rodada nova muda as figuras (nunca igual à anterior), sorteia a ordem e mantém o nível', () => {
+  const semente = (s) => () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+  for (const n of [1, 2, 3, 4, 5, 6, 7]) {
+    const base = montesDe(n); const hard = ['semibreve', 'minima', 'seminima', 'colcheia', 'semicolcheia', 'fusa', 'semifusa']; const topo = base.slice().sort((a, b) => hard.indexOf(b) - hard.indexOf(a))[0];
+    let ant = null; const vistas = new Set();
+    for (let k = 0; k < 60; k++) {
+      const r = montesRodada(n, ant, semente(n * 1000 + k)); assert.equal(r.length, base.length, `tamanho do nível ${n}`); assert.equal(new Set(r).size, r.length, 'sem figura repetida na rodada'); assert.ok(r.includes(topo), `a figura mais difícil do nível ${n} sempre entra`); r.forEach((f) => assert.ok(FIG_BY[f]));
+      if (ant) assert.notDeepEqual(r, ant, `nível ${n}: rodada igual à anterior`); if (ant && n <= 6) assert.ok(r.some((f, i) => f !== ant[i]), 'muda'); vistas.add(r.join()); ant = r;
+    }
+    assert.ok(vistas.size > 3, `nível ${n}: tem variedade (${vistas.size})`);
+  }
+  // sem figuras repetidas na MESMA posição quando o grupo deixa (níveis com figuras sobrando)
+  const a = ['colcheia', 'seminima', 'minima']; const b = montesRodada(1, a, semente(7)); assert.ok(b.every((f, i) => f !== a[i]) || b.some((f, i) => f !== a[i]));
 });

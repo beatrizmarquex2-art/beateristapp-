@@ -5,7 +5,7 @@ const { browser, ctx } = await launch();
 const page = await ctx.newPage(); const errs = []; page.on('pageerror', (e) => errs.push(String(e)));
 await ctx.route('**/rest/v1/rpc/aluno_acesso', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"tipo":"aluno"}' }));
 await ctx.route('**/rest/v1/rpc/aluno_codigo_ok', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: 'true' }));
-await page.addInitScript(() => { try { localStorage.setItem('beaterista-aluno-nome', 'Teste'); localStorage.setItem('beaterista-aluno-codigo', 'TESTE1'); } catch (e) {} });
+await page.addInitScript(() => { try { localStorage.setItem('beaterista-aluno-nome', 'Teste'); localStorage.setItem('beaterista-aluno-codigo', 'TESTE1'); localStorage.setItem('beaterista-tutorial-visto', '1'); } catch (e) {} });
 const shot = (n) => page.screenshot({ path: `${process.env.SHOTS || '/tmp'}/aulas-mel-${n}.png` });
 const espera = (fn, ms = 30000) => page.waitForFunction(fn, null, { timeout: ms });
 const abre = (nome) => page.evaluate((n) => [...document.querySelectorAll('.au-item')].find((b) => b.textContent.includes(n)).click(), nome);
@@ -19,7 +19,7 @@ check('abre a lista com 6 músicas', await page.evaluate(() => document.querySel
 await abre('Dó ré mi fá'); await sleep(400);
 check('mostra o nome da música e a partitura normal e a colorida da 1ª frase (5 notas cada)', await page.evaluate(() => document.querySelector('.au-nome').textContent === 'Dó ré mi fá' && document.querySelectorAll('.au-pauta > svg').length === 2 && [...document.querySelectorAll('.au-pauta > svg')].every((s) => s.querySelectorAll('.pn').length === 5)));
 check('a colorida tem as cores das notas (dó vermelho)', await page.evaluate(() => document.querySelector('.au-pauta.cor').innerHTML.includes('#e0262f') && !document.querySelector('.au-pauta:not(.cor)').innerHTML.includes('#e0262f')));
-check('o teclado mostra 2 oitavas a partir do dó 4 durante a aula', await page.evaluate(() => document.querySelectorAll('.pn-w').length === 15 && document.querySelector('.pn-w[data-m="60"]') && document.querySelector('.pn-w[data-m="74"]')));
+check('o teclado mostra só UMA oitava (8 brancas, dó 4 até dó 5) durante a aula', await page.evaluate(() => document.querySelectorAll('.pn-w').length === 8 && document.querySelector('.pn-w[data-m="60"]') && document.querySelector('.pn-w[data-m="72"]') && !document.querySelector('.pn-w[data-m="74"]')));
 await shot('1-teclas');
 await page.evaluate(() => document.querySelector('.au-go').click());
 await espera(() => window.__aulaMel && window.__aulaMel.estado === 'paul');
@@ -28,7 +28,7 @@ await espera(() => window.__aulaMel.estado === 'vez');
 await shot('2-vez');
 // erra uma nota de propósito, depois toca certo (clicando nas teclas de verdade)
 const clica = async (m) => { await page.locator(`.pn-w[data-m="${m}"]`).click({ force: true, noWaitAfter: true }); await sleep(150); };
-await clica(74); check('nota errada não avança: a esperada continua a mesma e a tecla certa fica acesa', await page.evaluate(() => window.__aulaMel.sess.erros === 1 && window.__aulaMel.sess.pos === 0 && !!document.querySelector('.pn-w.au-certa')));
+await clica(72); check('nota errada não avança: a esperada continua a mesma e a tecla certa fica acesa', await page.evaluate(() => window.__aulaMel.sess.erros === 1 && window.__aulaMel.sess.pos === 0 && !!document.querySelector('.pn-w.au-certa')));
 for (let i = 0; i < 5; i++) await clica(await alvo());
 await espera(() => window.__aulaMel.estado === 'paul' && window.__aulaMel.sess.frase === 1, 15000);
 check('terminou a 1ª frase: o Paul toca a 2ª', await page.evaluate(() => window.__aulaMel.sess.frase === 1 && document.querySelectorAll('.au-pauta > svg')[0].querySelectorAll('.pn').length === 5));

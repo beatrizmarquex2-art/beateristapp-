@@ -92,10 +92,38 @@ test('maratona: estrelas pela pontuação crescem devagar, nunca passam de 60 e 
   assert.equal(L.estrelasMaratona(0), 0); assert.equal(L.estrelasMaratona(-5), 0); assert.equal(L.estrelasMaratona(1000), 4); assert.equal(L.estrelasMaratona(180000), 60); assert.equal(L.estrelasMaratona(1e9), 60); assert.equal(L.estrelasMaratona('abc'), 0);
 });
 
-test('maratona: os 12 primeiros trechos são as fases 1 a 12 e depois sorteia as difíceis com velocidade subindo (máx. 26 m/s)', () => {
+test('maratona: os 12 primeiros trechos são as fases 1 a 12 e depois sorteia as difíceis (fases 4 a 12)', () => {
   for (let s = 0; s < 12; s++) assert.equal(L.trecho(s).n, s + 1);
-  for (let s = 11; s < 80; s++) { const t = L.trecho(s); assert.ok(t.n >= 4 && t.n <= 12, `trecho ${s} fase ${t.n}`); assert.equal(t.f.vel, Math.min(26, L.fase(t.n).vel + 0.6 * (s - 11)), `vel ${s}`); assert.ok(t.f.vel <= 26); }
-  assert.equal(L.trecho(500).f.vel, 26);
+  for (let s = 11; s < 80; s++) { const t = L.trecho(s); assert.ok(t.n >= 4 && t.n <= 12, `trecho ${s} fase ${t.n}`); assert.equal(t.f.vel, L.velocidade(L.xDaMaratona(s + 0.5))); }
+});
+
+test('velocidade: sobe de meio em meio (x1 → x3 nas fases, só no final; x4 só na maratona)', () => {
+  const passos = new Set(); let ant = 1;
+  for (let n = 1; n <= 12; n++) for (let f = 0; f <= 1; f += 0.05) { const x = L.xDaFase(n, f); assert.ok(x >= ant, `nunca desacelera (fase ${n})`); assert.ok((x * 2) % 1 === 0, `só de meio em meio: ${x}`); assert.ok(x <= 3, 'fases: no máximo x3'); passos.add(x); ant = x; }
+  assert.deepEqual([...passos].sort((a, b) => a - b), [1, 1.5, 2, 2.5, 3]);
+  assert.equal(L.xDaFase(1, 0), 1); assert.equal(L.xDaFase(2, 1), 1); // começa devagar
+  for (let n = 1; n <= 8; n++) assert.ok(L.xDaFase(n, 1) < 3, `x3 só nas últimas fases (fase ${n})`);
+  assert.equal(L.xDaFase(12, 1), 3); assert.equal(L.xDaFase(11, 0.5), 3);
+  assert.equal(L.velocidade(1), 9); assert.equal(L.velocidade(3), 27); assert.equal(L.rotuloX(1.5), 'x1,5'); assert.equal(L.rotuloX(4), 'x4');
+});
+
+test('velocidade da maratona: sobe de meio em meio até x3 (trecho 12), x3,5 e por fim x4, e nunca passa de x4', () => {
+  let ant = 1; const vistos = new Set();
+  for (let u = 0; u <= 60; u += 0.1) { const x = L.xDaMaratona(u); assert.ok(x >= ant); assert.ok(x <= 4); ant = x; vistos.add(x); }
+  assert.deepEqual([...vistos].sort((a, b) => a - b), [1, 1.5, 2, 2.5, 3, 3.5, 4]);
+  assert.equal(L.xDaMaratona(0), 1); assert.equal(L.xDaMaratona(11.9), 3); assert.equal(L.xDaMaratona(13.5), 3.5); assert.equal(L.xDaMaratona(15), 4); assert.equal(L.xDaMaratona(1e6), 4);
+});
+
+test('obstáculos nunca ficam coladas demais em velocidade alta (≥ ~1 s entre fileiras) e o percurso segue passável', () => {
+  for (const s of [0, 5, 11, 12, 14, 20, 40]) {
+    const { eventos } = L.percursoTrecho(s, 0, semente(300 + s)); const t = L.trecho(s); const vmax = L.velocidade(L.xDaMaratona(s + 1));
+    const ob = eventos.filter((e) => e.k === 'obst'); for (let i = 1; i < ob.length; i++) assert.ok((ob[i].d - ob[i - 1].d) / vmax >= 0.9, `trecho ${s}: ${(ob[i].d - ob[i - 1].d) / vmax} s`);
+    assert.ok(t.f.vel <= 36);
+  }
+});
+
+test('regras de fim: 1 erro de pergunta acaba · 3 batidas acabam (modo 1 vida: 1)', () => {
+  assert.equal(L.REGRAS.erroPergunta, 1); assert.equal(L.REGRAS.batidas, 3); assert.equal(L.VIDAS.vidas, L.REGRAS.batidas); assert.equal(L.VIDAS.uma, 1);
 });
 
 test('maratona: trechos emendados sem buraco nem sobreposição, e cada um é passável como a fase normal', () => {

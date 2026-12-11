@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { makeQuestion, phaseSpec, WORLDS, MODES, teachOf, reinforceQuestion, notePool, partsOf, figOf, DRUM_LEVELS } from '../js/paulta/worlds.js';
 import * as RW from '../js/paulta/recompensas.js';
 const { ordemRevisao } = RW;
-import { noteName, posOf, placeText, sameSpotOther, mk, seeded, CLEFS } from '../js/paulta/music.js';
+import { noteName, noteNameOct, posOf, placeText, sameSpotOther, mk, seeded, CLEFS } from '../js/paulta/music.js';
 import * as S from '../js/paulta/score.js';
 
 const ALL = [['drumF', 12], ['drumI', 12], ['drumD', 12], ['sol', 15], ['fa', 15], ['duel', 6]];
@@ -70,28 +70,18 @@ test('perguntas: não repetem seguidas e combos de 2 peças têm várias opçõe
   }
 });
 
-test('pacotinhos: fácil, intermediário e difícil seguem a tabela', () => {
-  const run = (p, w, n, stars3 = false) => S.applyRun(p, { world: w, n, mode: 'nomes', right: 5, total: 5 }).p;
-  const cartas = (p, w) => RW.merecidos(p, 'x').filter((x) => x.id.includes(`:x:${w.slice(-1)}:`)).reduce((a, x) => a + x.n, 0);
-  let p = S.norm();
-  for (let n = 1; n <= 2; n++) p = run(p, 'drumF', n); assert.equal(cartas(p, 'drumF'), 0);
-  p = run(p, 'drumF', 3); assert.equal(cartas(p, 'drumF'), 1, 'a cada 3 fases certas, 1 carta');
-  for (let n = 4; n <= 12; n++) p = run(p, 'drumF', n);
-  const f = RW.merecidos(p, 'x').filter((x) => x.id.includes(':x:F:') || x.id.startsWith('plf:drumF:'));
-  assert.deepEqual(f.filter((x) => x.fim).map((x) => x.n), [2, 2, 2], 'fim do fácil: 3 pacotinhos de 2 cartas (2 Beatles, 3 comuns e 1 rara)');
-  assert.equal(f.length, 4 + 3);
-  let q = S.norm(); for (let n = 1; n <= 12; n++) q = run(q, 'drumI', n);
-  const i = RW.merecidos(q, 'x').filter((x) => x.id.includes(':x:I:') || x.id.startsWith('plf:drumI:'));
-  assert.deepEqual(i.filter((x) => x.fim).map((x) => x.n), [2, 2, 2], 'fim do intermediário: 3 pacotinhos de 2 cartas (2 Beatles, 3 comuns e 1 do robô)');
-  assert.deepEqual(i.filter((x) => x.id.includes(':m:')).map((x) => x.n), [2, 2], 'a cada 5 fases, 2 cartas');
-  assert.ok(i.filter((x) => x.id.includes(':m:')).every((x) => x.bea > 0), 'exclusivas também no meio');
-  // difícil: só conta fase com 3 estrelas
-  let d = S.norm(); for (let n = 1; n <= 5; n++) d = S.applyRun(d, { world: 'drumD', n, mode: 'nomes', right: 4, total: 5 }).p;
-  assert.equal(RW.merecidos(d, 'x').length, 0, '2 estrelas não vale');
-  d = S.norm(); for (let n = 1; n <= 5; n++) d = run(d, 'drumD', n);
-  assert.deepEqual(RW.merecidos(d, 'x').map((x) => x.n), [3], '5 fases com 3 estrelas = 1 pacote de 3');
-  // mesmo marco = mesmo id (nunca entrega duas vezes)
-  assert.deepEqual(RW.merecidos(run(d, 'drumD', 1), 'x').map((x) => x.id), RW.merecidos(d, 'x').map((x) => x.id));
+test('figurinha SÓ ao terminar o mundo: durante as fases só estrelas (regra da Bea)', () => {
+  const run = (p, w, n) => S.applyRun(p, { world: w, n, mode: 'nomes', right: 5, total: 5 }).p;
+  for (const w of ['drumF', 'drumI', 'drumD']) {
+    let p = S.norm();
+    for (let n = 1; n <= 11; n++) { p = run(p, w, n); assert.equal(RW.merecidos(p, 'x').length, 0, `${w} fase ${n}: nenhuma carta antes de terminar o mundo`); }
+    p = run(p, w, 12);
+    const fim = RW.merecidos(p, 'x'); assert.deepEqual(fim.map((x) => x.n), [2, 2, 2], `${w}: ao terminar, 3 pacotinhos de 2 cartas (vão pro baú)`); assert.ok(fim.every((x) => x.fim));
+  }
+  assert.equal(RW.REVISAO.n, 0, 'a revisão só dá estrelas');
+  let d = S.norm(); for (let n = 1; n <= 12; n++) d = S.applyRun(d, { world: 'drumD', n, mode: 'nomes', right: 4, total: 5 }).p;
+  assert.equal(RW.merecidos(d, 'x').length, 0, 'sem 3 estrelas em tudo, nem no fim vem carta');
+  assert.deepEqual(RW.merecidos(S.norm(), 'x'), []);
 });
 
 test('revisão: 10 perguntas sem repetir seguidas', () => {
@@ -103,13 +93,13 @@ test('revisão: 10 perguntas sem repetir seguidas', () => {
 });
 
 test('posições nas claves: sol e fá usam mapas próprios', () => {
-  assert.equal(noteName(mk('E', 4)), 'mi4'); assert.equal(posOf('sol', mk('E', 4)), 0); assert.equal(posOf('sol', mk('F', 5)), 8);
+  assert.equal(noteNameOct(mk('E', 4)), 'mi4'); assert.equal(posOf('sol', mk('E', 4)), 0); assert.equal(posOf('sol', mk('F', 5)), 8);
   assert.equal(posOf('fa', mk('G', 2)), 0); assert.equal(posOf('fa', mk('A', 3)), 8);
-  assert.equal(noteName(sameSpotOther('sol', mk('E', 4))), 'sol2'); assert.equal(noteName(sameSpotOther('fa', mk('G', 2))), 'mi4');
+  assert.equal(noteNameOct(sameSpotOther('sol', mk('E', 4))), 'sol2'); assert.equal(noteNameOct(sameSpotOther('fa', mk('G', 2))), 'mi4');
   assert.equal(posOf('sol', mk('C', 4)), -2); assert.equal(posOf('fa', mk('C', 4)), 10);
   assert.equal(placeText('sol', mk('C', 4)), '1ª linha suplementar abaixo da pauta');
-  assert.deepEqual(notePool('sol', 1).map(noteName), ['mi4', 'fá4', 'sol4']); assert.deepEqual(notePool('fa', 1).map(noteName), ['sol2', 'lá2', 'si2']);
-  assert.ok(notePool('fa', 10).map(noteName).includes('dó4'));
+  assert.deepEqual(notePool('sol', 1).map(noteNameOct), ['mi4', 'fá4', 'sol4']); assert.deepEqual(notePool('fa', 1).map(noteNameOct), ['sol2', 'lá2', 'si2']);
+  assert.ok(notePool('fa', 10).map(noteNameOct).includes('dó4'));
 });
 
 test('clave certa nas perguntas de fá: nunca reaproveita o mapa de sol', () => {
@@ -222,4 +212,11 @@ test('regra das 3 estrelas (opção): desligada abre tudo; ligada só abre o pr�
   assert.equal(S.faltam3(p, 'drumF'), 0); assert.ok(S.worldOpen(p, 'drumI') && S.unlocked(p, 'drumI', 1)); assert.ok(!S.worldOpen(p, 'drumD'));
   for (let n = 1; n <= 15; n++) { joga('sol', n, 10); joga('fa', n, 8); }
   assert.ok(S.duelUnlocked(p) && !S.worldOpen(p, 'duel'), 'com a regra, o Duelo pede 3 ★ em todo o mundo de fá');
+});
+
+test('nome da nota sem número da oitava (Fá4 → Fá); a oitava só aparece quando ela é a pergunta', () => {
+  assert.equal(noteName(mk('F', 4)), 'fá'); assert.equal(noteNameOct(mk('F', 4)), 'fá4');
+  for (const w of ['sol', 'fa']) for (let n = 1; n <= 10; n++) for (let s = 1; s <= 20; s++) { const q = makeQuestion(w, n, 'nomes', seeded(n * 100 + s), s); const l = q.options.map((o) => o.label); assert.equal(new Set(l).size, l.length, `rótulos únicos ${w}${n}: ${l}`); if (n <= 7) assert.ok(l.every((x) => !/\d/.test(x)), `${w}${n}: ${l}`); }
+  // fase das oitavas: o número é a resposta, então fica
+  const oit = makeQuestion('sol', 11, 'nomes', seeded(5), 0); assert.ok(oit.options.every((o) => /\d/.test(o.label)), oit.options.map((o) => o.label).join());
 });

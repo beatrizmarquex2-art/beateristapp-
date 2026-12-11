@@ -13,12 +13,12 @@ test('3 ★ com 90% (9 de 10); 80% = 2 ★; 60% = 1 ★; abaixo = 0', () => {
 test('não existe mais giro extra a cada 4 fases concluídas', () => {
   assert.equal(E.girosExtras, undefined); assert.equal(E.faltamFases3, undefined); assert.equal(E.fasesConcluidas, undefined);
 });
-test('pauLta: cartas do meio só contam fases com 3 ★ (fácil: 1 a cada 3 fases)', async () => {
+test('pauLta: sem cartas no meio do mundo (só no fim, regra da Bea dez/2026)', async () => {
   const S = await import('../js/paulta/score.js');
   const fase = (k, s) => [`drumF:${k}`, { done: true, s }];
   const mk = (estrelas) => { const done = {}; const ph = {}; estrelas.forEach((s, i) => { const k = i + 1; done[`drumF:${k}`] = true; ph[S.phKey('drumF', k, 'nomes')] = { s }; }); return { done, ph }; };
   const meioF = (p) => merecidos(p, 'x').filter((m) => /:m:/.test(m.id)).length;
-  assert.equal(meioF(mk([3, 3, 2, 3, 3, 3])), 0 + 1 + 0, '5 fases com 3★ de 6 concluídas = só o marco 3');
+  assert.equal(meioF(mk([3, 3, 3, 3, 3, 3])), 0, 'nem com 3★ em tudo rende carta no meio');
   assert.equal(meioF(mk([2, 2, 2, 2, 2, 2])), 0, 'concluir com 2★ não rende carta do meio');
   void fase;
 });
