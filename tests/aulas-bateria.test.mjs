@@ -27,7 +27,13 @@ test('a mesma batida não conta duas vezes', () => { const r = A.julga(r5, [...b
 test('peça do kit vira peça da aula (chimbal aberto = chimbal; tom 1, tom 2 e surdo valem)', () => {
   assert.equal(A.AULA_DO_KIT.hh, 'ch'); assert.equal(A.AULA_DO_KIT.ho, 'ch'); assert.equal(A.AULA_DO_KIT.sn, 'cx'); assert.equal(A.AULA_DO_KIT.bd, 'bu'); assert.equal(A.AULA_DO_KIT.cr, 'cr'); assert.equal(A.AULA_DO_KIT.rd, 'rd'); assert.equal(A.AULA_DO_KIT.tt, 't1'); assert.equal(A.AULA_DO_KIT.mt, 't2'); assert.equal(A.AULA_DO_KIT.ft, 'su'); assert.equal(A.AULA_DO_KIT.xx, undefined);
 });
-test('estrelas 60/80/100', () => { assert.deepEqual([0, 59, 60, 79, 80, 99, 100].map(A.estrelas), [0, 0, 1, 1, 2, 2, 3]); });
+test('estrelas 60/80/90', () => { assert.deepEqual([0, 59, 60, 79, 80, 89, 90, 100].map(A.estrelas), [0, 0, 1, 1, 2, 2, 3, 3]); });
+test('microfone: cada toque vira a peça esperada mais perto; fora de hora vira "?"', () => {
+  const a = A.AULAS[0]; const bs = A.batidas(a); const out = A.atribuiPecas(a, bs.map((b) => ({ t: b.t + 0.02 })));
+  assert.deepEqual(out.map((x) => x.p), bs.map((b) => b.p));
+  const r = A.julga(a, out); assert.equal(r.hits, r.esperado); assert.equal(r.extras, 0);
+  assert.equal(A.atribuiPecas(a, [{ t: bs[0].t + 0.14 + 1 }])[0].p, '?');
+});
 test('folga entre 70 e 150 ms em qualquer andamento', () => { for (const a of A.AULAS) for (const b of [50, 100, 180]) { const f = A.folga(a, b); assert.ok(f >= 0.07 && f <= 0.15, `${a.id} ${b}`); } });
 
 test('a aula vira ritmo do Beat Lab (partitura do app): peças nas linhas certas', () => {
