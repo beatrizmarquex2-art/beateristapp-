@@ -4,6 +4,16 @@ import { h } from './util.js';
 import { PASSOS } from './tutorial-textos.js';
 
 const KEY = 'beaterista-tutorial-visto';
+/** Se o css do tutorial não pegou (cópia velha guardada no aparelho), baixa de novo e aplica na hora. */
+function garanteCss(el) {
+  try {
+    if (getComputedStyle(el).position === 'fixed' || document.getElementById('tut-css')) return;
+    fetch(`css/tutorial.css?fresh=${Date.now()}`, { cache: 'reload' }).then((r) => (r.ok ? r.text() : '')).then((t) => {
+      if (!t || document.getElementById('tut-css')) return;
+      const st = document.createElement('style'); st.id = 'tut-css'; st.textContent = t.replace(/url\(\.\.\//g, 'url('); document.head.append(st);
+    }).catch(() => {});
+  } catch { /* sem css extra: segue */ }
+}
 export const jaViu = () => { try { return localStorage.getItem(KEY) === '1'; } catch { return true; } };
 const marcaVisto = () => { try { localStorage.setItem(KEY, '1'); } catch { /* sem armazenamento */ } };
 const reduz = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
@@ -35,7 +45,8 @@ export function abrir({ aba = null, temInicio = true, aoFechar = () => {} } = {}
   const luz = h('div', { class: 'tut-luz', 'aria-hidden': 'true' }); const seta = h('img', { class: 'tut-seta', alt: '', draggable: 'false', src: 'assets/tutorial/seta-vermelha.webp', 'aria-hidden': 'true' });
   const caixa = h('div', { class: 'tut-caixa' }, pose, balao);
   const el = h('div', { id: 'tut', class: 'tut', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Tutorial do Play' }, luz, seta, caixa, bPula);
-  document.body.append(el); document.body.classList.add('tut-aberto'); aberto = el; requestAnimationFrame(() => el.classList.add('on'));
+  document.body.append(el); document.body.classList.add('tut-aberto'); aberto = el;
+  garanteCss(el); /* estilo velho/faltando no aparelho: busca o css de novo (o tutorial nunca fica solto no meio da página) */ requestAnimationFrame(() => el.classList.add('on'));
   const pinta = (alvo) => {
     if (!alvo) { el.classList.add('sem-alvo'); luz.style.cssText = ''; seta.hidden = true; caixa.classList.remove('em-cima'); return; }
     el.classList.remove('sem-alvo'); const r = alvo.getBoundingClientRect(); const p = 8;
