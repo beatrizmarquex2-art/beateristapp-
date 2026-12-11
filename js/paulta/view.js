@@ -257,8 +257,11 @@ function rankingScreen(host) {
   const me = P.active(); const local = P.profiles().map((pr) => { const p = V.getP(pr.id); return { pr, p, pts: S.points(p) }; }).filter((x) => x.p.started).sort((a, b) => b.pts - a.pts);
   const loc = h('ol', { class: 'pl-rank' }, ...(local.length ? local.map((x, i) => h('li', { class: me && x.pr.id === me.id ? 'me' : '' }, h('span', { class: 'al-pos' }, `${i + 1}º`), h('b', {}, x.pr.name), h('small', {}, `${S.titleName(x.p) || '—'} · ${S.mainDone(x.p)} mundo${S.mainDone(x.p) === 1 ? '' : 's'}`), h('span', { class: 'pl-pt' }, `${x.pts}`))) : [h('li', { class: 'muted' }, 'ninguém jogou ainda.')]));
   const pub = h('ol', { class: 'pl-rank' }, h('li', { class: 'muted' }, 'carregando…'));
+  const meuP = me ? V.getP(me.id) : null; const noRank = !!(meuP && meuP.rank.on && meuP.rank.nick);
+  if (noRank && !livre()) V.publish(me).catch(() => {}); // reenvia os pontos ao abrir o ranking (quem jogou sem internet não ficava de fora pra sempre)
+  const status = me ? h('p', { class: `lib-note pl-rank-st${noRank ? '' : ' off'}` }, noRank ? `você aparece no ranking público como “${meuP.rank.nick}”. só os 10 primeiros ficam na lista.` : 'você NÃO está no ranking público: por padrão ninguém aparece. entre em perfil, escolha um apelido e ligue “aparecer no ranking”.') : null;
   RK.top(V.BOARD, { fresh: true }).then((rows) => { if (!pub.isConnected) return; pub.replaceChildren(...(rows.length ? rows.map((x, i) => { const g = S.decodeRank(x.grade); return h('li', {}, h('span', { class: 'al-pos' }, `${i + 1}º`), h('b', {}, x.name), h('small', {}, `${g.title || '—'} · ${g.worlds} mundo${g.worlds === 1 ? '' : 's'}`), h('span', { class: 'pl-pt' }, `${x.score}`)); }) : [h('li', { class: 'muted' }, 'ninguém no ranking público ainda (ou sem internet).')])); });
-  host.append(topBar(BASE), pageH1('Ranking'), h('h2', { class: 'kx-h' }, 'neste aparelho'), loc, h('h2', { class: 'kx-h' }, 'público'), pub,
+  host.append(topBar(BASE), pageH1('Ranking'), h('h2', { class: 'kx-h' }, 'neste aparelho'), loc, h('h2', { class: 'kx-h' }, 'público'), status, pub,
     h('p', { class: 'lib-note' }, 'o ranking público só mostra apelidos de quem escolheu aparecer (no perfil). você pode sair quando quiser.'));
   return () => {};
 }
