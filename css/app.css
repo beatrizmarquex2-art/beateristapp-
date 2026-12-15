@@ -2021,3 +2021,36 @@ html[data-sazonal] .boot::before { display: none; }
 .tb-ocr-info{display:block;line-height:1.4}
 
 .tb-lote{font-size:.85rem;line-height:1.4;margin:.4rem 0}
+
+/* aba Códigos · card "novo código": visual mais limpo (v1899) */
+section.cod-novo { display: grid; gap: 14px; padding: 18px 16px 16px; border-radius: 20px; }
+.cod-novo > .row.between b { font: 700 20px/1.1 var(--display); letter-spacing: .01em; }
+.cod-novo .cod-modo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 0; padding: 4px; border-radius: 14px; background: rgb(var(--ink-rgb) / .08); }
+.cod-novo .cod-modo-bt { border: 0; box-shadow: none; background: transparent; color: var(--ink); border-radius: 11px !important; padding: 10px 4px; min-height: 44px; font: 700 12.5px/1.15 var(--body); transition: background .15s, box-shadow .15s; }
+.cod-novo .cod-modo-bt.on { background: #fff; color: #7a1022; box-shadow: 0 1px 2px rgb(0 0 0 / .14), 0 4px 10px -6px rgb(0 0 0 / .35); }
+.cod-novo .cod-form { gap: 14px; margin: 0; }
+.cod-novo .cod-form > .field > span:first-child, .cod-novo .cod-lbl { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; font: 800 11px/1 var(--body); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.cod-novo .cod-esc { display: grid; gap: 0; }
+.cod-novo .cod-esc .cod-imp-in { text-align: center; font: 800 24px/1.2 ui-monospace, "SFMono-Regular", Menlo, monospace; letter-spacing: .18em; padding: 16px 12px; min-height: 64px; border: 2px dashed rgb(var(--ink-rgb) / .28); border-radius: 16px; background: #fffdf9; color: #7a1022; }
+.cod-novo .cod-esc .cod-imp-in:focus { outline: none; border-style: solid; border-color: #a51d34; box-shadow: 0 0 0 4px rgb(165 29 52 / .14); }
+.cod-novo .cod-esc .cod-imp-in::placeholder { color: rgb(var(--ink-rgb) / .32); letter-spacing: .14em; font-weight: 700; }
+.cod-novo .cod-cnt { font-weight: 800; letter-spacing: .04em; color: var(--muted); } .cod-novo .cod-cnt.ok { color: #2f9e5b; }
+.cod-novo .cod-dica { margin-top: 8px; text-align: center; color: var(--muted); font: 600 12px/1.35 var(--body); }
+.cod-novo .cod-tile { min-height: 44px; border: 1.5px solid transparent; transition: background .15s, transform .1s; }
+.cod-novo .cod-tile:active { transform: scale(.97); }
+.cod-novo .cod-tile.on { box-shadow: 0 8px 14px -8px rgb(122 16 34 / .8); }
+.cod-novo .cod-imp { margin: 0; padding: 12px 14px; border-radius: 14px; background: rgb(var(--ink-rgb) / .05); }
+.cod-novo > .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cod-novo > .row > .btn.primary { grid-column: 1 / -1; min-height: 52px; font-size: 16px; }
+.cod-novo > .row > .btn:not(.primary) { min-height: 46px; }
+.cod-novo p[role=status]:not(:empty) { margin: 0; padding: 10px 12px; border-radius: 12px; background: rgb(var(--ink-rgb) / .07); color: var(--ink); font: 700 13px/1.35 var(--body); }
+.cod-novo p[role=status].ok { background: rgb(47 158 91 / .14); color: #1d6b3d; }
+.cod-novo > .row > .btn { flex-direction: row; white-space: nowrap; height: auto; }
+/* aba Códigos: nada passa da largura da tela no celular (v1900) */
+.pad-x[style*="display:grid"] { grid-template-columns: minmax(0, 1fr); }
+.pad-x[style*="display:grid"] > * { min-width: 0; max-width: 100%; }
+section.cod-novo, section.cod-novo * { min-width: 0; max-width: 100%; box-sizing: border-box; }
+section.cod-novo { overflow: hidden; overflow-wrap: anywhere; }
+.cod-novo .cod-tiles { grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); }
+.cod-novo .cod-big { font-size: clamp(20px, 7.5vw, 30px); letter-spacing: .12em; padding: 10px 8px; }
+.cod-novo .cod-esc .cod-imp-in { font-size: clamp(18px, 6.4vw, 24px); letter-spacing: .12em; }
