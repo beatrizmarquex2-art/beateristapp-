@@ -158,7 +158,7 @@
     <a class="botao principal" href="https://jogos.beaterista.com.br/?entrar" style="display:flex;align-items:center;justify-content:center;text-decoration:none">entrar na plataforma</a>
   </section>
 
-  <p class="rodape">pagamento processado pelo Mercado Pago · acesso enviado pela equipe Beaterista<br>dúvidas? WhatsApp da escola: <a href="https://wa.me/5518991804150">(18) 99180-4150</a></p>
+  <p class="rodape">pagamento processado pelo Mercado Pago · acesso enviado pelo Beaterista Team<br>dúvidas? WhatsApp da escola: <a href="https://wa.me/5518991804150">(18) 99180-4150</a><br>© <span id="ano-rodape">2026</span> Beaterista escola de música. Todos os direitos reservados.</p>
 </main>
 <script>
 (() => {
@@ -180,6 +180,7 @@
   for (const [d, v] of PRECOS_CARTAO) if (Date.parse(d) <= Date.now()) cartaoAgora = v;
   document.getElementById("preco-cartao").textContent = "R$ " + cartaoAgora.toFixed(2).replace(".", ",");
   document.getElementById("preco-pix").textContent = TXT_PRECO;
+  document.getElementById("ano-rodape").textContent = String(new Date().getFullYear()); // vira 2027 sozinho
   const FIM_BF = Date.parse("2026-12-16T00:00:00-03:00"); // Black Friday até 15/12; do dia 16 em diante, Natal até 31/12 (igual a js/oferta-precos.js)
   document.getElementById("selo-pix").textContent = Date.now() >= FIM_NATAL ? "Pagamento único" : Date.now() < FIM_BF ? "Oferta Black Friday · até 15/12" : "Oferta de Natal · até 31/12";
   document.getElementById("gerar").textContent = "gerar Pix de " + TXT_PRECO;

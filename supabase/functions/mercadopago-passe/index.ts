@@ -1,3 +1,4 @@
+// v20 (15/dez/2026): rodape "© <ano> Beaterista escola de música. Todos os direitos reservados." nos dois e-mails, com o ano automatico.
 // v19 (15/dez/2026): reply_to acesso@beaterista.com.br nos dois e-mails (respostas caem no alias do ImprovMX).
 // v18 (15/dez/2026): assunto do e-mail do Pix sem urgencia ("Seu Pix do Passe Anual Beaterista Play") e versao em texto simples nos dois e-mails (ajuda contra spam).
 // v17 (14/dez/2026): aviso "olhe o spam" nos dois e-mails (Pix gerado e codigo de acesso).
@@ -22,6 +23,11 @@ const PRECO_LEGADO = 49.90; // pedidos antigos sem valor gravado
 const URL_ENTRADA = "https://jogos.beaterista.com.br/?entrar";
 const URL_PIX = "https://jogos.beaterista.com.br/pix/";
 const EMAIL_RESPOSTA = "acesso@beaterista.com.br"; // alias do ImprovMX que encaminha pro Gmail da Bea
+// rodape dos e-mails: o ano acompanha o relogio (horario de Brasilia), entao vira 2027 sozinho
+function direitos(): string {
+  const ano = new Date().toLocaleDateString("pt-BR", { year: "numeric", timeZone: "America/Sao_Paulo" });
+  return "© " + ano + " Beaterista escola de música. Todos os direitos reservados.";
+}
 const ALFABETO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const ORIGENS = new Set(["https://jogos.beaterista.com.br", "http://localhost:8080", "http://127.0.0.1:8080"]);
 
@@ -165,7 +171,8 @@ async function emailAcesso(sb: ReturnType<typeof cliente>, pedido: Pedido): Prom
     " e use o código na opção “já tenho código”.</p>",
     "<p>guarde este e-mail para recuperar seu acesso.</p>",
     '<p style="font-size:13px;color:#555">se este e-mail caiu no spam ou em promoções, toque em “não é spam” e mova para a caixa de entrada, para não perder o seu código.</p>',
-    "<p>Beaterista Team</p></div>",
+    "<p>Beaterista Team</p>",
+    '<p style="font-size:12px;color:#777">' + direitos() + "</p></div>",
   ].join("");
   const texto = [
     "seu Passe Anual Robôterista está pronto!",
@@ -182,6 +189,8 @@ async function emailAcesso(sb: ReturnType<typeof cliente>, pedido: Pedido): Prom
     "se este e-mail caiu no spam ou em promoções, toque em “não é spam” e mova para a caixa de entrada, para não perder o seu código.",
     "",
     "Beaterista Team",
+    "",
+    direitos(),
   ].join("\n");
   const envio = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -223,7 +232,8 @@ async function emailPixGerado(pedidoId: string, nome: string, email: string, val
     "<p>assim que o pagamento for confirmado, o seu código de acesso chega por e-mail e também aparece na tela.</p>",
     '<p style="font-size:13px;color:#555"><b>importante:</b> se este e-mail veio parar no spam ou em promoções, toque em “não é spam” e mova para a caixa de entrada. o e-mail com o seu código de acesso vem deste mesmo remetente.</p>',
     '<p style="font-size:12px;color:#777">se você não pediu este Pix, é só ignorar este e-mail: sem pagamento, nada acontece.</p>',
-    "<p>Beaterista Team</p></div>",
+    "<p>Beaterista Team</p>",
+    '<p style="font-size:12px;color:#777">' + direitos() + "</p></div>",
   ].join("");
   const texto = [
     "seu Pix do Passe Anual Robôterista está pronto",
@@ -242,6 +252,8 @@ async function emailPixGerado(pedidoId: string, nome: string, email: string, val
     "se você não pediu este Pix, é só ignorar este e-mail: sem pagamento, nada acontece.",
     "",
     "Beaterista Team",
+    "",
+    direitos(),
   ].join("\n");
   const envio = await fetch("https://api.resend.com/emails", {
     method: "POST",
