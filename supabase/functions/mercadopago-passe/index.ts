@@ -1,3 +1,7 @@
+// v19 (15/dez/2026): reply_to acesso@beaterista.com.br nos dois e-mails (respostas caem no alias do ImprovMX).
+// v18 (15/dez/2026): assunto do e-mail do Pix sem urgencia ("Seu Pix do Passe Anual Beaterista Play") e versao em texto simples nos dois e-mails (ajuda contra spam).
+// v17 (14/dez/2026): aviso "olhe o spam" nos dois e-mails (Pix gerado e codigo de acesso).
+// v16 (14/dez/2026): trava payer_mismatch removida (o MP devolve o e-mail da conta do banco que pagou, diferente do digitado; barrava pagamentos legitimos). Agora so registra aviso. Rodape dos e-mails: Beaterista Team.
 // v15 (27/nov/2026): + e-mail "seu Pix foi gerado" (copia e cola + link pra voltar ao QR Code) e + codigo na resposta de status (so se o e-mail informado bater com o do pedido).
 // Mercado Pago Pix -> verificacao pela API -> codigo anual + email.
 // Pagamento somente no servidor: nunca expor MP_ACCESS_TOKEN ao navegador.
@@ -17,6 +21,7 @@ function precoPixAgora(agora = Date.now()): number {
 const PRECO_LEGADO = 49.90; // pedidos antigos sem valor gravado
 const URL_ENTRADA = "https://jogos.beaterista.com.br/?entrar";
 const URL_PIX = "https://jogos.beaterista.com.br/pix/";
+const EMAIL_RESPOSTA = "acesso@beaterista.com.br"; // alias do ImprovMX que encaminha pro Gmail da Bea
 const ALFABETO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const ORIGENS = new Set(["https://jogos.beaterista.com.br", "http://localhost:8080", "http://127.0.0.1:8080"]);
 
@@ -142,8 +147,9 @@ function conferePagamento(p: any, pedido: Pedido): void {
   }
   if (p?.payment_method_id !== "pix") throw Error("method_mismatch");
   if (p?.live_mode !== true) throw Error("test_payment_rejected");
+  // v16: o e-mail do pagador no MP passa a ser o da conta do banco que pagou (diferente do digitado). Nao e mais motivo pra barrar; id, pedido, valor, metodo e assinatura ja garantem a compra.
   const payerEmail = normalizarEmail(p?.payer?.email);
-  if (payerEmail && payerEmail !== pedido.comprador_email) throw Error("payer_mismatch");
+  if (payerEmail && payerEmail !== pedido.comprador_email) console.warn("mp_payer_email_diferente_do_pedido");
 }
 async function emailAcesso(sb: ReturnType<typeof cliente>, pedido: Pedido): Promise<void> {
   if (pedido.status !== "aprovada" || pedido.email_enviado_em || !pedido.codigo) return;
@@ -158,8 +164,25 @@ async function emailAcesso(sb: ReturnType<typeof cliente>, pedido: Pedido): Prom
     '<p>entre em <a href="' + URL_ENTRADA + '">' + URL_ENTRADA + "</a>, escreva seu nome",
     " e use o código na opção “já tenho código”.</p>",
     "<p>guarde este e-mail para recuperar seu acesso.</p>",
-    "<p>equipe Beaterista</p></div>",
+    '<p style="font-size:13px;color:#555">se este e-mail caiu no spam ou em promoções, toque em “não é spam” e mova para a caixa de entrada, para não perder o seu código.</p>',
+    "<p>Beaterista Team</p></div>",
   ].join("");
+  const texto = [
+    "seu Passe Anual Robôterista está pronto!",
+    "",
+    "olá, " + primeiro + "! seu Pix foi confirmado.",
+    "",
+    "seu código dá 12 meses de acesso em até 2 aparelhos:",
+    pedido.codigo,
+    "",
+    "entre em " + URL_ENTRADA + ", escreva seu nome e use o código na opção “já tenho código”.",
+    "",
+    "guarde este e-mail para recuperar seu acesso.",
+    "",
+    "se este e-mail caiu no spam ou em promoções, toque em “não é spam” e mova para a caixa de entrada, para não perder o seu código.",
+    "",
+    "Beaterista Team",
+  ].join("\n");
   const envio = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -170,8 +193,10 @@ async function emailAcesso(sb: ReturnType<typeof cliente>, pedido: Pedido): Prom
     body: JSON.stringify({
       from: env("HOTMART_EMAIL_FROM"),
       to: [pedido.comprador_email],
+      reply_to: EMAIL_RESPOSTA,
       subject: "seu acesso ao Passe Anual Robôterista",
       html,
+      text: texto,
     }),
     signal: AbortSignal.timeout(10000),
   });
@@ -187,17 +212,37 @@ async function emailPixGerado(pedidoId: string, nome: string, email: string, val
   const primeiro = nome.split(/\s+/)[0] || "aluno(a)";
   const ate = new Date(venceISO).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
   const link = URL_PIX + "?pedido=" + pedidoId;
+  const valorBR = valor.toFixed(2).replace(".", ",");
   const html = [
     '<div style="font-family:Arial,sans-serif;line-height:1.6;color:#252525;max-width:520px">',
     "<h2>seu Pix do Passe Anual Robôterista está pronto</h2>",
-    "<p>olá, " + htmlSeguro(primeiro) + "! seu Pix de <b>R$ " + valor.toFixed(2).replace(".", ",") + "</b> foi gerado e vale até <b>" + ate + "</b> (horário de Brasília).</p>",
+    "<p>olá, " + htmlSeguro(primeiro) + "! seu Pix de <b>R$ " + valorBR + "</b> foi gerado e vale até <b>" + ate + "</b> (horário de Brasília).</p>",
     "<p>copie o código abaixo e cole no app do seu banco, na opção Pix copia e cola:</p>",
     '<p style="word-break:break-all;font-family:monospace;font-size:13px;background:#f4f4f4;padding:12px;border-radius:8px">' + htmlSeguro(copiaECola) + "</p>",
     '<p>prefere o QR Code? <a href="' + link + '">abra o seu Pix aqui</a>.</p>',
     "<p>assim que o pagamento for confirmado, o seu código de acesso chega por e-mail e também aparece na tela.</p>",
+    '<p style="font-size:13px;color:#555"><b>importante:</b> se este e-mail veio parar no spam ou em promoções, toque em “não é spam” e mova para a caixa de entrada. o e-mail com o seu código de acesso vem deste mesmo remetente.</p>',
     '<p style="font-size:12px;color:#777">se você não pediu este Pix, é só ignorar este e-mail: sem pagamento, nada acontece.</p>',
-    "<p>equipe Beaterista</p></div>",
+    "<p>Beaterista Team</p></div>",
   ].join("");
+  const texto = [
+    "seu Pix do Passe Anual Robôterista está pronto",
+    "",
+    "olá, " + primeiro + "! seu Pix de R$ " + valorBR + " foi gerado e vale até " + ate + " (horário de Brasília).",
+    "",
+    "copie o código abaixo e cole no app do seu banco, na opção Pix copia e cola:",
+    copiaECola,
+    "",
+    "prefere o QR Code? abra o seu Pix: " + link,
+    "",
+    "assim que o pagamento for confirmado, o seu código de acesso chega por e-mail e também aparece na tela.",
+    "",
+    "importante: se este e-mail veio parar no spam ou em promoções, toque em “não é spam” e mova para a caixa de entrada. o e-mail com o seu código de acesso vem deste mesmo remetente.",
+    "",
+    "se você não pediu este Pix, é só ignorar este e-mail: sem pagamento, nada acontece.",
+    "",
+    "Beaterista Team",
+  ].join("\n");
   const envio = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -205,7 +250,7 @@ async function emailPixGerado(pedidoId: string, nome: string, email: string, val
       "Content-Type": "application/json",
       "Idempotency-Key": "mp-pix-gerado-" + pedidoId,
     },
-    body: JSON.stringify({ from: env("HOTMART_EMAIL_FROM"), to: [email], subject: "seu Pix do Passe Anual Robôterista (vale por 30 minutos)", html }),
+    body: JSON.stringify({ from: env("HOTMART_EMAIL_FROM"), to: [email], reply_to: EMAIL_RESPOSTA, subject: "Seu Pix do Passe Anual Beaterista Play", html, text: texto }),
     signal: AbortSignal.timeout(8000),
   });
   if (!envio.ok) throw Error("email_pix_" + envio.status);
