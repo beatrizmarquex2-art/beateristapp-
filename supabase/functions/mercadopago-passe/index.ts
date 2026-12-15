@@ -1,3 +1,4 @@
+// v21 (15/dez/2026): aviso de venda pra Bea ("Venda Realizada - Beaterista Play") quando o pagamento e aprovado.
 // v20 (15/dez/2026): rodape "© <ano> Beaterista escola de música. Todos os direitos reservados." nos dois e-mails, com o ano automatico.
 // v19 (15/dez/2026): reply_to acesso@beaterista.com.br nos dois e-mails (respostas caem no alias do ImprovMX).
 // v18 (15/dez/2026): assunto do e-mail do Pix sem urgencia ("Seu Pix do Passe Anual Beaterista Play") e versao em texto simples nos dois e-mails (ajuda contra spam).
@@ -157,7 +158,45 @@ function conferePagamento(p: any, pedido: Pedido): void {
   const payerEmail = normalizarEmail(p?.payer?.email);
   if (payerEmail && payerEmail !== pedido.comprador_email) console.warn("mp_payer_email_diferente_do_pedido");
 }
-async function emailAcesso(sb: ReturnType<typeof cliente>, pedido: Pedido): Promise<void> {
+/** Aviso de venda pra Bea (vai pro alias acesso@, que cai no Gmail dela e no relogio): so o primeiro nome, valor e horario; nunca CPF nem e-mail do comprador. Nunca derruba a entrega do codigo. */
+async function avisoVenda(pedido: Pedido, valorPedido: number | string | null | undefined): Promise<void> {
+  if (!env("RESEND_API_KEY") || !env("HOTMART_EMAIL_FROM")) return;
+  const valor = Number(valorPedido) > 0 ? Number(valorPedido) : PRECO_LEGADO;
+  const valorBR = valor.toFixed(2).replace(".", ",");
+  const quando = new Date().toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" });
+  const primeiro = pedido.comprador_nome.split(/\s+/)[0] || "aluno(a)";
+  const html = [
+    '<div style="font-family:Arial,sans-serif;line-height:1.6;color:#252525">',
+    "<h2>Venda realizada!</h2>",
+    "<p><b>Passe Anual Robôterista</b> · R$ " + valorBR + " (Pix)</p>",
+    "<p>comprador: " + htmlSeguro(primeiro) + "<br>aprovada em " + quando + " (horário de Brasília)</p>",
+    "<p>o código de acesso já foi enviado ao comprador.</p>",
+    "<p>Beaterista Team</p></div>",
+  ].join("");
+  const texto = [
+    "Venda realizada!",
+    "",
+    "Passe Anual Robôterista · R$ " + valorBR + " (Pix)",
+    "comprador: " + primeiro,
+    "aprovada em " + quando + " (horário de Brasília)",
+    "",
+    "o código de acesso já foi enviado ao comprador.",
+    "",
+    "Beaterista Team",
+  ].join("\n");
+  const envio = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: "Bearer " + env("RESEND_API_KEY"),
+      "Content-Type": "application/json",
+      "Idempotency-Key": "mp-venda-" + pedido.pedido,
+    },
+    body: JSON.stringify({ from: env("HOTMART_EMAIL_FROM"), to: [EMAIL_RESPOSTA], subject: "Venda Realizada - Beaterista Play", html, text: texto }),
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!envio.ok) throw Error("aviso_venda_" + envio.status);
+}
+async function emailAcesso(sb: ReturnType<typeof cliente>, pedido: Pedido, valorPedido?: number | string | null): Promise<void> {
   if (pedido.status !== "aprovada" || pedido.email_enviado_em || !pedido.codigo) return;
   if (!env("RESEND_API_KEY") || !env("HOTMART_EMAIL_FROM")) throw Error("email_not_configured");
   const primeiro = pedido.comprador_nome.split(/\s+/)[0] || "aluno(a)";
@@ -214,6 +253,8 @@ async function emailAcesso(sb: ReturnType<typeof cliente>, pedido: Pedido): Prom
     .update({ email_enviado_em: new Date().toISOString(), atualizado_em: new Date().toISOString() })
     .eq("pedido", pedido.pedido).eq("status", "aprovada").is("email_enviado_em", null);
   if (error) throw Error("email_mark_" + error.code);
+  // so chega aqui uma vez por venda (o e-mail do codigo so sai enquanto email_enviado_em esta vazio)
+  try { await avisoVenda(pedido, valorPedido); } catch (e) { console.warn("aviso_venda_falhou", String(e).slice(0, 80)); }
 }
 /** E-mail logo depois de gerar o Pix: valor, copia e cola e link pra voltar ao QR Code. Nunca derruba a criacao do Pix (quem chama captura o erro). */
 async function emailPixGerado(pedidoId: string, nome: string, email: string, valor: number, venceISO: string, copiaECola: string): Promise<void> {
@@ -295,7 +336,7 @@ async function sincronizar(sb: ReturnType<typeof cliente>, payment: any): Promis
     .eq("pedido", pedidoId).single();
   if (err2 || !atualizado) throw Error("order_reload_failed");
   if (atualizado.status === "aprovada" && !atualizado.email_enviado_em) {
-    await emailAcesso(sb, atualizado as Pedido);
+    await emailAcesso(sb, atualizado as Pedido, (pedido as Pedido).valor);
     atualizado.email_enviado_em = new Date().toISOString();
   }
   return atualizado as Pedido;
