@@ -3,10 +3,12 @@ const NAME = (typeof window !== 'undefined' && window.__BT_ALUNO) ? 'beaterista-
 const VERSION = 1;
 let dbp;
 
-function open() {
-  if (dbp) return dbp;
-  dbp = new Promise((resolve, reject) => {
-    const r = indexedDB.open(NAME, VERSION);
+// Safari do iPhone às vezes falha na 1ª abertura do IndexedDB (app voltando do segundo plano, pouca memória, ligação em andamento).
+// Por isso tenta de novo algumas vezes e NUNCA guarda uma abertura que falhou (antes a falha ficava presa até recarregar).
+function abre() {
+  return new Promise((resolve, reject) => {
+    let r;
+    try { r = indexedDB.open(NAME, VERSION); } catch (e) { reject(e); return; }
     r.onupgradeneeded = () => {
       const db = r.result;
       const rec = db.createObjectStore('records', { keyPath: 'id' });
@@ -14,10 +16,29 @@ function open() {
       rec.createIndex('dirty', 'dirty');
       db.createObjectStore('meta', { keyPath: 'key' });
     };
-    r.onsuccess = () => resolve(r.result);
+    r.onsuccess = () => {
+      const db = r.result;
+      db.onversionchange = () => { db.close(); dbp = null; };
+      db.onclose = () => { dbp = null; };
+      resolve(db);
+    };
     r.onerror = () => reject(r.error);
+    r.onblocked = () => reject(new Error('blocked'));
   });
-  return dbp;
+}
+
+function open() {
+  if (dbp) return dbp;
+  const p = (async () => {
+    let erro;
+    for (let i = 0; i < 4; i++) {
+      try { return await abre(); } catch (e) { erro = e; await new Promise((ok) => setTimeout(ok, 250 * (i + 1))); }
+    }
+    throw erro;
+  })();
+  dbp = p;
+  p.catch(() => { if (dbp === p) dbp = null; });
+  return p;
 }
 
 async function run(store, mode, fn) {

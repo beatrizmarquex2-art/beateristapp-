@@ -661,7 +661,9 @@ async function start() {
     navigator.serviceWorker.register('sw.js').then((reg) => { document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); }); }).catch(() => {});
   }
   try { await store.init(); } catch {
-    app.replaceChildren(h('main', { class: 'login' }, h('div', { class: 'login-card' }, h('h1', {}, 'Armazenamento indisponível'), h('p', {}, 'Este navegador bloqueou o armazenamento local (modo privado?). Abra no Safari normal.')))); return;
+    app.replaceChildren(h('main', { class: 'login' }, h('div', { class: 'login-card' }, h('h1', {}, 'Não consegui abrir seus dados'),
+      h('p', {}, 'O navegador não deixou o app guardar as informações. Feche o app por completo e abra de novo. Se continuar: confira se não está em aba privada e se "Bloquear todos os cookies" está desligado em Ajustes → Safari.'),
+      h('button', { class: 'btn', type: 'button', onclick: () => location.reload() }, 'tentar de novo')))); return;
   }
   // Link "reinicia a entrada" (jogos.beaterista.com.br/?entrar): quem só tinha EXPERIMENTAR (nome, sem código) sai do modo experimento e vê a tela de entrada limpa;
   // quem já é aluno (tem código guardado ou pedido) NUNCA é desconectado e cai direto na aba principal (Jogos). Em qualquer caso, depois de entrar o destino é a aba principal.
