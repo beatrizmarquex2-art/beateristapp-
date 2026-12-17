@@ -27,6 +27,14 @@ export function mescla(a, b) {
   if (a && b && typeof a === 'object' && typeof b === 'object' && !Array.isArray(a) && !Array.isArray(b)) { const o = {}; for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) o[k] = mescla(a[k], b[k]); return o; }
   return a;
 }
+/** Quem ganha leva o jogo todo, mas as fases (est) e as concluídas dos dois aparelhos se juntam: vale a MAIOR estrela de cada fase (um aparelho novo na fase 1 nunca apaga o outro). */
+function juntaProgresso(venc, perd) {
+  if (!venc || !perd || typeof venc !== 'object' || typeof perd !== 'object') return venc;
+  const out = { ...venc };
+  if (venc.est && perd.est && typeof venc.est === 'object' && typeof perd.est === 'object') out.est = mescla(venc.est, perd.est);
+  if (Array.isArray(venc.concluidas) && Array.isArray(perd.concluidas)) out.concluidas = mescla(venc.concluidas, perd.concluidas);
+  return out;
+}
 /** Cada jogo: fica o que foi mexido por último (__t). Sem __t (versões antigas), o que tem mais conteúdo. */
 export function mesclaJogos(l, r) {
   const out = { ...(r || {}) };
@@ -34,7 +42,8 @@ export function mesclaJogos(l, r) {
     const o = out[id];
     if (!o) { out[id] = g; continue; }
     const tl = Number(g && g.__t) || 0, tr = Number(o && o.__t) || 0;
-    out[id] = tl > tr ? g : tr > tl ? o : (JSON.stringify(g).length >= JSON.stringify(o).length ? g : o);
+    const venc = tl > tr ? g : tr > tl ? o : (JSON.stringify(g).length >= JSON.stringify(o).length ? g : o);
+    out[id] = juntaProgresso(venc, venc === g ? o : g);
   }
   return out;
 }
