@@ -4,6 +4,7 @@ import * as RK from './ranking.js';
 import * as CODE from './codigo.js';
 import * as D from './figurinhas/dono.js';
 import { jogosParaNuvem } from './jogos/base.js';
+import { comTocaEst } from './toca-est.js';
 import * as P from './kids/progress.js';
 import * as ESTRELAS from './figurinhas/estrelas.js';
 import * as PL from './paulta/save.js';
@@ -22,7 +23,7 @@ export const nomeDoAluno = () => nomePublico(ls(K_NOME) || window.__alunoNome ||
 
 /** Os números de agora: { mundos, longe, figurinhas, estudos, estrelas, dias, eco, mes: { figurinhas, estudos, estrelas } }. */
 export function coletar(agora = new Date()) {
-  const jogos = jogosParaNuvem().games || {}; const pj = progressoDeJogos(jogos);
+  const jogos = comTocaEst(jogosParaNuvem().games || {}); const pj = progressoDeJogos(jogos);
   let figurinhas = 0; try { const st = D.albumDados(); figurinhas = new Set([...Object.keys(st.pasted || {}), ...Object.keys(st.inv || {}).filter((c) => st.inv[c] > 0)]).size; } catch { /* sem álbum */ }
   const estudos = contaEstudos(['beaterista-teoria-feitas', 'beaterista-estudos-vistos', 'beaterista-caminhos-feitos'].map(json));
   const recs = (jogos.genius && jogos.genius.recs) || {}; const eco = Math.max(0, ...Object.values(recs).map(Number).filter(Number.isFinite));

@@ -5,6 +5,7 @@
 import { CONFIG } from './config.js';
 import * as CODE from './codigo.js';
 import { jogosParaNuvem, jogosDaNuvem } from './jogos/base.js';
+import { comTocaEst } from './toca-est.js';
 import * as FAV from './inicio-fav.js';
 import * as PERF from './inicio-perfil.js';
 import * as FOTO from './foto-perfil-nuvem.js';
@@ -42,7 +43,7 @@ export function coleta() {
   const foto = FOTO.paraNuvem(); if (foto) outros[FOTO.CHAVE_NUVEM] = foto; // miniatura da foto de perfil (o mais recente ganha, ver foto-perfil-nuvem.js)
   const sobre = PERF.paraNuvem(); if (sobre) outros[PERF.CHAVE_NUVEM] = sobre; // instrumento, estilo e meta do passe
   const fav = FAV.paraNuvem(); if (fav) outros[FAV.CHAVE_NUVEM] = fav; // bandas favoritas do Início (o mais recente ganha, ver inicio-fav.js)
-  return { v: 1, jogos: limpa(jogosParaNuvem().games), outros };
+  return { v: 1, jogos: limpa(comTocaEst(jogosParaNuvem().games)), outros };
 }
 const hash = (o) => { const s = JSON.stringify(o); let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return `${s.length}:${h}`; };
 const ultimoEnvio = () => { try { return localStorage.getItem(ST) || ''; } catch { return ''; } };
