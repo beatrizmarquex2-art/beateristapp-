@@ -246,6 +246,15 @@ export function mount(host, parts = [], opts = {}) {
     return h('div', { class: 'fig-pack-card fig-resgate rs' }, roleta, h('section', { class: 'rs-card' }, tabela), meus, h('small', { class: 'rs-nota' }, 'o 📷 manda o print; a professora Bea confere e o giro chega aqui. precisa do código de aluno.'));
   }
   const LIMITE_USADOS = (rm, hoje) => (rm.dia === hoje ? Math.min(RM.LIMITE_DIA, rm.n | 0) : 0);
+  /** Álbum lendário em tela cheia: a carta que está no baú voa e é colada no espaço dela. */
+  async function abreAlbumLendario() {
+    try {
+      const M = await import('./album-lendario.js');
+      const a = M.albumLendario({ lista: LEND.LENDARIAS, tem: (c) => LEND.temLendaria(state, c.codigo), colada: (c) => LEND.estaColadaLendaria(state, c.codigo),
+        onColar: (cod) => { state = LEND.colarLendaria(state, cod); store.upsert('figurinhas', ID, state); guardarNaNuvem(); }, onVoltar: () => draw(), onLoja: () => { location.hash = '#/lojinha'; } });
+      document.body.append(a);
+    } catch { toast('não consegui abrir o álbum lendário. tente de novo.'); }
+  }
   function lendariasView() {
     const tem = (c) => LEND.temLendaria(state, c.codigo);
     const slot = (c) => h('button', { type: 'button', class: `ld-slot ld-card${tem(c) ? ' on' : ''}`, 'aria-label': `${c.nome}, lendária${tem(c) ? '' : ', trancada'}`, onclick: () => verLendaria(c) },
@@ -254,6 +263,7 @@ export function mount(host, parts = [], opts = {}) {
     return h('section', { class: 'fig-col ld' },
       h('h2', { class: 'tag' }, '⚡ SUPER PAUL · lendária'),
       h('p', { class: 'muted' }, `a coleção mais rara: figurinhas lendárias de quem compra um combo na Lojinha da Beaterista. não saem na roleta. você tem ${n} de ${LEND.LENDARIAS.length}.`),
+      h('button', { type: 'button', class: 'btn primary wide ld-abrir', onclick: abreAlbumLendario }, LEND.pendentesLendarias(state).length ? `abrir o álbum lendário · ${LEND.pendentesLendarias(state).length} pra colar` : 'abrir o álbum lendário'),
       h('div', { class: 'ld-grid' }, ...LEND.LENDARIAS.map(slot)),
       h('p', { class: 'fig-note' }, `pra liberar as lendárias é preciso comprar pelo menos 1 combo da Lojinha: o combo libera todas as ${LEND.LENDARIAS.length}.`),
       rsLista.some((x) => x.tipo === 'lendaria' && x.status === 'pendente') ? h('p', { class: 'fig-note' }, 'seu resgate: esperando a Bea') : n >= LEND.LENDARIAS.length ? h('p', { class: 'fig-note' }, 'você já tem todas as lendárias! 🎉')
