@@ -1,4 +1,4 @@
-// Eco do Paul (Genius infinito): o Paul toca uma sequência, você repete; a cada rodada ela ganha 1 nota e fica mais rápida. Errou, acabou: "você decorou N notas".
+// Eco (Genius infinito): o Paul toca uma sequência, você repete; a cada rodada ela ganha 1 nota e fica mais rápida. Errou, acabou: "você decorou N notas".
 // 4 instrumentos (xilofone, piano, bateria com as peças do kit acústico do app, violão); recorde de cada um. Estrelas pelas notas decoradas (3=1★, 7=2★, 10=3★, 15=6★, 20=9★), só com código de aluno.
 // Tela "fluida" (se redistribui sozinha pra caber em qualquer aparelho, como o quebra-cabeça e o cara a cara). Lógica em genius-logic.js.
 import { h } from '../util.js';
@@ -83,7 +83,7 @@ export function mount(host) {
     travaPads(!vez);
   }
   function desenhaTabs() {
-    tabs.replaceChildren(...L.ORDEM.map((k) => h('button', { type: 'button', role: 'radio', class: `gn-tab${soRobo() && k !== 'xilofone' ? ' jg-trav' : ''}`, 'data-i': k, 'aria-checked': String(k === inst), onclick: () => { if (jogando && !over) return; if (soRobo() && k !== 'xilofone') { pedir(`o ${L.INSTRUMENTOS[k].nome} no Eco do Paul`); return; } inst = k; setGame(ID, { inst, recs }); fimLimpa(); desenhaInstrumento(); pinta(); } }, L.INSTRUMENTOS[k].nome)));
+    tabs.replaceChildren(...L.ORDEM.map((k) => h('button', { type: 'button', role: 'radio', class: `gn-tab${soRobo() && k !== 'xilofone' ? ' jg-trav' : ''}`, 'data-i': k, 'aria-checked': String(k === inst), onclick: () => { if (jogando && !over) return; if (soRobo() && k !== 'xilofone') { pedir(`o ${L.INSTRUMENTOS[k].nome} no Eco`); return; } inst = k; setGame(ID, { inst, recs }); fimLimpa(); desenhaInstrumento(); pinta(); } }, L.INSTRUMENTOS[k].nome)));
   }
 
   /* ---------- a partida ---------- */

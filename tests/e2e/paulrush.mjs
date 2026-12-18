@@ -1,4 +1,4 @@
-// Paul Rush: menu, 12 fases (trancadas pela ordem nos alunos), controles (teclado e deslize), pausa, piloto automático até o fim,
+// Rush: menu, 12 fases (trancadas pela ordem nos alunos), controles (teclado e deslize), pausa, piloto automático até o fim,
 // estrelas (≤ 20 por partida) e giro especial entregue no baú; modo 1 vida acaba ao bater; sem erros de JS e sem timers pendentes.
 import { serve, launch, sleep, check, done } from './harness.mjs';
 const { srv, url } = await serve(); const { browser, ctx } = await launch(); const page = await ctx.newPage(); await page.setViewportSize({ width: 390, height: 844 });

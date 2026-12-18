@@ -1,4 +1,4 @@
-// Paul Rush · turbo (aperta = mais rápido, aperta de novo = normal), ÍMÃ (puxa estrelas de qualquer pista) e ESCUDO (absorve 1 batida).
+// Rush · turbo (aperta = mais rápido, aperta de novo = normal), ÍMÃ (puxa estrelas de qualquer pista) e ESCUDO (absorve 1 batida).
 import { serve, launch, sleep, check, done } from './harness.mjs';
 const { srv, url } = await serve(); const { browser, ctx } = await launch(); const page = await ctx.newPage(); await page.setViewportSize({ width: 390, height: 844 });
 const errs = []; page.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));

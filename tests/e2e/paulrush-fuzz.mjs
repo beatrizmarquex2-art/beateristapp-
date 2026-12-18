@@ -1,4 +1,4 @@
-// Paul Rush: joga "no escuro" (movimentos aleatórios, certo e errado, batidas, rampas, arcos) nas 12 fases em alta velocidade: nunca pode dar erro de JS nem travar.
+// Rush: joga "no escuro" (movimentos aleatórios, certo e errado, batidas, rampas, arcos) nas 12 fases em alta velocidade: nunca pode dar erro de JS nem travar.
 import { serve, launch, sleep, check, done } from './harness.mjs';
 const { srv, url } = await serve(); const { browser, ctx } = await launch(); const page = await ctx.newPage(); await page.setViewportSize({ width: 390, height: 844 });
 const errs = []; page.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));

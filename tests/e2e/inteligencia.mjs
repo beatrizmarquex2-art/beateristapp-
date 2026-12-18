@@ -8,10 +8,10 @@ await pg.query(`truncate public.cp_pesquisas, public.cp_giros, public.cp_depoime
   insert into public.alunos_codigos(code, nome, ativo, categoria) values ('ANA001','Ana',true,'aluno'),('BIA002','Bia',true,'amigo'),('CAI003','Caio',true,'aluno');`);
 let filaA = Promise.resolve(); const anon = (fn, args) => (filaA = filaA.then(() => anon1(fn, args), () => anon1(fn, args)));
 const anon1 = async (fn, args) => { await pg.query('begin'); await pg.query('set local role anon'); const n = Object.keys(args); const r = await pg.query(`select public.${fn}(${n.map((k, i) => `${k} => $${i + 1}`).join(',')}) r`, n.map((k) => (args[k] && typeof args[k] === 'object' ? JSON.stringify(args[k]) : args[k]))); await pg.query('commit'); return r.rows[0].r; };
-await anon('cp_pesquisa_enviar', { p_code: 'ANA001', p_nota: 5, p_jogo: 'Paul Rush', p_aprendendo: 'sim', p_instrumento: 'bateria', p_nps: 10, p_melhorar: 'mais fases', p_conteudo: null, p_curso: 'bateria' });
+await anon('cp_pesquisa_enviar', { p_code: 'ANA001', p_nota: 5, p_jogo: 'Rush', p_aprendendo: 'sim', p_instrumento: 'bateria', p_nps: 10, p_melhorar: 'mais fases', p_conteudo: null, p_curso: 'bateria' });
 await anon('cp_pesquisa_enviar', { p_code: 'BIA002', p_nota: 2, p_jogo: 'Uno Musical', p_aprendendo: 'mais-ou-menos', p_instrumento: 'teclado', p_nps: 4, p_melhorar: 'travou muito', p_conteudo: 'músicas do Queen', p_curso: null });
-await anon('cp_pesquisa_enviar', { p_code: 'CAI003', p_nota: 4, p_jogo: 'Paul Rush', p_aprendendo: 'sim', p_instrumento: 'violão', p_nps: 9, p_melhorar: null, p_conteudo: null, p_curso: null });
-const dep = await anon('cp_dep_enviar', { p_code: 'ANA001', p_tipo: 'texto', p_texto: 'Adoro o Play, aprendi muito com o Paul Rush!', p_resp: {}, p_path: null, p_bytes: null, p_menor: false, p_resp_nome: null, p_resp_contato: null });
+await anon('cp_pesquisa_enviar', { p_code: 'CAI003', p_nota: 4, p_jogo: 'Rush', p_aprendendo: 'sim', p_instrumento: 'violão', p_nps: 9, p_melhorar: null, p_conteudo: null, p_curso: null });
+const dep = await anon('cp_dep_enviar', { p_code: 'ANA001', p_tipo: 'texto', p_texto: 'Adoro o Play, aprendi muito com o Rush!', p_resp: {}, p_path: null, p_bytes: null, p_menor: false, p_resp_nome: null, p_resp_contato: null });
 await anon('cp_dep_autorizar', { p_code: 'ANA001', p_id: dep.id, p_autoriza: true });
 const depM = await anon('cp_dep_enviar', { p_code: 'BIA002', p_tipo: 'texto', p_texto: 'Sou menor, mas amo o jogo de ritmo.', p_resp: {}, p_path: null, p_bytes: null, p_menor: true, p_resp_nome: 'Marta', p_resp_contato: 'marta@exemplo.com' });
 await anon('cp_dep_autorizar', { p_code: 'BIA002', p_id: depM.id, p_autoriza: true });
@@ -41,7 +41,7 @@ check('abre a Inteligência Beaterista (rota + menu)', /Inteligência Beaterista
 check('resumo: satisfação média 3,67 / 5, 3 respostas', /3,67 \/ 5/.test(t) && /3 respostas/.test(t), t.slice(0, 200));
 check('resumo: NPS = 33 (2 promotores, 1 detrator, 3 respostas)', /NPS\s*33/.test(t), (t.match(/NPS[^a-z]*\d+/i) || [])[0]);
 check('resumo: aprendizado 67% sim · 33% mais ou menos', /67% sim/.test(t) && /33% mais ou menos/.test(t));
-check('resumo: jogos favoritos (Paul Rush 2) e instrumentos', /Paul Rush/.test(t) && /bateria/.test(t) && /teclado/.test(t));
+check('resumo: jogos favoritos (Rush 2) e instrumentos', /Rush/.test(t) && /bateria/.test(t) && /teclado/.test(t));
 check('resumo: "The Beatles" e "beatles" aparecem como UM artista (2 pedidos)', /The Beatles/.test(t) && !/\bbeatles\b.*\bbeatles\b/.test(t.replace(/The Beatles/g, 'X')));
 check('resumo: giros distribuídos (3 de pesquisa + 2 de depoimento = 5)', /giros distribuídos\s*5/i.test(t), (t.match(/giros distribuídos[^a-z]*\d+/i) || [])[0]);
 await page.screenshot({ path: `${process.env.SHOTS || '/tmp'}/in-1-resumo.png`, fullPage: true });

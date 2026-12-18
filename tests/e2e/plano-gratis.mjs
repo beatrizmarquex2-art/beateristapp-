@@ -1,4 +1,4 @@
-// Plano grátis dos jogos de mesa (sem código de aluno): só contra o robô, 2 partidas (Velha, Stop, Uno), cara a cara só de instrumentos, Eco do Paul só o xilofone, sem sala.
+// Plano grátis dos jogos de mesa (sem código de aluno): só contra o robô, 2 partidas (Velha, Stop, Uno), cara a cara só de instrumentos, Eco só o xilofone, sem sala.
 import { serve, launch, sleep, check, done } from './harness.mjs';
 const { srv, url } = await serve(); const { browser, ctx } = await launch(); const page = await ctx.newPage(); await page.setViewportSize({ width: 390, height: 844 });
 const errs = []; page.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
@@ -33,9 +33,9 @@ check('Uno: iniciar conta 1 das 2 grátis', (await page.evaluate(() => localStor
 // Cara a cara
 await ir('#/jogos/cara');
 check('cara a cara abre no tema instrumentos (artistas trancado)', /cara a cara/.test(await page.textContent('.jg-cara h2, h2')) && !/artista/.test((await page.textContent('.jg-cara')).slice(0, 80)) && (await page.locator('.jg-cara button.jg-trav').count()) === 1);
-// Eco do Paul
+// Eco
 await ir('#/jogos/genius');
-check('Eco do Paul: só o xilofone livre (3 instrumentos com cadeado)', (await page.locator('.gn-tab.jg-trav').count()) === 3 && (await page.locator('.gn-tab.on').textContent()) === 'xilofone');
+check('Eco: só o xilofone livre (3 instrumentos com cadeado)', (await page.locator('.gn-tab.jg-trav').count()) === 3 && (await page.locator('.gn-tab.on').textContent()) === 'xilofone');
 await page.locator('.gn-tab[data-i="piano"]').click(); await sleep(300); check('tocar no piano não troca (mostra aviso)', (await page.locator('.gn-tab.on').textContent()) === 'xilofone');
 // Palco e Estudos (plano grátis)
 await ir('#/violao'); await page.getByRole('radio', { name: /notas/ }).first().click().catch(() => {}); await page.locator('.kd-chip:has-text("notas")').first().click().catch(() => {}); await sleep(600);
@@ -63,6 +63,6 @@ await p2.addInitScript(() => { try { localStorage.setItem('beaterista-aluno-nome
 await p2.goto(`${url}/aluno.html#/jogos/velha`); await sleep(2200);
 check('com código: velha sem trava e sem aviso de plano grátis', (await p2.locator('.jg-seg button.jg-trav').count()) === 0 && !/plano grátis/.test(await p2.textContent('body')));
 await p2.evaluate(() => { location.hash = '#/jogos/genius'; }); await sleep(1500);
-check('com código: Eco do Paul com os 4 instrumentos livres', (await p2.locator('.gn-tab.jg-trav').count()) === 0);
+check('com código: Eco com os 4 instrumentos livres', (await p2.locator('.gn-tab.jg-trav').count()) === 0);
 check('sem erros de página', errs.length === 0, errs.join(' / '));
 await browser.close(); srv.close(); process.exit(done() ? 1 : 0);

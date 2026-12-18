@@ -178,7 +178,7 @@ function sendScores() {
     const me = P.profiles().find((p) => p.name.toLowerCase() === name.toLowerCase());
     if (me) RK.add('kids|estrelas', name, ESTRELAS.estrelasTotais(me.id)); // Kids + ritmo + aventura (tudo que vale roleta)
     const xp = store.get('setting-xp'); if (xp && xp.data.total) RK.add('xp', name, xp.data.total);
-    RKV.agendar(0); // quadros novos do ranking (mundos, fases, figurinhas, estudos, Eco do Paul)
+    RKV.agendar(0); // quadros novos do ranking (mundos, fases, figurinhas, estudos, Eco)
     RKV.buscarPremios(); // giro especial de sexta 18h pro 1º de cada quadro
   }, 3000);
 }
@@ -644,7 +644,7 @@ async function start() {
   if (window.__primeiraVez) { window.__primeiraVez = false; import('./boas-vindas.js').then((M) => M.mostrar({ nome: name, aoCodigo: abrirCodigo })).catch(() => { /* sem boas-vindas */ }); }
   sendScores();
   store.subscribe((i) => { if (!i.kind || i.kind === 'setting') sendScores(); });
-  window.addEventListener('bt-rank-sujo', () => RKV.agendar(1500)); // bateu recorde no Eco do Paul
+  window.addEventListener('bt-rank-sujo', () => RKV.agendar(1500)); // bateu recorde no Eco
 }
 
 (async () => {

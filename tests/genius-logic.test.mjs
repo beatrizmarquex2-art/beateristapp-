@@ -31,7 +31,7 @@ test('confere a sequência e há ouvir de novo limitado', () => {
 import { estrelasDaPartida as estG, proximaFaixa as proxG } from '../js/jogos/genius-logic.js';
 import { test as testG } from 'node:test';
 import assertG from 'node:assert/strict';
-testG('estrelas do Eco do Paul pelas notas decoradas', () => {
+testG('estrelas do Eco pelas notas decoradas', () => {
   const t = [[0, 0], [2, 0], [3, 1], [6, 1], [7, 2], [9, 2], [10, 3], [14, 3], [15, 6], [19, 6], [20, 9], [40, 9]];
   for (const [n, e] of t) assertG.equal(estG(n), e, `${n} notas`);
   assertG.deepEqual(proxG(3), { notas: 7, estrelas: 2 }); assertG.equal(proxG(20), null);

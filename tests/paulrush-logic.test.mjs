@@ -42,10 +42,10 @@ test('percurso: sempre passável, 8 estrelas, desafios certos, nunca 3 blocos ju
   }
 });
 
-test('estrelas: 8 + 12 = máximo 20 por partida', () => {
-  assert.equal(L.ESTRELAS_MAX_PARTIDA, 20);
-  assert.equal(L.estrelasDaPartida(8, 1).total, 20); assert.equal(L.estrelasDaPartida(99, 5).total, 20);
-  assert.equal(L.estrelasDaPartida(0, 0).total, 0); assert.equal(L.estrelasDaPartida(3, 0.5).total, 9); assert.equal(L.estrelasDaPartida(-4, -1).total, 0);
+test('estrelas: 8 + 4 = máximo 12 por partida', () => {
+  assert.equal(L.ESTRELAS_MAX_PARTIDA, 12);
+  assert.equal(L.estrelasDaPartida(8, 1).total, 12); assert.equal(L.estrelasDaPartida(99, 5).total, 12);
+  assert.equal(L.estrelasDaPartida(0, 0).total, 0); assert.equal(L.estrelasDaPartida(3, 0.5).total, 5); assert.equal(L.estrelasDaPartida(-4, -1).total, 0);
 });
 
 test('combo multiplica pontos até x5 e o poder dobra', () => {
@@ -88,8 +88,8 @@ test('escudo dura pouco (5 s) e os outros poderes seguem iguais', () => {
 });
 
 test('maratona: estrelas pela pontuação crescem devagar, nunca passam de 60 e nunca diminuem', () => {
-  let ant = 0; for (let p = 0; p <= 400000; p += 250) { const e = L.estrelasMaratona(p); assert.ok(e >= ant && e <= 60, `${p}: ${e}`); ant = e; }
-  assert.equal(L.estrelasMaratona(0), 0); assert.equal(L.estrelasMaratona(-5), 0); assert.equal(L.estrelasMaratona(1000), 4); assert.equal(L.estrelasMaratona(180000), 60); assert.equal(L.estrelasMaratona(1e9), 60); assert.equal(L.estrelasMaratona('abc'), 0);
+  let ant = 0; for (let p = 0; p <= 400000; p += 250) { const e = L.estrelasMaratona(p); assert.ok(e >= ant && e <= 15, `${p}: ${e}`); ant = e; }
+  assert.equal(L.estrelasMaratona(0), 0); assert.equal(L.estrelasMaratona(-5), 0); assert.equal(L.estrelasMaratona(1600), 2); assert.equal(L.estrelasMaratona(10000), 5); assert.equal(L.estrelasMaratona(90000), 15); assert.equal(L.estrelasMaratona(1e9), 15); assert.equal(L.estrelasMaratona('abc'), 0);
 });
 
 test('maratona: os 12 primeiros trechos são as fases 1 a 12 e depois sorteia as difíceis (fases 4 a 12)', () => {
@@ -137,5 +137,5 @@ test('maratona: trechos emendados sem buraco nem sobreposição, e cada um é pa
 
 test('giro épico só ao terminar os 12 níveis; fase passada dá +3 ★', () => {
   assert.equal(L.giroFinal([1, 2, 3]).ganha, false); const todas = Array.from({ length: 12 }, (_, i) => i + 1); const g = L.giroFinal(todas); assert.equal(g.ganha, true); assert.equal(g.id, 'epico:rushfim'); assert.equal(L.giroFinal(todas.slice(1)).ganha, false);
-  assert.equal(L.estrelasDaPartida(8, 1, true).total, 23); assert.equal(L.estrelasDaPartida(8, 1, false).total, 20); assert.equal(L.estrelasDaPartida(0, 0.3, true).bonus, 3);
+  assert.equal(L.estrelasDaPartida(8, 1, true).total, 14); assert.equal(L.estrelasDaPartida(8, 1, false).total, 12); assert.equal(L.estrelasDaPartida(0, 0.3, true).bonus, 2);
 });

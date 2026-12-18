@@ -18,7 +18,7 @@ test('Kids: peça, figura e pausa nunca repetem em sequência (todas as fases)',
     const out = Array.from({ length: 60 }, () => f(Math.random, d)); assert.equal(seguidas(out), false, `${nome} fase ${d}`);
   }
 });
-test('Eco do Paul e Fuga: nunca a mesma peça duas vezes seguidas', () => {
+test('Eco e Fuga: nunca a mesma peça duas vezes seguidas', () => {
   for (let i = 0; i < 300; i++) { let s = []; for (let k = 0; k < 30; k++) s = proximaNota(s, 4 + (i % 5)); assert.equal(seguidas(s, String), false); assert.equal(seguidas(sequenciaGenius(15, 4), String), false); }
 });
 test('Ouvido: nunca a mesma pergunta duas vezes seguidas', () => {

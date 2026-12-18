@@ -10,10 +10,11 @@ test('dificuldade sobe com a fase e o mundo, com teto', () => {
 test('estrelas: caça = 3 - dicas (mínimo 1); cruzadinha 3; jogos de toque pelas estrelas dos erros', () => {
   assert.deepEqual([3, 2, 1].map((e) => estrelasPorta('caca', { estrelas: e })), [3, 2, 1]); assert.equal(estrelasPorta('cruz', {}), 3);
 });
-test('progresso: 1ª fase aberta, as outras só depois de 1 ★; mundo 2 só com o 1 completo', () => {
+test('progresso: 1ª fase aberta, as outras só depois de 1 ★; mundo 2 só com 3 ★ em todas as fases do 1', () => {
   const est = {}; assert.equal(faseAberta(est, 'estudio', 1), true); assert.equal(faseAberta(est, 'estudio', 2), false);
   est[idFase('estudio', 1)] = 1; assert.equal(faseAberta(est, 'estudio', 2), true); assert.equal(estMundo(est, 'estudio'), 1);
   assert.equal(mundoLiberado(est, 'vulcao'), false); for (let n = 1; n <= FASES; n++) est[idFase('estudio', n)] = 1;
+  assert.equal(mundoLiberado(est, 'vulcao'), false); est[idFase('estudio', 5)] = 2; for (let n = 1; n <= FASES; n++) est[idFase('estudio', n)] = n === 5 ? 2 : 3; assert.equal(mundoLiberado(est, 'vulcao'), false); est[idFase('estudio', 5)] = 3;
   assert.equal(mundoLiberado(est, 'vulcao'), true); assert.equal(mundoLiberado(est, 'espaco'), false); assert.equal(estOf({ 'estudio:1': 9 }, 'estudio', 1), 3);
 });
 test('desenho da Bea: portas por fase 2·2·3·3·3·1·1·3·3·3·4·4; fases 6 e 7 são desafios de 1 porta; porta B só depois da fase 12', () => {

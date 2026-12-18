@@ -1,4 +1,4 @@
-// Paul Rush com o pacote "game fx": contagem REAL (Paul 650 ms · 3 · 2 · 1 · PLAY), controles travados até o PLAY, reações alternadas, combo só no marco do jogo,
+// Rush com o pacote "game fx": contagem REAL (Paul 650 ms · 3 · 2 · 1 · PLAY), controles travados até o PLAY, reações alternadas, combo só no marco do jogo,
 // vitória sem recorde inventado, derrota com incentivo, transição de fase, reduzir movimento e figuras limpas ao sair.
 import { serve, launch, sleep, check, done } from './harness.mjs';
 const { srv, url } = await serve(); const { browser, ctx } = await launch(); const page = await ctx.newPage(); await page.setViewportSize({ width: 390, height: 844 });

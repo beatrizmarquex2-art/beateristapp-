@@ -1,4 +1,4 @@
-// Paul Rush · MARATONA (modo infinito): as fases emendadas, mundo novo com música nova, estrelas só pela pontuação, recorde, tentar de novo. + escudo curto (5 s).
+// Rush · MARATONA (modo infinito): as fases emendadas, mundo novo com música nova, estrelas só pela pontuação, recorde, tentar de novo. + escudo curto (5 s).
 import { serve, launch, sleep, check, done } from './harness.mjs';
 const { srv, url } = await serve(); const { browser, ctx } = await launch(); const page = await ctx.newPage(); await page.setViewportSize({ width: 390, height: 844 });
 const errs = []; page.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
