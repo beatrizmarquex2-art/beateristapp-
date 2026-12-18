@@ -1,5 +1,5 @@
 -- DETALHE DO 1º LUGAR NO RANKING (pedido da Bea, dez/2026): "deixa no ranking do top 1 mostrando quais jogos ele conseguiu isso e os estudos também".
--- >>> NÃO APLICADA. Só rodar no Supabase "beaterista-app" com o OK explícito da Bea. Seguro rodar de novo. <<<
+-- >>> Aplicada no Supabase "beaterista-app" em 18/dez/2026 com o OK da Bea (migration ranking_detalhe_033). Seguro rodar de novo. <<<
 -- O aparelho do aluno manda, junto do número, o detalhe ({"figurix":2,"paulta":3} em mundos; {"teoria":12,"caminhos":4} em estudos).
 -- O servidor guarda só isso (chaves a-z/0-9/_ de até 24 letras, no máximo 14, valores inteiros de 0 a 100000) e devolve o detalhe SÓ do 1º lugar do quadro.
 -- Nunca devolve código nem nome completo (o mesmo nome público do ranking). Tabela continua fechada (RLS); só funções.
