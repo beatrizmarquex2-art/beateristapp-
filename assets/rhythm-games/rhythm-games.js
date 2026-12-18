@@ -889,7 +889,7 @@ let RZ_WL=null;
 async function rzWake(on){try{if(on){if(navigator.wakeLock&&!RZ_WL){RZ_WL=await navigator.wakeLock.request('screen');RZ_WL.addEventListener('release',()=>{RZ_WL=null})}}else if(RZ_WL){await RZ_WL.release();RZ_WL=null}}catch(e){RZ_WL=null}}
 window.addEventListener('resize',()=>{if(route()==='ritmo'&&(RZ.phase==='play'||RZ.phase==='pause'||RZ.phase==='pre')) setTimeout(rzBind,80)});
 window.addEventListener('orientationchange',()=>{if(route()==='ritmo'&&(RZ.phase==='play'||RZ.phase==='pause'||RZ.phase==='pre')) setTimeout(rzBind,300)});
-function rzStop(silent){try{var _k=window.__kitHD;if(_k&&_k.cancela) _k.cancela()}catch(e){}rzWake(false);document.body.classList.remove('rz-lock');clearInterval(RZ.iv);cancelAnimationFrame(RZ.raf);RZ.iv=0;RZ.raf=0;if(!silent&&RZ.phase!=='end') RZ.phase='menu';if(AE.ctx) AE.allOff()}
+function rzStop(silent){try{if(RZ._dg&&RZ._dg.box){RZ._dg.box.remove();RZ._dg=null}}catch(e){}try{var _k=window.__kitHD;if(_k&&_k.cancela) _k.cancela()}catch(e){}rzWake(false);document.body.classList.remove('rz-lock');clearInterval(RZ.iv);cancelAnimationFrame(RZ.raf);RZ.iv=0;RZ.raf=0;if(!silent&&RZ.phase!=='end') RZ.phase='menu';if(AE.ctx) AE.allOff()}
 function rzPause(){if(RZ.phase!=='play') return;RZ.pauseS=AE.ctx.currentTime-RZ.t0;RZ.phase='pause';clearInterval(RZ.iv);AE.allOff();rzHud();rzDraw()}
 /* continuar: conta 4 tempos no andamento da música (com as notas paradas na tela) e volta exatamente de onde parou */
 function rzResume(){if(RZ.phase!=='pause') return;AE.unlock();const c=AE.ctx;const spb=60/((RZ.song&&RZ.song.bpm)||100),n=4,lead=.25;const tEnd=c.currentTime+lead+n*spb;
@@ -1049,7 +1049,15 @@ function rzDrawPart(){const cv=RZ.pcv;if(!cv||!HD||!RZ.A||!document.contains(cv)
   g.fillStyle='#7a1226';g.font='700 '+(sp*1.05)+'px system-ui,sans-serif';g.textAlign='left';g.fillText(s<cl?'contagem…':'compasso '+(bar-A.lead+1)+(RZ.tr&&RZ.tr.nbars?' de '+RZ.tr.nbars:''),8*d,Hh-6*d);
   if(s>=cl-1e-4){const k=rzClamp((s-bar*bl)/bl,0,1),xp=x0+pad+k*wd;g.fillStyle='rgba(242,169,27,.92)';g.fillRect(xp-1.5*d,Y(11.5),3*d,Y(-1)-Y(11.5))}}
 
-function rzFrame(){if(RZ.phase!=='play'&&RZ.phase!=='pause') return;if(RZ.phase==='play'){try{rzVigia()}catch(e){}try{rzPaulTick(rzTime())}catch(e){}
+/* Diagnóstico escondido: abra o jogo com ?diag no endereço. Mostra no canto da tela a velocidade do relógio do áudio contra o real (1.00 = normal),
+   os quadros por segundo e o estado do áudio. Não faz nada pra quem não usa. */
+var RZ_DIAG=/[?&#]diag\b/.test(location.search+location.hash)||/[?&]diag\b/.test(location.href);
+function rzDiag(){if(!RZ_DIAG) return;var D=RZ._dg||(RZ._dg={n:0,t:performance.now(),a:0,box:null,worst:9,worstAt:0,minFps:999,log:[]});D.n++;var now=performance.now();
+  if(!D.box){D.box=document.createElement('div');D.box.style.cssText='position:fixed;left:6px;top:6px;z-index:99999;background:rgba(0,0,0,.78);color:#7CFC8A;font:600 13px/1.35 ui-monospace,monospace;padding:6px 8px;border-radius:8px;pointer-events:none;white-space:pre';document.body.appendChild(D.box);D.a=AE.ctx.currentTime;D.t=now}
+  if(now-D.t<1000) return;var c=AE.ctx,at=c.currentTime,ratio=(at-D.a)/((now-D.t)/1000),fps=D.n*1000/(now-D.t),song=rzTime();D.n=0;D.t=now;D.a=at;
+  if(ratio<D.worst){D.worst=ratio;D.worstAt=song}if(fps<D.minFps) D.minFps=fps;D.log.push(song.toFixed(0)+'s r'+ratio.toFixed(2)+' f'+fps.toFixed(0));if(D.log.length>60) D.log.shift();
+  D.box.textContent='DIAG  música '+song.toFixed(0)+'s\náudio/real '+ratio.toFixed(2)+'  (pior '+D.worst.toFixed(2)+' em '+D.worstAt.toFixed(0)+'s)\nquadros/s '+fps.toFixed(0)+'  (menor '+D.minFps.toFixed(0)+')\náudio: '+c.state+' '+c.sampleRate+'Hz\nlatência base '+(c.baseLatency!=null?(c.baseLatency*1000).toFixed(0):'?')+'ms saída '+(c.outputLatency!=null?(c.outputLatency*1000).toFixed(0):'?')+'ms'}
+function rzFrame(){if(RZ.phase!=='play'&&RZ.phase!=='pause') return;if(RZ.phase==='play'){try{rzVigia()}catch(e){}try{rzDiag()}catch(e){}try{rzPaulTick(rzTime())}catch(e){}
     {const s=rzTime(),W=RZ.game==='beat'?.13*(RZ_WIN[RZ.diff].k||1):RZ_WIN[RZ.diff].gd;let ch=false;
       for(const n of RZ.chart){if(n.res){if(n.holding){const e=n.t+n.sus;if(HD){const sg=HD.holdSeg(n.t,n.sus,RZ.hLast==null?s:RZ.hLast,s);RZ.stats.score+=HD.holdPoints(sg,rzMult());RZ.stats.holdT=(RZ.stats.holdT||0)+sg;RZ.stats.hold=Math.round(RZ.stats.holdT*60);if(s>=e) n.holding=false}else if(s<e){RZ.stats.score+=2*rzMult();RZ.stats.hold++}else{n.holding=false}}continue}if(n.cpu){if(n.t<=s){n.res='cpu';RZ.flash['c'+n.lane]=performance.now();try{rzRivalReact(n.lane)}catch(e){}}continue}if(RZ.auto&&n.t<=s){rzJudge(n,'perfect');RZ.flash[n.lane]=performance.now();ch=true}else if(n.t<s-W){rzJudge(n,'miss');ch=true}else if(n.t>s+1) break}
       RZ.hLast=s;if(RZ.tr&&RZ.tr.win&&s>=RZ.tr.win.hi){rzLoopBack();ch=true}
