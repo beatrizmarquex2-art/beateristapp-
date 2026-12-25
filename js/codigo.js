@@ -172,6 +172,8 @@ export async function converterEmPasseAnual(code, ref = '') {
 /** Aluno que a professora cadastrou à mão (passe de aluno) passa a constar como matriculado. */
 /** Libera as lendárias da Lojinha (combo) pro código: o app do aluno entrega sozinho (função `lendarias_liberar`, só a conta da Bea executa). */
 export const liberarLendarias = (code) => rpcBea('lendarias_liberar', { p_code: norm(code) });
+/** Códigos que já têm o combo das lendárias liberado (pra mostrar "já liberado"). */
+export async function lendariasLiberadas() { const r = await fetch(`${base}/resgates_print?tipo=eq.lendaria&status=eq.aprovado&obs=ilike.*combo*&select=code&limit=1000`, { headers: await head() }); if (!r.ok) throw new Error(String(r.status)); return (await r.json()).map((x) => x.code); }
 export const marcarMatriculado = (code, obs = '') => rpcBea('matricula_marcar', { p_code: norm(code), p_obs: obs || null });
 /** Aparelhos registrados de um código. */
 export const aparelhosDoCodigo = (code) => rpcBea('codigo_aparelhos', { p_code: norm(code) });

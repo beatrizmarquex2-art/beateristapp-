@@ -2054,3 +2054,31 @@ section.cod-novo { overflow: hidden; overflow-wrap: anywhere; }
 .cod-novo .cod-tiles { grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); }
 .cod-novo .cod-big { font-size: clamp(20px, 7.5vw, 30px); letter-spacing: .12em; padding: 10px 8px; }
 .cod-novo .cod-esc .cod-imp-in { font-size: clamp(18px, 6.4vw, 24px); letter-spacing: .12em; }
+
+/* ---- liberar lendárias por nome (aba Códigos): 3 visuais em teste via data-v ---- */
+.lb{--lb-ouro:#e9c46a;--lb-noite:#0b1236}
+.lb-busca{position:relative;margin:10px 0 6px}
+.lb-busca input{width:100%;min-height:50px;padding:0 16px 0 46px;border-radius:14px;border:1px solid rgba(233,196,106,.55);background:rgba(11,18,54,.06);font:600 16px/1 inherit;color:inherit}
+.lb-busca input:focus{outline:none;border-color:var(--lb-ouro);box-shadow:0 0 0 3px rgba(233,196,106,.28)}
+.lb-lupa{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:#b8862b;display:grid}
+.lb-msg{margin:6px 2px;min-height:1.3em}
+.lb-lista{display:grid;gap:8px;margin:6px 0 12px}
+.lb-it{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 14px 8px 10px;text-align:left;font:inherit;color:inherit;cursor:pointer;border:1px solid rgba(11,18,54,.14);border-radius:16px;background:#fff;transition:transform .12s,border-color .15s,background .15s,box-shadow .15s}
+.lb-it:active{transform:scale(.985)}
+.lb-av{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;font:700 18px/1 'Bodoni Moda',Georgia,serif;color:#fff4d6;background:linear-gradient(145deg,#1a2a7a,#0b1236);box-shadow:0 0 0 2px #fff,0 0 0 3.5px rgba(233,196,106,.7)}
+.lb-tx{flex:1;min-width:0;display:grid;gap:2px}.lb-tx b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lb-tx small{font-size:12px;opacity:.6;letter-spacing:.06em}
+.lb-sel{flex:none;display:grid;place-items:center;min-width:30px;height:30px;border-radius:50%;border:1.5px solid rgba(11,18,54,.25);font-size:11px;font-weight:700;letter-spacing:.04em;color:transparent}
+.lb-it.on{border-color:var(--lb-ouro);background:linear-gradient(180deg,#fffaf0,#fdf0cc);box-shadow:0 6px 18px rgba(184,134,43,.22)}
+.lb-it.on .lb-sel{background:linear-gradient(180deg,#fbe7ae,#e9c46a 55%,#c9972f);border-color:transparent;color:#2a1a02}
+.lb-it.ja{opacity:.7;background:rgba(11,18,54,.05)}.lb-it.ja .lb-sel{border-radius:999px;padding:0 10px;color:#6a5522;border-color:rgba(184,134,43,.5)}
+.lb-go{min-height:50px;width:100%}.lb-go:disabled{opacity:.45}
+/* b: grade de chips */
+.lb[data-v=b] .lb-lista{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.lb[data-v=b] .lb-it{min-height:48px;padding:6px 12px;border-radius:999px;gap:8px}
+.lb[data-v=b] .lb-av{width:30px;height:30px;font-size:14px}.lb[data-v=b] .lb-tx small{display:none}.lb[data-v=b] .lb-sel{min-width:22px;height:22px}.lb[data-v=b] .lb-it.ja .lb-sel{font-size:0;padding:0;min-width:22px;background:rgba(184,134,43,.25)}
+/* c: cartões escuros dourados */
+.lb[data-v=c] .lb-it{background:linear-gradient(180deg,#141d5a,#0b1236);color:#f6ecd6;border:1px solid rgba(233,196,106,.38);box-shadow:0 10px 24px rgba(5,8,26,.35)}
+.lb[data-v=c] .lb-av{background:linear-gradient(145deg,#fbe7ae,#c9972f);color:#2a1a02;box-shadow:0 0 0 2px #0b1236,0 0 0 3.5px rgba(233,196,106,.8)}
+.lb[data-v=c] .lb-tx small{opacity:.7;color:#e9c46a}.lb[data-v=c] .lb-sel{border-color:rgba(233,196,106,.5)}
+.lb[data-v=c] .lb-it.on{background:linear-gradient(180deg,#1d2a7e,#101a52);border-color:var(--lb-ouro);box-shadow:0 0 0 1px rgba(233,196,106,.5),0 12px 30px rgba(233,196,106,.2)}
+.lb[data-v=c] .lb-it.ja{background:#0b1236;opacity:.6}.lb[data-v=c] .lb-it.ja .lb-sel{color:#e9c46a}

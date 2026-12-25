@@ -1,0 +1,35 @@
+// Álbum lendário: abre pela aba Lendárias, a carta do baú é colada no espaço dela, o contador sobe e o estado fica salvo.
+import { serve, launch, sleep, check, done } from './harness.mjs';
+const { srv, url } = await serve(); const { browser, ctx } = await launch(); const page = await ctx.newPage(); await page.setViewportSize({ width: 390, height: 844 });
+const errs = []; page.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
+await ctx.route('**/rest/v1/rpc/aluno_acesso', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"tipo":"aluno"}' }));
+await ctx.route('**/rest/v1/rpc/aluno_codigo_ok', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: 'true' }));
+await page.addInitScript(() => { try { localStorage.setItem('beaterista-aluno-nome', 'Teste'); localStorage.setItem('beaterista-aluno-codigo', 'TESTE1'); localStorage.setItem('bt-mute', '1'); localStorage.setItem('beaterista-tutorial-visto', '1'); } catch { /* sem storage */ } });
+await page.goto(`${url}/aluno.html#/album`); await page.waitForSelector('.fig-lista', { timeout: 20000 }); await sleep(800);
+// dá 2 lendárias ao álbum (como a Bea liberando o combo faria) e reabre a aba
+await page.evaluate(async () => { const S = await import('/js/store.js'); const D = await import('/js/figurinhas/dono.js'); const L = await import('/js/figurinhas/album-logic.js'); const base = (await S.get('figurinhas', D.albumId())) || L.emptyState(); await S.upsert('figurinhas', D.albumId(), { ...base, lend: ['L01', 'L04'] }); });
+await page.goto(`${url}/aluno.html#/album/Lendárias`); await page.reload(); await sleep(1800);
+await page.waitForSelector('.ft', { timeout: 8000 }); await sleep(900);
+check('entrar na aba abre a festa sozinha (sem botão), carta fechada', (await page.locator('.ft-carta').count()) === 1 && (await page.locator('.al-tela').count()) === 0);
+await page.screenshot({ path: '/tmp/claude-0/s/253708485141/scratchpad/fest-1.png' });
+await page.locator('.ft-carta').click({ force: true }); await sleep(1700);
+check('tocar revela a 1ª (nome aparece)', (await page.locator('.ft-carta.revelada').count()) === 1 && /lendária 1 de 2/i.test(await page.locator('.ft-nome small').innerText()));
+await page.locator('.ft-carta').click({ force: true }); await sleep(900);
+await page.locator('.ft-carta').click({ force: true }); await sleep(1500);
+await page.locator('.ft-carta').click({ force: true }); await sleep(1200);
+check('depois das 2, aparece o fim com "colar no álbum"', (await page.locator('.ft-colar').count()) === 1);
+await page.locator('.ft-colar').click({ force: true }); await page.waitForSelector('.al-tela', { timeout: 8000 });
+await sleep(1500); await page.screenshot({ path: '/tmp/claude-0/s/253708485141/scratchpad/auto-1.png' });
+await sleep(4500);
+check('o álbum cola as 2 sozinho, sem tocar em nada', (await page.locator('.lg-cont b').innerText()) === '2' && (await page.locator('.al-vazia').count()) === 1, await page.locator('.lg-cont b').innerText());
+await page.locator('.al-slot.on').first().click(); await sleep(900);
+check('tocar numa colada abre o visor das cartas', (await page.locator('.lg-trilho').count()) === 1);
+await page.screenshot({ path: '/tmp/claude-0/s/253708485141/scratchpad/ale-2.png' });
+await page.locator('.lg-voltar').last().click(); await sleep(300); await page.locator('.al-tela .lg-voltar').first().click(); await sleep(600);
+check('fechou o álbum e a aba não reabre sozinha', (await page.locator('.al-tela').count()) === 0 && (await page.locator('.ld-abrir').count()) === 1);
+check('a aba não mostra as exclusivas do evento', (await page.locator('.ld-show').count()) === 0);
+await page.reload(); await page.waitForSelector('.al-tela', { timeout: 10000 }); await sleep(700);
+check('a festa não repete: abriu direto no álbum', (await page.locator('.ft').count()) === 0);
+check('depois de recarregar, as 2 continuam coladas', (await page.locator('.lg-cont b').innerText()) === '2');
+check('sem erros de página', errs.length === 0, errs.join(' | '));
+await browser.close(); srv.close(); done();
