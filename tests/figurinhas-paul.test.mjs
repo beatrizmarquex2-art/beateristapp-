@@ -12,8 +12,8 @@ const mais = JSON.parse(fs.readFileSync(new URL('assets/figurinhas/catalogo-mais
 const todas = [...base, ...paul, ...bea, ...mais];
 
 test('figurinhas do Paul: exclusivas, seção Beaterista, foto e hash batendo, códigos sem colisão', () => {
-  assert.equal(base.length, 125); assert.equal(paul.length, 25); assert.equal(bea.length, 8); assert.equal(mais.length, 30); assert.equal(todas.length, L.TOTAL_FIGURINHAS);
-  assert.equal(new Set(todas.map((c) => c.codigo)).size, 188);
+  assert.equal(base.length, 125); assert.equal(paul.length, 25); assert.equal(bea.length, 8); assert.equal(mais.length, 36); assert.equal(todas.length, L.TOTAL_FIGURINHAS);
+  assert.equal(new Set(todas.map((c) => c.codigo)).size, 194);
   for (const c of [...paul, ...bea]) {
     assert.equal(c.raridade, 'Exclusiva'); assert.equal(c.secao, 'Beaterista'); assert.equal(c.artista_banda, c.codigo.startsWith('P') ? 'Robôterista Paul' : 'Beaterista');
     const buf = fs.readFileSync(new URL(c.foto, root)); assert.equal(crypto.createHash('sha256').update(buf).digest('hex'), c.sha256, `${c.codigo}: hash da foto`);
