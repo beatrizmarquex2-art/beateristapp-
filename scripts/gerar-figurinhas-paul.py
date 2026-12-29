@@ -1,5 +1,5 @@
 """Gera as figurinhas do Paul (fotos P01..P13 em assets/figurinhas/fotos, miniaturas em mini e catalogo-paul.json).
-Uso: python3 scripts/gerar-figurinhas-paul.py PASTA_COM_AS_6_ARTES_PNG_TRANSPARENTES   (os PNGs na ordem: amp, andando, breakdance, baqueta, agachado, skate)
+Uso: python3 scripts/gerar-figurinhas-paul.py PASTA_COM_AS_6_ARTES_PNG_TRANSPARENTES   (os PNGs na ordem de NOMES)
 O fundo (papel creme, retícula, bloco de cor, raios e rabiscos) é desenhado aqui; o Paul entra por cima com contorno creme e sombra."""
 import sys, os, json, glob, hashlib, math, random
 from PIL import Image, ImageDraw, ImageFilter, ImageChops
@@ -7,10 +7,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = sys.argv[1]
 W, H = 1152, 1536
 NAVY, VINHO, CREME, MOSTARDA = (20, 40, 75), (154, 18, 38), (251, 243, 224), (246, 213, 106)
-NOMES = ['amp', 'andando', 'breakdance', 'baqueta', 'agachado', 'skate', 'maestro', 'dj', 'gravando', 'professor', 'selfie', 'oculos', 'metronomo']
-FRASES = ['encostado no amp', 'indo pro ensaio', 'passo de breakdance', 'a baqueta no dedo', 'no groove', 'virando o skate', 'regendo a banda', 'no toca-discos', 'gravando a voz', 'dando aula', 'selfie com o case', 'de óculos escuros', 'no tempo do metrônomo']
-TEMAS = [(NAVY, VINHO), (VINHO, NAVY), (NAVY, MOSTARDA), (VINHO, CREME), (NAVY, VINHO), (VINHO, MOSTARDA), (MOSTARDA, VINHO), (NAVY, MOSTARDA), (VINHO, MOSTARDA), (NAVY, CREME), (MOSTARDA, NAVY), (VINHO, NAVY), (NAVY, VINHO)]
-MODELOS = [('E01', 'M7'), ('E02', 'M8'), ('E03', 'M7'), ('E04', 'M8'), ('E01', 'M7'), ('E02', 'M8'), ('E03', 'M7'), ('E04', 'M8'), ('E01', 'M7'), ('E02', 'M8'), ('E03', 'M7'), ('E04', 'M8'), ('E01', 'M7')]
+NOMES = ['amp', 'andando', 'breakdance', 'baqueta', 'agachado', 'skate', 'maestro', 'dj', 'gravando', 'professor', 'selfie', 'oculos', 'metronomo', 'bateria', 'guitarra', 'teclado', 'cajon', 'pandeiro', 'microfone', 'estudando', 'meditando', 'produtor', 'agua', 'colorindo', 'bau']
+FRASES = ['encostado no amp', 'indo pro ensaio', 'passo de breakdance', 'a baqueta no dedo', 'no groove', 'virando o skate', 'regendo a banda', 'no toca-discos', 'gravando a voz', 'dando aula', 'selfie com o case', 'de óculos escuros', 'no tempo do metrônomo', 'pausa também é estudo', 'devagar primeiro, rápido depois', '10 minutos todo dia', 'sinta o pulso no corpo', 'ouça antes de tocar', 'cante o ritmo antes', 'um trecho de cada vez', 'respire antes de começar', 'grave e se escute', 'água e descanso no ensaio', 'criar também é treinar', 'cada treino vale ouro']
+TEMAS = [(NAVY, VINHO), (VINHO, NAVY), (NAVY, MOSTARDA), (VINHO, CREME), (NAVY, VINHO), (VINHO, MOSTARDA), (MOSTARDA, VINHO), (NAVY, MOSTARDA), (VINHO, MOSTARDA), (NAVY, CREME), (MOSTARDA, NAVY), (VINHO, NAVY), (NAVY, VINHO), (VINHO, MOSTARDA), (NAVY, VINHO), (MOSTARDA, VINHO), (NAVY, MOSTARDA), (VINHO, NAVY), (NAVY, CREME), (VINHO, MOSTARDA), (MOSTARDA, NAVY), (NAVY, VINHO), (VINHO, CREME), (NAVY, MOSTARDA), (VINHO, NAVY)]
+MODELOS = [('E01', 'M7'), ('E02', 'M8'), ('E03', 'M7'), ('E04', 'M8'), ('E01', 'M7'), ('E02', 'M8'), ('E03', 'M7'), ('E04', 'M8'), ('E01', 'M7'), ('E02', 'M8'), ('E03', 'M7'), ('E04', 'M8'), ('E01', 'M7'), ('E02', 'M8'), ('E03', 'M7'), ('E04', 'M8'), ('E01', 'M7'), ('E02', 'M8'), ('E03', 'M7'), ('E04', 'M8'), ('E01', 'M7'), ('E02', 'M8'), ('E03', 'M7'), ('E04', 'M8'), ('E01', 'M7')]
 # 2º argumento (opcional): a partir de qual figurinha gerar (0 = P01). Com 6, gera só P07 em diante e junta no catálogo sem refazer as antigas.
 INI = int(sys.argv[2]) if len(sys.argv) > 2 else 0
 
