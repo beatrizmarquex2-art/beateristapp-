@@ -8,11 +8,12 @@ const root = new URL('../', import.meta.url);
 const base = JSON.parse(fs.readFileSync(new URL('assets/figurinhas/catalogo.json', root), 'utf8'));
 const paul = JSON.parse(fs.readFileSync(new URL('assets/figurinhas/catalogo-paul.json', root), 'utf8'));
 const bea = JSON.parse(fs.readFileSync(new URL('assets/figurinhas/catalogo-bea.json', root), 'utf8'));
-const todas = [...base, ...paul, ...bea];
+const mais = JSON.parse(fs.readFileSync(new URL('assets/figurinhas/catalogo-mais.json', root), 'utf8'));
+const todas = [...base, ...paul, ...bea, ...mais];
 
 test('figurinhas do Paul: exclusivas, seção Beaterista, foto e hash batendo, códigos sem colisão', () => {
-  assert.equal(base.length, 125); assert.equal(paul.length, 25); assert.equal(bea.length, 8); assert.equal(todas.length, L.TOTAL_FIGURINHAS);
-  assert.equal(new Set(todas.map((c) => c.codigo)).size, 158);
+  assert.equal(base.length, 125); assert.equal(paul.length, 25); assert.equal(bea.length, 8); assert.equal(mais.length, 30); assert.equal(todas.length, L.TOTAL_FIGURINHAS);
+  assert.equal(new Set(todas.map((c) => c.codigo)).size, 188);
   for (const c of [...paul, ...bea]) {
     assert.equal(c.raridade, 'Exclusiva'); assert.equal(c.secao, 'Beaterista'); assert.equal(c.artista_banda, c.codigo.startsWith('P') ? 'Robôterista Paul' : 'Beaterista');
     const buf = fs.readFileSync(new URL(c.foto, root)); assert.equal(crypto.createHash('sha256').update(buf).digest('hex'), c.sha256, `${c.codigo}: hash da foto`);
@@ -26,4 +27,11 @@ test('a roleta (e o prêmio de jogo) sorteia as do Paul junto com as da Bea, e o
   assert.ok(vistas.size >= 4, `deveria sortear várias do Paul, saíram ${vistas.size}`);
   for (let i = 0; i < 200; i++) { const a = L.drawPack(todas, `roleta:x:${i}`, 5, 'seed'), b = L.drawPack(todas, `roleta:x:${i}`, 5, 'seed'); assert.deepEqual(a, b); }
   const s = L.stats({ pasted: {} }, todas, 'Beaterista'); assert.equal(s.total, 43);
+});
+test('artistas e bandas novos: comuns, foto original intacta e miniatura', () => {
+  for (const c of mais) {
+    assert.equal(c.raridade, 'Comum'); assert.ok(['Artistas', 'Bandas'].includes(c.secao), c.codigo);
+    assert.equal(crypto.createHash('sha256').update(fs.readFileSync(new URL(c.foto, root))).digest('hex'), c.sha256, c.codigo);
+    assert.ok(fs.existsSync(new URL(`assets/figurinhas/mini/${c.codigo}.webp`, root)), c.codigo);
+  }
 });
