@@ -44,3 +44,9 @@ test('Beatlemania: a banda primeiro, depois um capítulo de uma página só de c
   for (const p of caps) { assert.equal(p.cards.length, 4); for (const c of p.cards) assert.ok(c.artista_banda.startsWith(p.capitulo), c.codigo); }
   assert.deepEqual(paginas.slice(-4), caps);
 });
+test('Artistas abre com a página "Lendas da guitarra"', async () => {
+  const { pagesOf } = await import('../js/figurinhas/livro.js');
+  const [p] = pagesOf(todas, 'Artistas').pages.filter((x) => x.tipo === 'pagina');
+  assert.equal(p.capitulo, 'Lendas da guitarra');
+  assert.deepEqual(p.cards.map((c) => c.artista_banda), ['Eddie Van Halen', 'Eric Clapton', 'Jimi Hendrix', 'Jimmy Page']);
+});
