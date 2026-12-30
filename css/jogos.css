@@ -2812,3 +2812,16 @@ body:has(.jg-pausa) .fl-btn,body:has(.jg-pausa) .fl-painel,body:has(.jg-pausa) .
 .vv-pro .vv-go{white-space:normal}
 .rk-det{margin:6px 12px 0;padding:8px 12px;text-align:center;font-weight:700;font-size:14px;line-height:1.35;background:#fffaf0;border:2px solid #16233d;border-radius:12px;box-shadow:3px 3px 0 #16233d;color:#16233d}
 .rk-det[hidden]{display:none}
+
+/* ranking: perfil ao tocar num nome (moldura e pódio) */
+.rk-lugar[role=button], .rk-lista li[role=button] { cursor: pointer; } .rk-lugar[role=button]:active, .rk-lista li[role=button]:active { transform: scale(.97); }
+.rk-perfil { display: grid; justify-items: center; gap: 10px; text-align: center; }
+.rk-av { position: relative; width: 168px; height: 168px; display: grid; place-items: center; }
+.rk-av span { width: 104px; height: 104px; border-radius: 50% !important; display: grid; place-items: center; font: 400 48px/1 'Anton', sans-serif; background: #c4182c; color: #fbf6ea; border: 4px solid #17121c; box-shadow: 0 0 0 3px #e9b824; }
+.rk-av.com span { box-shadow: none; } .rk-av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.rk-mnome { margin: 0; font-weight: 800; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; }
+.rk-degs { display: grid; grid-template-columns: 1fr 1.1fr 1fr; align-items: end; gap: 8px; width: 100%; max-width: 320px; }
+.rk-deg { display: grid; justify-items: center; align-content: center; border: 2px solid #17121c; border-radius: 14px 14px 4px 4px !important; color: #17121c; box-shadow: 3px 3px 0 #17121c; }
+.rk-deg b { font: 400 40px/1 'Anton', sans-serif; } .rk-deg i { font: 800 11px/1.4 'Hanken Grotesk', sans-serif; font-style: normal; letter-spacing: .14em; text-transform: uppercase; }
+.rk-deg.d1 { height: 118px; background: linear-gradient(180deg, #ffe58a, #f7b733); } .rk-deg.d2 { height: 98px; background: linear-gradient(180deg, #eef1f6, #b9c2d3); } .rk-deg.d3 { height: 82px; background: linear-gradient(180deg, #f0b27a, #c07c3f); }
+.rk-desde { margin: 0; font-size: 12px; }

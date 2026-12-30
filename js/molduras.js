@@ -5,7 +5,9 @@ export const MOLDURAS = [
   { id: 'lab', nome: 'Estúdio do Paul', img: 'assets/aluno/molduras/lab.webp', como: 'abra a porta bônus (a SAÍDA) do mapa Estúdio do Paul, na Fuga do Estúdio' },
 ];
 const KEY = 'beaterista-moldura';
-const avisa = () => { try { window.dispatchEvent(new CustomEvent('moldura-mudou')); } catch { /* sem janela */ } };
+let enviada = null; // a turma vê no ranking: manda pro servidor só quando muda
+const contar = () => { const a = ativa(); if (a === enviada) return; enviada = a; import('./ranking.js').then((RK) => RK.salvarMoldura(a)).then((ok) => { if (!ok) enviada = null; }).catch(() => { enviada = null; }); };
+const avisa = () => { contar(); try { window.dispatchEvent(new CustomEvent('moldura-mudou')); } catch { /* sem janela */ } };
 export const tem = (id) => !!((getGame('fuga').molduras || {})[id]);
 export const dar = (id) => { if (tem(id)) return false; setGame('fuga', { molduras: { ...(getGame('fuga').molduras || {}), [id]: true } }); avisa(); return true; };
 const lerEscolha = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
@@ -16,5 +18,5 @@ export const srcDe = (id) => (MOLDURAS.find((m) => m.id === id) || {}).img || ''
 /** Faz o elemento <img> de moldura acompanhar a escolha (liga e desliga sozinho). Devolve a função que para de ouvir. */
 export function ligarImg(img) {
   const p = () => { const a = ativa(); img.hidden = !a; if (a) img.src = srcDe(a); };
-  p(); window.addEventListener('moldura-mudou', p); return () => window.removeEventListener('moldura-mudou', p);
+  p(); contar(); window.addEventListener('moldura-mudou', p); return () => window.removeEventListener('moldura-mudou', p);
 }
