@@ -10,6 +10,12 @@ Resumo do que existe, onde fica e como publicar. A Bea trabalha **uma ferramenta
 - **Não publicar sem ela mandar**: jogo novo fica na branch até ela dizer que pode subir.
 - **Opções dentro dos jogos (escolher jogadores, pares, nível, tema…) sempre em chips pequenininhos**, no jeito dos exemplos que ela mostrou ("anotações · dicionário · ★ · criar" e "favoritos · treinar · jogos"): retângulo curto, texto pequeno, sombra deslocada. Botão grande só pro "jogar". Classes: `.jg-seg button` (jogos) e `.kd-chip` (memória/kids).
 
+## Ranking: mérito no servidor, arrancada da semana, próximo degrau e molduras da Bea (30/dez/2026, PUBLICADO nos dois apps, app sw v1909)
+- **Banco (`supabase/034_ranking_merito_arrancada.sql`, APLICADO no `beaterista-app` em 30/dez com o OK da Bea)**: o servidor ainda contava abrir/ler em "Quem mais estudou"; agora só conta mérito. Números antigos guardados em `ranking_codigo_backup_034`. Vale já nos dois apps publicados.
+- **Arrancada da semana**: a Bea decidiu NÃO levar pro app (30/dez). O cálculo ficou no banco (`rk|arrancada|geral`, foto às sextas), sem tela e sem prêmio.
+- **App**: próximo degrau (`degrau` em `js/ranking-dados.js`), molduras 1/2/3 com a inicial e medalhas novas da Bea (`assets/ranking/`). Publicado a pedido da Bea no app e na área dos alunos (só o diff).
+- Testes que já falhavam antes: unitário "check-in da semana".
+
 ## Ranking por mérito, nomes Eco/Rush e mundos só com 3 ★ (18/dez/2026, só na branch, sw v1894; pedido da Bea)
 - **Nomes**: "Eco do Paul" virou **Eco** e "Paul Rush" virou **Rush** em todo texto visível (ids, chaves e arquivos como `@eco_do_paul.webp` continuam iguais).
 - **Estudos por mérito** (os alunos "sacam" o sistema se abrir contar): o quadro "Quem mais estudou" agora conta só **quiz aprovado** (2 de 3 ★; as de 1 pergunta, a certa): aulas com quiz da teoria (`beaterista-teoria-feitas` = 3 acertos) + provas do dicionário, acordes, ritmos, dicas e curiosidades (`bt-estudos-provas`, gravado por `registraProva` em `js/views/estudos-prova.js`, número `★*10+máx` pra juntar aparelhos pelo maior). Abrir/ler (`beaterista-estudos-vistos`) e caminhos de jogo **não contam mais**; quem tinha número alto vê cair (o "este mês" recomeça sozinho). Contas: `provaPassou`, `aulasAprovadas`, `estudosMerito`, `totalMerito` em `js/ranking-dados.js`.
