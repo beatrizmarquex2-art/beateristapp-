@@ -50,7 +50,7 @@ export function gravar(o) {
       c.globalAlpha = 1;
     });
     // link
-    c.fillStyle = '#fff7e6'; c.font = '700 30px "Hanken Grotesk",system-ui,sans-serif'; c.fillText('monte a sua banda de graça em', W / 2, 1124);
+    c.fillStyle = '#fff7e6'; c.font = '700 30px "Hanken Grotesk",system-ui,sans-serif'; c.fillText('Teste grátis você também!', W / 2, 1124);
     c.fillStyle = '#c81e2d'; rr(c, 90, 1146, 540, 76, 38); c.fill();
     c.fillStyle = '#fff'; c.font = '400 44px "Anton","Arial Black",Impact,sans-serif'; c.fillText(LINK, W / 2, 1201); c.font = '700 26px "Hanken Grotesk",system-ui,sans-serif'; c.fillText('Beaterista Play · @beaterista.play', W / 2, 1244); c.font = '700 26px "Hanken Grotesk",system-ui,sans-serif'; c.fillText('Beaterista Play · @beaterista.play', W / 2, 1244);
     // barrinha do tempo

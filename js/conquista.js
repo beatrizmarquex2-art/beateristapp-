@@ -97,7 +97,7 @@ export async function cartao(dados = {}) {
     c.fillStyle = e.caixaTinta; c.font = `700 36px ${HANKEN}`; bs.forEach((b, i) => { let t = `✓ ${b}`; while (c.measureText(t).width > W - 240 && t.length > 8) t = `${t.slice(0, -2)}…`; c.fillText(t, W / 2, by + 118 + i * 58); });
   }
   // link
-  c.fillStyle = e.tinta; c.font = `700 40px ${HANKEN}`; c.fillText('jogue você também, de graça:', W / 2, H - 236);
+  c.fillStyle = e.tinta; c.font = `700 40px ${HANKEN}`; c.fillText('Teste grátis você também!', W / 2, H - 236);
   c.fillStyle = e.botao; rr(c, 130, H - 206, W - 260, 112, 56); c.fill(); c.fillStyle = e.botaoTinta; c.font = `400 66px ${ANTON}`; c.fillText(LINK, W / 2, H - 126);
   c.fillStyle = e.tinta; c.globalAlpha = 0.8; c.font = `700 30px ${HANKEN}`; c.fillText(`Beaterista Play · ${ARROBA}`, W / 2, H - 52); c.globalAlpha = 1;
   return cv;
