@@ -5,13 +5,14 @@ const cat = JSON.parse(fs.readFileSync(new URL('../assets/figurinhas/catalogo.js
 const T = buildPhotoThemes(cat); const by = Object.fromEntries(T.map((t) => [t.id, t]));
 assert.deepEqual(T.map((t) => t.id), ['beatles', 'bandas', 'solo'], 'três categorias, nessa ordem');
 for (const t of T) {
-  assert.ok(t.items.length >= 12, `${t.id}: ${t.items.length} itens (precisa de 12 pra 12 pares)`);
+  const min = t.id === 'beatles' ? 8 : 12; // Beatles: as 8 fotos escolhidas pela Bea
+  assert.ok(t.items.length >= min, `${t.id}: ${t.items.length} itens (precisa de ${min})`);
   assert.equal(new Set(t.items.map((x) => x.id)).size, t.items.length, `${t.id}: ids repetidos`);
   assert.equal(new Set(t.items.map((x) => x.img)).size, t.items.length, `${t.id}: fotos repetidas`);
   assert.ok(t.items.every((x) => /^assets\/figurinhas\/mini\/F\d+\.webp$/.test(x.img) && fs.existsSync(new URL('../' + x.img, import.meta.url))), `${t.id}: foto ausente`);
   assert.equal(t.cover.length, 3); assert.equal(t.open, t.id === 'beatles', 'só The Beatles fica aberto');
 }
-assert.equal(by.beatles.items.length, cat.filter((c) => c.colecao === 'Beatles').length, 'Beatles = toda a coleção Beatles');
+assert.deepEqual(by.beatles.items.map((x) => x.id).sort(), ['F060', 'F061', 'F063', 'F064', 'F065', 'F067', 'F070', 'F071'], 'Beatles = as 8 fotos escolhidas pela Bea');
 const nomes = (t) => t.items.map((x) => x.name);
 assert.ok(!nomes(by.bandas).includes('The Beatles') && !nomes(by.solo).includes('Beaterista'), 'Beatles e Beaterista ficam fora de Bandas e Solo');
 console.log(`ok · Beatles ${by.beatles.items.length} · Bandas ${by.bandas.items.length} · Solo ${by.solo.items.length}`);
