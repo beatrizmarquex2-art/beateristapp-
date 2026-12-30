@@ -105,6 +105,7 @@ const EXTRA = [
   'assets/ranking/selo-3.webp',
   'assets/ranking/aviso-podio.webp',
   'js/aviso-podio.js',
+  'js/podio-card.js',
   'assets/ranking/medalha-ouro.webp',
   'assets/ranking/medalha-prata.webp',
   'assets/ranking/medalha-bronze.webp',
