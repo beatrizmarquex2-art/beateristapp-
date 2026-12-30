@@ -4,6 +4,7 @@
 
 /** Cada quadro. `mensal`: tem versão "este mês" (quem mais juntou NESTE mês). `unidade`: como aparece ao lado do número. */
 export const CATEGORIAS = [
+  { id: 'arrancada', titulo: 'Arrancada da semana', sub: 'quem mais evoluiu: fases novas e quizzes aprovados', emoji: '', unidade: ['passo', 'passos'], mensal: false, periodo: 'desde sexta' }, // calculado só no servidor (supabase/034)
   { id: 'mundos', titulo: 'Mundos terminados', sub: 'quem já fechou mundos inteiros', emoji: '🌎', unidade: ['mundo', 'mundos'], mensal: false },
   { id: 'longe', titulo: 'Chegou mais longe', sub: 'fases vencidas nos jogos de mapa', emoji: '🚀', unidade: ['fase', 'fases'], mensal: false },
   { id: 'estrelas', titulo: 'Mais estrelas', sub: 'estrelas ganhas nos jogos e nas fases', emoji: '', unidade: ['estrela', 'estrelas'], mensal: true },
@@ -13,7 +14,7 @@ export const CATEGORIAS = [
   { id: 'paulrush', titulo: 'Rush', sub: 'maior pontuação numa corrida', emoji: '🏃', unidade: ['ponto', 'pontos'], mensal: false },
   { id: 'dias', titulo: 'Dias em sequência', sub: 'quem entrou mais dias seguidos', emoji: '', unidade: ['dia', 'dias'], mensal: false },
 ];
-export const categoriaPorId = (id) => CATEGORIAS.find((c) => c.id === id) || CATEGORIAS[0];
+export const categoriaPorId = (id) => CATEGORIAS.find((c) => c.id === id) || CATEGORIAS.find((c) => c.id === 'mundos');
 export const textoUnidade = (cat, n) => `${n} ${cat.unidade[n === 1 ? 0 : 1]}`;
 
 /** "Maria Clara Souza" → "Maria S." (primeiro nome + inicial do último; um nome só fica como está). Nunca o nome completo. */
@@ -97,6 +98,14 @@ export const MEDALHAS = ['🥇', '🥈', '🥉'];
 export function podio(rows) {
   const l = (rows || []).filter((r) => r && r.name && Number(r.score) > 0).slice(0, 10);
   return { top3: l.slice(0, 3).map((r, i) => ({ pos: i + 1, medalha: MEDALHAS[i], nome: r.name, pontos: Number(r.score) })), resto: l.slice(3).map((r, i) => ({ pos: i + 4, nome: r.name, pontos: Number(r.score) })) };
+}
+/** Próximo degrau do aluno: quanto falta pra passar quem está logo acima (ou pra entrar no top 10). `rows` = top 10 em ordem, com `eu`; `meu` = número do aluno no aparelho. */
+export function degrau(rows, meu = 0) {
+  const l = (rows || []).filter((r) => r && r.name && Number(r.score) > 0).slice(0, 10); const i = l.findIndex((r) => r.eu);
+  if (i === 0) return { tipo: 'topo', vantagem: l[1] ? Number(l[0].score) - Number(l[1].score) : 0 };
+  if (i > 0) return { tipo: 'passar', falta: Number(l[i - 1].score) - Number(l[i].score) + 1, nome: l[i - 1].name };
+  const n = Number(meu) || 0; if (l.length === 10 && n > 0 && n <= Number(l[9].score)) return { tipo: 'entrar', falta: Number(l[9].score) - n + 1 };
+  return null;
 }
 /** Próxima categoria andando `d` (+1/−1) com volta. */
 export const anda = (i, d, n = CATEGORIAS.length) => (((i + d) % n) + n) % n;
