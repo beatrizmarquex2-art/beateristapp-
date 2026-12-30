@@ -15,11 +15,42 @@ export function mount(view, { semBanner = false } = {}) {
   const raiz = h('section', { class: 'rk', 'aria-label': 'ranking' });
   const cab = h('div', { class: 'rk-cab' }); const abas = h('div', { class: 'rk-abas', role: 'radiogroup', 'aria-label': 'período' }); const corpo = h('div', { class: 'rk-corpo', 'aria-live': 'polite' }); const pontos = h('div', { class: 'rk-pts', role: 'tablist', 'aria-label': 'quadros' }); const rodape = h('div', { class: 'rk-eu' });
   raiz.append(cab, pontos, abas, corpo, rodape);
+  // duas vistas: os quadros de sempre e o hall da fama (semana com as molduras, de sempre com os selos)
+  const palco = h('div', { class: 'rk-hall', hidden: true }); const vistas = h('div', { class: 'rk-vistas', role: 'radiogroup', 'aria-label': 'ver' });
+  let vista = 'quadros'; let quando = 'semana'; let linhas = null;
+  raiz.prepend(vistas); raiz.append(palco);
+  function mostra() {
+    const noHall = vista === 'hall';
+    for (const el of [cab, pontos, abas, corpo, rodape]) el.hidden = noHall; palco.hidden = !noHall;
+    vistas.replaceChildren(...[['quadros', 'quadros'], ['hall', 'hall da fama']].map(([v, t]) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(v === vista), class: v === vista ? 'on' : '', onclick: () => { vista = v; mostra(); if (v === 'hall') RK.hall().then((r) => { linhas = r; if (!gone) pintaHall(); }); } }, t)));
+    if (noHall) pintaHall();
+  }
+  function pintaHall() {
+    const troca = h('div', { class: 'rk-abas', role: 'radiogroup', 'aria-label': 'período' }, ...[['semana', 'da semana'], ['sempre', 'de sempre']].map(([v, t]) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(v === quando), class: v === quando ? 'on' : '', onclick: () => { quando = v; pintaHall(); } }, t)));
+    if (!linhas) { palco.replaceChildren(troca, h('p', { class: 'rk-vazio' }, 'carregando…')); return; }
+    const blocos = [['estrelas', 'Mais estrelas', ['estrela', 'estrelas']], ['figurinhas', 'Mais figurinhas', ['figurinha', 'figurinhas']], ['mundos', 'Mundos completos', ['mundo', 'mundos']]].map(([id, titulo, un]) => {
+      const l = linhas.filter((r) => r.periodo === quando && r.board === id).sort((a, b) => a.posicao - b.posicao);
+      const texto = (n) => `${n} ${un[n === 1 ? 0 : 1]}`;
+      let dentro;
+      if (!l.length) dentro = h('p', { class: 'rk-vazio' }, 'ninguém ainda nesta semana. seja o primeiro!');
+      else if (quando === 'sempre') dentro = h('ol', { class: 'rk-selos' }, ...l.map((r) => h('li', { class: `p${r.posicao}${r.eu ? ' eu' : ''}` }, h('img', { src: `assets/ranking/selo-${r.posicao}.webp`, alt: `${r.posicao}º`, width: 72, height: 72 }), h('b', {}, r.nome), h('strong', {}, String(r.score)))));
+      else dentro = h('div', { class: 'rk-fama' }, ...[l[1], l[0], l[2]].map((r) => (r ? h('div', { class: `p${r.posicao}${r.eu ? ' eu' : ''}` }, h('span', { class: 'rk-fav' }, h('em', {}, r.nome.slice(0, 1).toUpperCase()), h('img', { src: `assets/ranking/moldura-${['ouro', 'prata', 'bronze'][r.posicao - 1]}.webp`, alt: `${r.posicao}º` })), h('b', {}, r.nome), h('small', {}, texto(r.score))) : h('div', {}))));
+      return h('section', { class: `rk-bloco b-${id}` }, h('h3', {}, titulo), dentro);
+    });
+    const parcial = quando === 'semana' && linhas.some((r) => r.parcial);
+    palco.replaceChildren(troca, ...blocos, h('p', { class: 'rk-nota' }, quando === 'sempre' ? 'atualiza sozinho' : parcial ? 'parcial: fecha sexta às 18h' : 'pódio da última sexta. usam a moldura a semana toda'));
+  }
   const cat = () => CATEGORIAS[i]; const per = () => (cat().mensal ? periodo : 'geral');
   const vai = (d) => { i = anda(i, d); desenha(); };
   const seta = (d, rot) => h('button', { type: 'button', class: 'rk-seta', 'aria-label': rot, onclick: () => vai(d) }, icone(d < 0 ? 'seta_esq' : 'seta_dir', 'rk-seta-i'));
 
+  const trono = h('p', { class: 'rk-det rk-trono', hidden: true });
+  function mostraTrono(c) {
+    trono.hidden = true; if (c.id !== 'eco' && c.id !== 'paulrush') return;
+    RK.reinado(c.id).then((r) => { if (gone || !r || cat().id !== c.id) return; trono.textContent = `👑 ${r.nome} está há ${r.semanas} ${r.semanas === 1 ? 'semana' : 'semanas'} no topo`; trono.hidden = false; }).catch(() => {});
+  }
   function desenha() {
+    queueMicrotask(() => mostraTrono(cat()));
     const c = cat(); nums = EV.coletar();
     cab.replaceChildren(seta(-1, 'quadro anterior'), h('div', { class: 'rk-tit' }, h('span', { class: 'rk-emo', 'aria-hidden': 'true' }, icone(c.id, 'rk-i rk-i-tit')), h('b', {}, c.titulo), h('small', {}, c.sub)), seta(1, 'próximo quadro'));
     pontos.replaceChildren(...CATEGORIAS.map((x, k) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(k === i), 'aria-label': x.titulo, class: k === i ? 'on' : '', onclick: () => { i = k; desenha(); } })));
@@ -47,7 +78,7 @@ export function mount(view, { semBanner = false } = {}) {
       Promise.all([RK.topPodio(board), import('../molduras.js')]).then(([rows, M]) => {
         const r = (rows[pos - 1] && rows[pos - 1].nome === nome) ? rows[pos - 1] : rows.find((x) => x.nome === nome);
         if (!r) { corpoP.replaceChildren(h('p', { class: 'muted' }, 'não consegui abrir agora. tente de novo com internet.')); return; }
-        const m = M.MOLDURAS.find((x) => x.id === r.moldura);
+        const m = M.info(r.moldura);
         const degrau = (n, v) => h('div', { class: `rk-deg d${n}` }, h('b', {}, String(v)), h('i', {}, `top ${n}`));
         corpoP.replaceChildren(
           h('div', { class: `rk-av${m ? ' com' : ''}` }, h('span', { 'aria-hidden': 'true' }, nome.slice(0, 1).toUpperCase()), m ? h('img', { src: m.img, alt: '' }) : null),
@@ -70,7 +101,7 @@ export function mount(view, { semBanner = false } = {}) {
     // 1º lugar de "mundos" e "estudos": em quais jogos / estudos ele conseguiu esse número (vem do aparelho dele; some se ainda não mandou)
     const det = (c.id === 'mundos' || c.id === 'estudos') && per() === 'geral' ? h('p', { class: 'rk-det', hidden: true }) : null;
     if (det) RK.top1Detalhe(quadro(c.id, 'geral')).then((r) => { if (gone || !det.isConnected || !r) return; const t = legendaDetalhe(r.detalhe, c.id === 'mundos' ? NOME_JOGO : NOME_ESTUDO); if (!t) return; det.textContent = `🥇 ${p.top3[0].nome} ${c.id === 'mundos' ? 'fechou mundos em' : 'estudou'}: ${t}`; det.hidden = false; }).catch(() => {});
-    corpo.replaceChildren(pod, det, lista, lista2, null, !dentro && eu > 0 && EV.aparecer() ? h('p', { class: 'rk-fora' }, 'você ainda não está entre os 10. continua que chega lá!') : null);
+    corpo.replaceChildren(trono, pod, det, lista, lista2, null, !dentro && eu > 0 && EV.aparecer() ? h('p', { class: 'rk-fora' }, 'você ainda não está entre os 10. continua que chega lá!') : null);
   }
   // ao vivo: enquanto a tela está aberta e visível, busca o quadro de novo a cada 20 s e repinta sem piscar (sem 'carregando…')
   const ao_vivo = setInterval(() => {
@@ -81,6 +112,7 @@ export function mount(view, { semBanner = false } = {}) {
   let x0 = null; raiz.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
   raiz.addEventListener('touchend', (e) => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 60) vai(dx < 0 ? 1 : -1); }, { passive: true });
   const tecla = (e) => { if (e.key === 'ArrowLeft') vai(-1); else if (e.key === 'ArrowRight') vai(1); }; document.addEventListener('keydown', tecla);
-  view.append(semBanner ? null : banner('Ranking', 'os melhores da escola'), h('div', { class: semBanner ? '' : 'pad-x' }, raiz)); desenha(); EV.agendar(500);
+  view.append(semBanner ? null : banner('Ranking', 'os melhores da escola'), h('div', { class: semBanner ? '' : 'pad-x' }, raiz)); desenha(); mostra(); EV.agendar(500);
+  import('../aviso-podio.js').then((A) => A.talvez()).catch(() => {});
   return () => { gone = true; clearInterval(ao_vivo); document.removeEventListener('keydown', tecla); };
 }
