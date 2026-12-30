@@ -24,7 +24,7 @@ export async function desenhar({ posicao, board, nome, score }) {
   c.strokeStyle = 'rgba(217,172,74,.6)'; c.lineWidth = 3; c.beginPath(); c.roundRect(36, 36, W - 72, H - 72, 46); c.stroke();
   c.textAlign = 'center';
   const txt = (t, y, fonte, tinta, max = W - 140, esp = '0px') => { c.font = fonte; c.fillStyle = tinta; c.letterSpacing = esp; c.fillText(t, W / 2, y, max); c.letterSpacing = '0px'; };
-  txt('BEATERISTA', 150, `800 30px ${HANKEN}`, '#e9c46a', W, '14px');
+  txt('BEATERISTA PLAY', 150, `800 30px ${HANKEN}`, '#e9c46a', W, '14px');
   const ouro = c.createLinearGradient(0, 190, 0, 330); ouro.addColorStop(0, '#fff3c4'); ouro.addColorStop(0.55, '#f5c451'); ouro.addColorStop(1, '#a9701c');
   txt('SUBI NO PÓDIO', 310, `400 128px ${ANTON}`, ouro);
   const cx = W / 2; const cy = 835; const lado = 850;
@@ -38,8 +38,8 @@ export async function desenhar({ posicao, board, nome, score }) {
   const [titulo, um, varios] = TITULO[board] || TITULO.estrelas;
   txt(`${titulo} · ${score} ${score === 1 ? um : varios}`, 1522, `700 40px ${HANKEN}`, '#cfd6f5');
   if (selo) c.drawImage(selo, cx - 92, 1555, 184, 184);
-  txt('vem tentar me passar 👀', 1800, `800 40px ${HANKEN}`, '#fbf2dc');
-  txt(`escola de música · ${ARROBA}`, 1852, `700 28px ${HANKEN}`, '#e9c46a');
+  txt('vem tentar me passar 👀', 1790, `800 40px ${HANKEN}`, '#fbf2dc');
+  txt(`Beaterista Play · play.beaterista.com.br · ${ARROBA}`, 1852, `700 28px ${HANKEN}`, '#e9c46a');
   return cv;
 }
 
