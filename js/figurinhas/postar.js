@@ -11,7 +11,7 @@ import { MODELOS2 } from './modelos2-data.js';
 import { planoFoto, fitLabel, janelaLocal, W2, H2 } from './card2.js';
 
 export const SITE = 'play.beaterista.com.br', ESCOLA = 'Beaterista Play', SITE_ESCOLA = 'play.beaterista.com.br';
-const ESCOLA_LINHA = ESCOLA;
+const ESCOLA_LINHA = 'Teste grátis você também!';
 // redes da Beaterista (as mesmas dos links do app): Instagram, TikTok e YouTube
 export const REDES = [['ig', '@beaterista.play']];
 export const FORMATOS = { carta: [1080, 1425], post: [1080, 1350], story: [1080, 1920], perfil: [1080, 1425] };
