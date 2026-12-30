@@ -4,7 +4,6 @@ const T = { stroke: I, 'stroke-width': 3, 'stroke-linejoin': 'round', 'stroke-li
 const attrs = (o) => Object.entries(o).map(([k, v]) => `${k}="${v}"`).join(' ');
 const g = (c) => `<g ${attrs(T)}>${c}</g>`;
 const SVG = {
-  arrancada: g('<path d="M36 4L13 36h15l-4 24 27-35H35z" fill="#ffd23f"/><path d="M6 18h11M4 28h8M46 50h12M42 59h9" fill="none" stroke="#e8384f" stroke-width="4"/>'),
   mundos: g('<circle cx="32" cy="32" r="24" fill="#3b8cff"/><path d="M14 24c3-5 9-6 12-4s2 6 0 8-1 5-4 7-6 4-8 2-3-8 0-13z" fill="#fff4d6"/><path d="M36 14c4-1 8 1 11 4-1 4-4 5-4 9s2 6 0 10-6 5-8 2 0-6-2-9-3-5-1-8 2-6 4-8z" fill="#fff4d6"/><path d="M10 38h44M12 26h40" fill="none" stroke-opacity=".3"/><path d="M49 8c3 2 6 5 7 8" fill="none" stroke="#fff4d6" stroke-width="3" stroke-opacity=".7"/>'),
   longe: g('<path d="M32 6c9 7 13 17 11 30H21C19 23 23 13 32 6z" fill="#fff4d6"/><path d="M32 6c5 4 8 8 9 13H23c1-5 4-9 9-13z" fill="#e8384f"/><circle cx="32" cy="27" r="5" fill="#3b8cff"/><path d="M21 30c-6 3-9 9-9 15l11-5zM43 30c6 3 9 9 9 15l-11-5z" fill="#e8384f"/><path d="M26 40h12l-3 9c-1 4-2 8-3 10-1-2-2-6-3-10z" fill="#f7b733"/>'),
   figurinhas: g('<rect x="9" y="14" width="28" height="38" rx="5" transform="rotate(-10 23 33)" fill="#e8384f"/><rect x="24" y="11" width="29" height="39" rx="5" transform="rotate(8 38 30)" fill="#f7b733"/><path d="M39 20l3 6.500 7 .9-5.200 4.800 1.400 7-6.200-3.500-6.200 3.500 1.400-7-5.200-4.800 7-.9z" fill="#fff4d6"/>'),

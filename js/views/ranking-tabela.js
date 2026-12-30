@@ -13,7 +13,7 @@ export function mount(host) {
   host.append(banner('Ranking dos alunos', 'quem aparece mais nos quadros e quem lidera cada um'), h('div', { class: 'pad-x' }, chips, info, caixa));
   const pinta = () => {
     chips.replaceChildren(...[['geral', 'de sempre'], ['mes', 'este mês']].map(([id, t]) => h('button', { type: 'button', role: 'tab', class: `chip${periodo === id ? ' on' : ''}`, 'aria-selected': String(periodo === id), onclick: () => { periodo = id; carrega(); } }, t)));
-    const cols = CATEGORIAS.filter((c) => c.id !== 'arrancada'); const ord = ordena(linhas, chave);
+    const cols = CATEGORIAS; const ord = ordena(linhas, chave);
     const th = (id, t, cls = '') => h('th', { scope: 'col', class: `${cls}${chave === id ? ' on' : ''}`, 'aria-sort': chave === id ? 'descending' : 'none' }, h('button', { type: 'button', onclick: () => { chave = id; pinta(); } }, t));
     if (!ord.length) { caixa.replaceChildren(h('p', { class: 'muted' }, 'ninguém no ranking ainda (ou está sem internet).')); return; }
     caixa.replaceChildren(h('table', { class: 'rkt' },

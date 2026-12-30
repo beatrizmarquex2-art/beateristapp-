@@ -11,9 +11,7 @@ await page.addInitScript(() => { try { localStorage.setItem('beaterista-aluno-no
 await page.goto(`${url}/aluno.html#/ranking`); await sleep(2500);
 const SH = (n) => (process.env.SHOTS ? `${process.env.SHOTS}/${n}.png` : `/tmp/${n}.png`);
 const tit = async () => (await page.textContent('.rk-tit b')).trim();
-check('abre na Arrancada da semana, convidando a largar na frente', (await tit()) === 'Arrancada da semana' && /desde sexta/.test(await page.textContent('.rk-abas')) && /largue na frente/.test(await page.textContent('.rk-corpo')));
-await page.screenshot({ path: SH('rank-arrancada') }); await page.click('.rk-seta[aria-label="próximo quadro"]'); await sleep(900);
-check('depois Mundos terminados, com setinhas e 9 pontinhos', (await tit()) === 'Mundos terminados' && (await page.locator('.rk-seta').count()) === 2 && (await page.locator('.rk-pts button').count()) === 9);
+check('abre no 1º quadro (Mundos terminados), com setinhas e 8 pontinhos', (await tit()) === 'Mundos terminados' && (await page.locator('.rk-seta').count()) === 2 && (await page.locator('.rk-pts button').count()) === 8);
 check('pódio mostra 1º, 2º e 3º com medalha e nome', (await page.locator('.rk-lugar').count()) === 3 && /Ana C\./.test(await page.textContent('.rk-lugar.l1')) && /Beto S\./.test(await page.textContent('.rk-lugar.l2')) && /Caio M\./.test(await page.textContent('.rk-lugar.l3')) && (await page.locator('.rk-lugar.l1 img.rk-i-med').count()) === 1 && (await page.locator('.rk-lugar img.rk-i-med').count()) === 3);
 check('mundos só tem "de sempre"', (await page.locator('.rk-abas button').count()) === 1);
 await page.screenshot({ path: SH('rank-mundos') });
@@ -23,7 +21,7 @@ await page.click('.rk-seta[aria-label="próximo quadro"]'); await sleep(1200); c
 check('figurinhas no total: 1º Duda, lista do 4º (Fabi) e o aluno destacado', /Duda L\./.test(await page.textContent('.rk-lugar.l1')) && /4º/.test(await page.textContent('.rk-lista')) && (await page.locator('.rk-lugar.eu').count()) === 1);
 check('próximo degrau: faltam 4 para passar Duda', /faltam 4 figurinhas/i.test(await page.textContent('.rk-degrau')) && /Duda L\./.test(await page.textContent('.rk-degrau')));
 await page.screenshot({ path: SH('rank-figurinhas') });
-for (let k = 0; k < 7; k++) await page.click('.rk-seta[aria-label="quadro anterior"]'); await sleep(900);
+for (let k = 0; k < 6; k++) await page.click('.rk-seta[aria-label="quadro anterior"]'); await sleep(900);
 check('seta ‹ volta e dá a volta até "Eco"', (await tit()) === 'Eco');
 check('quadro vazio convida: "seja o primeiro"', /seja o primeiro/.test(await page.textContent('.rk-corpo')));
 await page.screenshot({ path: SH('rank-eco') });

@@ -10,10 +10,10 @@ Resumo do que existe, onde fica e como publicar. A Bea trabalha **uma ferramenta
 - **Não publicar sem ela mandar**: jogo novo fica na branch até ela dizer que pode subir.
 - **Opções dentro dos jogos (escolher jogadores, pares, nível, tema…) sempre em chips pequenininhos**, no jeito dos exemplos que ela mostrou ("anotações · dicionário · ★ · criar" e "favoritos · treinar · jogos"): retângulo curto, texto pequeno, sombra deslocada. Botão grande só pro "jogar". Classes: `.jg-seg button` (jogos) e `.kd-chip` (memória/kids).
 
-## Ranking: mérito no servidor, arrancada da semana, próximo degrau e molduras da Bea (30/dez/2026, só na branch, sw v1909)
+## Ranking: mérito no servidor, arrancada da semana, próximo degrau e molduras da Bea (30/dez/2026, PUBLICADO nos dois apps, app sw v1909)
 - **Banco (`supabase/034_ranking_merito_arrancada.sql`, APLICADO no `beaterista-app` em 30/dez com o OK da Bea)**: o servidor ainda contava abrir/ler em "Quem mais estudou"; agora só conta mérito. Números antigos guardados em `ranking_codigo_backup_034`. Vale já nos dois apps publicados.
-- **Arrancada da semana** (quadro `rk|arrancada|geral`, 1º do ranking): fases novas (Fuga, Figurix, Toca, Detetive, Rush) + quizzes aprovados desde sexta 18h; só o servidor calcula; foto semanal `ranking_base_semana` (cron sexta 18:05). **Não dá giro** (a Bea ainda não decidiu).
-- **App**: próximo degrau (`degrau` em `js/ranking-dados.js`), molduras 1/2/3 com a inicial e medalhas novas da Bea (`assets/ranking/`). **Falta publicar** no app e na área dos alunos (`beaterista-jogos`, só o diff).
+- **Arrancada da semana**: a Bea decidiu NÃO levar pro app (30/dez). O cálculo ficou no banco (`rk|arrancada|geral`, foto às sextas), sem tela e sem prêmio.
+- **App**: próximo degrau (`degrau` em `js/ranking-dados.js`), molduras 1/2/3 com a inicial e medalhas novas da Bea (`assets/ranking/`). Publicado a pedido da Bea no app e na área dos alunos (só o diff).
 - Testes que já falhavam antes: unitário "check-in da semana".
 
 ## Ranking por mérito, nomes Eco/Rush e mundos só com 3 ★ (18/dez/2026, só na branch, sw v1894; pedido da Bea)

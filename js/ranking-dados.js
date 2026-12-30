@@ -4,7 +4,6 @@
 
 /** Cada quadro. `mensal`: tem versão "este mês" (quem mais juntou NESTE mês). `unidade`: como aparece ao lado do número. */
 export const CATEGORIAS = [
-  { id: 'arrancada', titulo: 'Arrancada da semana', sub: 'quem mais evoluiu: fases novas e quizzes aprovados', emoji: '', unidade: ['passo', 'passos'], mensal: false, periodo: 'desde sexta' }, // calculado só no servidor (supabase/034)
   { id: 'mundos', titulo: 'Mundos terminados', sub: 'quem já fechou mundos inteiros', emoji: '🌎', unidade: ['mundo', 'mundos'], mensal: false },
   { id: 'longe', titulo: 'Chegou mais longe', sub: 'fases vencidas nos jogos de mapa', emoji: '🚀', unidade: ['fase', 'fases'], mensal: false },
   { id: 'estrelas', titulo: 'Mais estrelas', sub: 'estrelas ganhas nos jogos e nas fases', emoji: '', unidade: ['estrela', 'estrelas'], mensal: true },
