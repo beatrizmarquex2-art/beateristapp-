@@ -27,7 +27,7 @@ export const TRACKS = [
 const LABEL = ['desligado', 'ritmo A', 'ritmo B', 'ritmo C', 'ritmo D'];
 const N = TRACKS.length;
 const BPM_MIN = 70; const BPM_MAX = 130;
-const SEG = 20; // duração da gravação pra postar
+const SEG = 30; // duração da gravação pra postar
 
 export function mount(host) {
   const salvo = getGame('paulbox');
